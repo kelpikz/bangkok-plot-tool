@@ -18,6 +18,7 @@ export function Credits() {
         <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>{' '}
         (<a href="https://www.geoboundaries.org/">geoBoundaries</a>).
       </div>
+      <div>Land-ownership outlines: BMA CPUD (CITY_DATA).</div>
     </aside>
   );
 }

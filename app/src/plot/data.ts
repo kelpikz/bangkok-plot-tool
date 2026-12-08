@@ -32,7 +32,7 @@ export type PlotFiles = {
   height: FeatureCollection<PolygonGeometry, HeightProperties>;
   stations: FeatureCollection<Point | LineGeometry | PolygonGeometry, StationProperties>;
   sites: FeatureCollection<MultiPoint>;
-  lots: { lots: [number, number[][][]][] };
+  lots: { lots: [number, number[][][], 1?][] };
 };
 
 export const plotFiles = {
@@ -47,6 +47,7 @@ function polygons(geometry: PolygonGeometry): MultiPolygon {
 }
 
 // Lot rings are flat lists of decimetre steps in the local metre plane (scripts/build-lots.mjs).
+// A third entry of 1 marks a lot that is a BMA land-ownership outline.
 function decodeRing(flat: number[]): XY[] {
   const ring: XY[] = [];
   let x = 0, y = 0;
@@ -59,12 +60,12 @@ function decodeRing(flat: number[]): XY[] {
 }
 
 function lotsByBlock(file: PlotFiles['lots']) {
-  const byBlock = new Map<number, { shape: Polygon; box: ReturnType<typeof bounds> }[]>();
-  for (const [block, pieces] of file.lots) {
+  const byBlock = new Map<number, { shape: Polygon; box: ReturnType<typeof bounds>; parcel: boolean }[]>();
+  for (const [block, pieces, parcel] of file.lots) {
     const list = byBlock.get(block) ?? [];
     for (const piece of pieces) {
       const shape = piece.map(decodeRing);
-      list.push({ shape, box: bounds(shape) });
+      list.push({ shape, box: bounds(shape), parcel: parcel === 1 });
     }
     byBlock.set(block, list);
   }

@@ -8,7 +8,7 @@ import type { Inspection } from './inspect';
 import { evaluateBuildingControl, evaluateCondition } from './rules';
 import type { Check, Rules, Scenario, Source, Use } from './rules';
 
-type Selection = { polygon: Polygon; clicked?: XY; kind: 'block' | 'lot' | 'edited' | 'drawn' };
+type Selection = { polygon: Polygon; clicked?: XY; kind: 'block' | 'lot' | 'parcel' | 'edited' | 'drawn' };
 type Shares = Inspection['zoning'][number];
 type Row = Shares['rows'][number];
 type Tab = 'plot' | 'road' | 'zoning' | 'checks';
@@ -19,6 +19,7 @@ const planNotes: Record<Plan, string> = { '2556': 'in force', '2568-draft': 'pro
 const plotLabels: Record<Selection['kind'], [string, string]> = {
   block: ['Estimated block', 'City block, not a legal parcel.'],
   lot: ['Estimated lot', 'Land nearest to one building. Not a legal parcel. Drag the corners to fit the real plot.'],
+  parcel: ['BMA outline', 'Land-ownership outline from the BMA city data layer. Not a title deed. Reuse rights not confirmed.'],
   edited: ['Edited estimate', 'Not a legal parcel.'],
   drawn: ['Custom outline', 'Check the boundaries against a land survey.'],
 };

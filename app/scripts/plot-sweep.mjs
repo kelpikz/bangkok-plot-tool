@@ -14,7 +14,7 @@ const rules = await read('rules-silom.json');
 const N = 20;
 const [w, s, e, n] = SILOM_BOUNDS;
 const areas = [];
-const counts = { clicks: 0, noPlot: 0, block: 0, lot: 0, failed: 0, invalid: 0, noRoad: 0 };
+const counts = { clicks: 0, noPlot: 0, block: 0, lot: 0, parcel: 0, failed: 0, invalid: 0, noRoad: 0 };
 let slowest = 0;
 for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
   const point = [w + (e - w) * (i + 0.5) / N, s + (n - s) * (j + 0.5) / N];

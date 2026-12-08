@@ -1,5 +1,6 @@
-// Splits each city block into estimated lots using building outlines and their road frontage.
-// The app uses these lots when a click falls in a block larger than LOT_SPLIT_M2.
+// Splits each city block into lots. BMA land-ownership outlines that fit a block well become
+// lots as they are. The rest of the block is split into estimated lots using building outlines
+// and their road frontage. The app uses these lots when a click falls in a block larger than LOT_SPLIT_M2.
 // Blocks that fail a check are left out; the app then uses its building-centre split.
 import { readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
@@ -7,7 +8,7 @@ import { Delaunay } from 'd3-delaunay';
 import { difference, intersection, setPrecision, union } from 'polyclip-ts';
 import { DATA_BOUNDS } from '../src/plot/extent.ts';
 import {
-  bounds, closest, contains, cross, crossings, dot, lerp, length, lineDistanceToPolygon, overlaps,
+  bounds, closest, contains, cross, crossings, distanceToLine, dot, lerp, length, lineDistanceToPolygon, overlaps,
   polygonArea, segments, signedArea, subtract, toMetres, validPlot,
 } from '../src/plot/geometry.ts';
 import { LOT_SPLIT_M2 } from '../src/plot/inspect.ts';
@@ -15,6 +16,9 @@ import { MIN_AREA_M2, readBuildings } from './plot-buildings.mjs';
 
 const root = new URL('../../', import.meta.url);
 const output = new URL('app/public/plot/lots.json', root);
+const parcelsFile = new URL('pocs/poc-parcels/data/bma_city_data_silom_ownership.geojson', root);
+const PARCEL_FIT = 0.9; // A BMA outline must lie this much inside one block to be used.
+const PARCEL_OVERLAP = 0.1; // Of two overlapping outlines, the smaller is skipped above this share.
 const STEP_M = 1; // Distance between points on a building outline. Larger steps give zigzag lot lines.
 const INSET_M = 0.45;
 const MAX_FRONTAGE_M = 35;
@@ -124,7 +128,8 @@ function joinCells(cells) {
   return { outers: outers.map(ring => [ring]), holes: holes.map(ring => [ring]) };
 }
 
-function splitBlock(block, buildings, nearbyBuildings, debug = false) {
+// `whole` is the full block when `block` is only the rest after the BMA outlines are cut out.
+function splitBlock(block, buildings, nearbyBuildings, whole, debug = false) {
   const [x0, y0, x1, y1] = bounds(block);
   const owners = [];
   const points = [];
@@ -142,7 +147,9 @@ function splitBlock(block, buildings, nearbyBuildings, debug = false) {
   const [outer] = block;
   const boundary = block.flatMap(ring => [...segments(ring)]).map(([a, b]) => ({
     a, b, box: bounds([[a, b]]),
-    studyEdge: studyEdges.some((edge, i) => Math.abs(a[i % 2] - edge) < 0.02 && Math.abs(b[i % 2] - edge) < 0.02),
+    // Study edges and the sides next to a BMA outline are not roads.
+    studyEdge: studyEdges.some((edge, i) => Math.abs(a[i % 2] - edge) < 0.02 && Math.abs(b[i % 2] - edge) < 0.02)
+      || !whole.some(ring => distanceToLine(lerp(a, b, 0.5), ring) < 0.05),
   }));
   const obstacles = nearbyBuildings.flatMap(building => building.rings.map(ring =>
     ({ building, polygon: [ring], box: bounds([ring]), clearance: BUILDING_CLEARANCE_M })));
@@ -438,10 +445,40 @@ function encodeRing(ring) {
   return out;
 }
 
+// BMA outlines (as polygons in metres) that lie at least PARCEL_FIT inside this block, clipped to it.
+// Where two overlap, the larger one wins.
+function blockParcels(outline, box) {
+  const found = [];
+  for (const polygon of parcelPolygons) {
+    if (!overlaps(polygon.box, box)) continue;
+    const clipped = intersection(outline, polygon.shape);
+    const area = shapeArea(clipped);
+    if (area < polygon.area * PARCEL_FIT || polygon.area < MIN_LOT_M2) continue;
+    found.push(...clipped.map(shape => ({ shape, area: polygonArea(shape), id: polygon.id })));
+  }
+  const kept = [];
+  for (const parcel of found.sort((a, b) => b.area - a.area)) {
+    const others = kept.map(({ shape }) => shape);
+    const overlap = others.reduce((sum, shape) => sum + shapeArea(intersection(parcel.shape, shape)), 0);
+    if (overlap > parcel.area * PARCEL_OVERLAP) continue;
+    // A small overlap is cut away so no two lots overlap.
+    const trimmed = overlap > 0 ? difference(parcel.shape, ...others) : [parcel.shape];
+    kept.push(...trimmed.map(shape => ({ shape, id: parcel.id })));
+  }
+  for (const { id } of kept) usedParcels.add(id);
+  return kept.flatMap(({ shape }) => roundLot(shape));
+}
+
 const blocksFile = JSON.parse(await readFile(new URL('app/public/plot/blocks.geojson', root), 'utf8'));
 const buildings = await readBuildings();
+const usedParcels = new Set();
+const parcelPolygons = JSON.parse(await readFile(parcelsFile, 'utf8')).features.flatMap(({ geometry, properties }) =>
+  (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).map(coordinates => {
+    const shape = coordinates.map(ring => snap(ring.map(toMetres)));
+    return { shape, box: bounds(shape), area: polygonArea(shape), id: properties.OBJECTID };
+  }));
 const features = [];
-const stats = { blocks: 0, split: 0, whole: 0, failed: 0, lots: 0, dropped: 0, filledGaps: 0, mergedFragments: 0, centreFallback: 0 };
+const stats = { blocks: 0, split: 0, whole: 0, failed: 0, lots: 0, dropped: 0, filledGaps: 0, mergedFragments: 0, centreFallback: 0, parcels: 0, slivers: 0 };
 const only = process.env.BLOCK ? Number(process.env.BLOCK) : null;
 for (const { geometry, properties } of blocksFile.features) {
   if (only !== null && properties.id !== only) continue;
@@ -462,30 +499,46 @@ for (const { geometry, properties } of blocksFile.features) {
       continue;
     }
   }
-  const nearby = buildings.filter(building => overlaps(building.box, box));
-  const inside = nearby.filter(building => building.area >= MIN_AREA_M2 && contains(building.point, block));
-  if (area <= LOT_SPLIT_M2 || inside.length < 2) { stats.whole++; continue; }
+  if (area <= LOT_SPLIT_M2) { stats.whole++; continue; }
   try {
-    const outline = block.map(snap);
+    const whole = block.map(snap);
     const debug = only !== null;
-    let good;
-    try {
-      good = prepareLots(outline, splitBlock(block, inside, nearby, debug), inside, stats, debug);
-    } catch (error) {
-      if (debug) console.warn(error.stack);
-      console.warn(`block ${properties.id}: using building centres (${error.message.slice(0, 75)})`);
-      good = prepareLots(outline, centreLots(outline, inside), inside, stats, debug);
-      stats.centreFallback++;
+    const parcels = blockParcels(whole, box);
+    const nearby = buildings.filter(building => overlaps(building.box, box));
+    // The rest of the block, without the BMA outlines.
+    const rest = parcels.length ? difference(whole, ...parcels) : [block];
+    const lots = [];
+    for (const outline of rest) {
+      const inside = nearby.filter(building => building.area >= MIN_AREA_M2 && contains(building.point, outline));
+      if (inside.length >= 2) {
+        try {
+          lots.push(...prepareLots(outline.map(snap), splitBlock(outline, inside, nearby, whole, debug), inside, stats, debug));
+        } catch (error) {
+          if (debug) console.warn(error.stack);
+          console.warn(`block ${properties.id}: using building centres (${error.message.slice(0, 75)})`);
+          lots.push(...prepareLots(outline.map(snap), centreLots(outline.map(snap), inside), inside, stats, debug));
+          stats.centreFallback++;
+        }
+      } else if (parcels.length && polygonArea(outline) >= MIN_LOT_M2) {
+        // Too few buildings to split: the rest piece is one lot.
+        lots.push(...roundLot(outline));
+      } else if (parcels.length) {
+        stats.slivers++;
+      }
     }
-    for (const polygon of good) features.push([properties.id, [polygon.map(encodeRing)]]);
+    if (!parcels.length && lots.length === 0) { stats.whole++; continue; }
+    for (const polygon of parcels) features.push([properties.id, [polygon.map(encodeRing)], 1]);
+    for (const polygon of lots) features.push([properties.id, [polygon.map(encodeRing)]]);
     stats.split++;
-    stats.lots += good.length;
+    stats.parcels += parcels.length;
+    stats.lots += parcels.length + lots.length;
   } catch (error) {
     stats.failed++;
     console.warn(`block ${properties.id}: ${error.message.slice(0, 120)}`);
   }
 }
-const json = JSON.stringify({ format: '[block id, pieces[rings[flat decimetre steps]]]', lots: features });
+const json = JSON.stringify({ format: '[block id, pieces[rings[flat decimetre steps]], 1 when the lot is a BMA outline]', lots: features });
 if (only === null) await writeFile(output, json);
 console.log('lots.json', Buffer.byteLength(json), 'bytes;', gzipSync(json).length, 'gzip');
+console.log('BMA outlines used', [...usedParcels].sort((a, b) => a - b).join(' '));
 console.log({ buildings: buildings.length, ...stats, seconds: Math.round((Date.now() - started) / 1000) });

@@ -77,10 +77,11 @@ function tidy(ring: XY[]): XY[] {
 
 /**
  * Estimate the plot under a click. Small blocks are returned whole. A larger block uses the
- * prebuilt lots whose lines follow the building outlines (scripts/build-lots.mjs). A block
+ * prebuilt lots (scripts/build-lots.mjs): BMA land-ownership outlines where they fit, and
+ * lots whose lines follow the building outlines elsewhere. A block
  * with no prebuilt lots is split into Voronoi cells around its building centres.
  */
-export function estimatePlot(point: XY, data: PlotData): { ring: Polygon; kind: 'block' | 'lot' } | undefined {
+export function estimatePlot(point: XY, data: PlotData): { ring: Polygon; kind: 'block' | 'lot' | 'parcel' } | undefined {
   const block = pickBlock(point, data);
   if (!block) return undefined;
   const whole = { ring: block.ring, kind: 'block' as const };
@@ -92,7 +93,7 @@ export function estimatePlot(point: XY, data: PlotData): { ring: Polygon; kind: 
       // Simplified lot lines can leave thin gaps. Use the nearest lot there.
       ?? lots.reduce((best, lot) => distanceToPolygon(click, lot.shape) < distanceToPolygon(click, best.shape) ? lot : best);
     if (distanceToPolygon(click, hit.shape) < 2 || contains(click, hit.shape)) {
-      return { ring: hit.shape.map(ring => ring.map(toLngLat)), kind: 'lot' };
+      return { ring: hit.shape.map(ring => ring.map(toLngLat)), kind: hit.parcel ? 'parcel' : 'lot' };
     }
   }
   const sites = data.sites.filter(site => inBounds(site, block.box) && contains(site, block.shape));
