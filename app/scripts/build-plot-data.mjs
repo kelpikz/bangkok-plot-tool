@@ -5,21 +5,25 @@ import { buffer } from '@turf/buffer';
 import { PbfReader } from 'pbf';
 import { PMTiles } from 'pmtiles';
 import { difference, intersection, setPrecision, union } from 'polyclip-ts';
-import { DATA_BOUNDS, SILOM_BOUNDS, boundsRing } from '../src/plot/extent.ts';
+import { SILOM_BOUNDS, boundsRing } from '../src/plot/extent.ts';
 import {
   bounds, closest, contains, cross, distanceToLine, distanceToPolygon, dot, length, lerp, overlaps, polygonArea,
   segments, signedArea, subtract, toLngLat, toMetres, validPlot,
 } from '../src/plot/geometry.ts';
+import { BOX, KEEP, OUT } from './plot-env.mjs';
 import { readBuildings } from './plot-buildings.mjs';
 
 const root = new URL('../../', import.meta.url);
-const output = new URL('app/public/plot/', root);
+const ONLY_BLOCKS = Boolean(process.env.PLOT_ONLY_BLOCKS);
 const z2 = 'pocs/poc-z2-bma-zoning-data/data/';
 const z4 = 'pocs/poc-z4-real-zoning-map/data/';
 const z5 = 'pocs/poc-z5-road-width/data/';
 const read = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
-const study = [boundsRing(DATA_BOUNDS).map(toMetres)];
+const study = [boundsRing(BOX).map(toMetres)];
 const studyBounds = bounds(study);
+// With a cell box, every output is cut to the cell. Pieces from next cells then fit edge to edge.
+const keepShape = KEEP && [boundsRing(KEEP).map(toMetres)];
+const keepBounds = keepShape && bounds(keepShape);
 const area = shape => shape.reduce((sum, polygon) => sum + polygonArea(polygon), 0);
 const feature = (type, coordinates, properties) => ({ type: 'Feature', geometry: { type, coordinates }, properties });
 const collection = features => ({ type: 'FeatureCollection', features });
@@ -35,23 +39,46 @@ const validWidth = value => typeof value === 'number' && value > 0 && value <= 1
 
 setPrecision(0.000001);
 
+const SNAPS = [100, 20, 5];
+const snapTo = perMetre => polygon => polygon.map(ring => ring.map(([x, y]) =>
+  [Math.round(x * perMetre) / perMetre, Math.round(y * perMetre) / perMetre]));
+let retries = 0;
+
 async function save(name, payload) {
+  if (ONLY_BLOCKS && name !== 'blocks.geojson') return;
   const json = JSON.stringify(payload);
-  await writeFile(new URL(name, output), json);
+  await writeFile(new URL(name, OUT), json);
   console.log(name, Buffer.byteLength(json), 'bytes;', gzipSync(json).length, 'gzip');
 }
 
 function clipPolygons(features, props) {
   return features.flatMap(row => {
     const polygons = polygonParts(row.geometry);
-    const candidates = polygons.filter(polygon => overlaps(bounds(polygon), DATA_BOUNDS)).map(metric);
+    const candidates = polygons.filter(polygon => overlaps(bounds(polygon), BOX)).map(metric);
     if (!candidates.length) return [];
     const clipped = intersection(study, candidates);
     return clipped.length ? [{ polygons: clipped, properties: props(row.properties) }] : [];
   });
 }
 
-const polygonCollection = rows => collection(rows.map(({ polygons, properties }) => feature('MultiPolygon', geo(polygons), properties)));
+function cutPolygons(rows) {
+  if (!keepShape || ONLY_BLOCKS) return rows;
+  return rows.flatMap(row => {
+    let polygons;
+    try { polygons = intersection(keepShape, row.polygons); } catch { polygons = intersection(snapTo(100)(keepShape), row.polygons.map(snapTo(100))); }
+    return polygons.length ? [{ ...row, polygons }] : [];
+  });
+}
+
+function cutLines(rows) {
+  if (!keepBounds) return rows;
+  return rows.flatMap(row => {
+    const lines = row.lines.flatMap(line => clipLine(line, keepBounds));
+    return lines.length ? [{ ...row, lines }] : [];
+  });
+}
+
+const polygonCollection = rows => collection(cutPolygons(rows).map(({ polygons, properties }) => feature('MultiPolygon', geo(polygons), properties)));
 
 // Liang-Barsky segment clipping. Runs of retained segments keep their shared vertices.
 function clipLine(line, box) {
@@ -85,7 +112,7 @@ function clipLine(line, box) {
 
 function readBmaRoads(data, layer) {
   return data.features.flatMap(({ geometry, properties: p }) => {
-    const lines = lineParts(geometry).filter(line => overlaps(bounds([line]), DATA_BOUNDS))
+    const lines = lineParts(geometry).filter(line => overlaps(bounds([line]), BOX))
       .flatMap(line => clipLine(line.map(toMetres), studyBounds));
     if (!lines.length) return [];
     return [{ lines, properties: {
@@ -114,7 +141,7 @@ async function readOsmRoads() {
     const size = 2 ** z;
     const tileX = x => Math.floor((x + 180) / 360 * size);
     const tileY = y => Math.floor((1 - Math.asinh(Math.tan(y * Math.PI / 180)) / Math.PI) / 2 * size);
-    const [w, s, e, n] = DATA_BOUNDS;
+    const [w, s, e, n] = BOX;
     const roads = [];
     for (let x = tileX(w); x <= tileX(e); x++) for (let y = tileY(n); y <= tileY(s); y++) {
       const tile = await tiles.getZxy(z, x, y);
@@ -311,7 +338,7 @@ function stationData(stations) {
   }));
 }
 
-await mkdir(output, { recursive: true });
+await mkdir(OUT, { recursive: true });
 const [ways, road0, road1, ordinance, stations, legalTable, ...zones] = await Promise.all([
   read(z5 + 'bma_public_way_layer7.geojson'), read(z5 + 'road_bma_0.geojson'), read(z5 + 'road_bma_1.geojson'),
   read(z5 + 'bmagi_ordinance_zones.geojson'), read(z4 + 'stations.geojson'), read(z4 + 'zone-rules.json'),
@@ -388,20 +415,38 @@ const cuts = [
   ...turnarounds,
 ];
 // polyclip-ts can fail on near-equal edges. Points rounded to 1 cm avoid most failures.
-const snap = polygon => polygon.map(ring => ring.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
-function dissolve(polygons) {
-  let merged = [];
-  for (let i = 0; i < polygons.length; i += 40) {
-    merged = union(merged, ...polygons.slice(i, i + 40).map(snap));
+// A failed union or difference is tried again at 5 cm, then 20 cm.
+function robustUnion(merged, items) {
+  for (const perMetre of SNAPS) {
+    try { return union(merged, ...items.map(snapTo(perMetre))); } catch { retries++; }
+  }
+  // Last resort: add the polygons one by one and skip the ones that fail.
+  for (const item of items) {
+    try { merged = union(merged, snapTo(20)(item)); } catch { retries += 100; }
   }
   return merged;
 }
-const land = difference(study, dissolve([...dol, ...cuts]));
+function dissolve(polygons) {
+  let merged = [];
+  for (let i = 0; i < polygons.length; i += 40) merged = robustUnion(merged, polygons.slice(i, i + 40));
+  return merged;
+}
+const dissolved = dissolve([...dol, ...cuts]);
+// The plain box is tried first only without a cell box, so the Silom output stays the same.
+let land;
+for (const box of [...(KEEP ? [] : [study]), ...SNAPS.map(perMetre => snapTo(perMetre)(study))]) {
+  try { land = difference(box, dissolved); break; } catch { retries += 1000; }
+}
+if (!land) throw new Error('difference failed at every snap step');
 const polygons = land.filter(polygon => polygonArea(polygon) >= 35).map(removeThinNotches)
   .sort((a, b) => polygonArea(b) - polygonArea(a));
+// A block that touches the window edge may continue outside it. build-cells.mjs reads the edge flag.
+const touchesEdge = ([outer]) => outer.some(([x, y]) => [x - studyBounds[0], y - studyBounds[1], studyBounds[2] - x, studyBounds[3] - y]
+  .some(gap => Math.abs(gap) < 0.02));
 await save('blocks.geojson', collection(polygons.map((polygon, i) =>
-  feature('Polygon', geo([polygon])[0], { id: i + 1 }))));
-const outlines = rows => rows.map(({ lines, properties }) => feature('MultiLineString', lines.map(line => line.map(ll)), properties));
+  feature('Polygon', geo([polygon])[0], KEEP ? { id: i + 1, edge: touchesEdge(polygon) } : { id: i + 1 }))));
+if (ONLY_BLOCKS) process.exit(0);
+const outlines = rows => cutLines(rows).map(({ lines, properties }) => feature('MultiLineString', lines.map(line => line.map(ll)), properties));
 await save('roads.geojson', collection([...outlines(bmaRoads), ...outlines(osmRoads)]));
 await save('fallback-roads.geojson', collection(outlines(fallback)));
 await save('stations.geojson', stationData(stations));
@@ -442,7 +487,7 @@ await save('rules-silom.stub.json', stub);
 const sizes = polygons.map(polygonArea).sort((a, b) => a - b);
 const percentile = p => Math.round(sizes[Math.round(p * (sizes.length - 1))]);
 console.log(JSON.stringify({
-  bbox: DATA_BOUNDS, clickBox: SILOM_BOUNDS, blocks: sizes.length, min: percentile(0), p10: percentile(0.1), p25: percentile(0.25),
+  bbox: BOX, retries, clickBox: SILOM_BOUNDS, blocks: sizes.length, min: percentile(0), p10: percentile(0.1), p25: percentile(0.25),
   p50: percentile(0.5), p75: percentile(0.75), p90: percentile(0.9), max: percentile(1),
   bins: [0, 10, 100, 1000, 10000, 100000].map((lo, i, limits) => sizes.filter(size => size >= lo && size < (limits[i + 1] ?? Infinity)).length),
   landM2: Math.round(area(polygons)), dolPolygons: dol.length, bmaRoads: bmaRoads.length,

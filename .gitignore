@@ -12,3 +12,6 @@ pocs/*/*/data/
 # Bench cache
 app/bench/cache/
 app/bench/results/*.trace.json
+
+# Cell build output (build-cells.mjs, merge-cells.mjs)
+app/build/

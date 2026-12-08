@@ -3,7 +3,8 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { PMTiles } from 'pmtiles';
 import { intersection, union } from 'polyclip-ts';
-import { DATA_BOUNDS, inBounds } from '../src/plot/extent.ts';
+import { inBounds } from '../src/plot/extent.ts';
+import { BOX } from './plot-env.mjs';
 import { bounds, overlaps, polygonArea, signedArea, toLngLat, toMetres } from '../src/plot/geometry.ts';
 
 export const MIN_AREA_M2 = 20;
@@ -67,7 +68,7 @@ export async function readBuildings() {
     const size = 2 ** z;
     const tileX = x => Math.floor((x + 180) / 360 * size);
     const tileY = y => Math.floor((1 - Math.asinh(Math.tan(y * Math.PI / 180)) / Math.PI) / 2 * size);
-    const [w, s, e, n] = DATA_BOUNDS;
+    const [w, s, e, n] = BOX;
     const byId = new Map();
     let roofParts = 0;
     for (let x = tileX(w); x <= tileX(e); x++) for (let y = tileY(n); y <= tileY(s); y++) {
@@ -93,7 +94,7 @@ export async function readBuildings() {
     });
     const merged = mergeOverlapping(buildings);
     console.log({ roofParts, mergedFootprints: buildings.length - merged.length });
-    return merged.filter(building => inBounds(toLngLat(building.point), DATA_BOUNDS));
+    return merged.filter(building => inBounds(toLngLat(building.point), BOX));
   } finally {
     await archive.close();
   }
