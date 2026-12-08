@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { makePlotData, plans, plotFiles } from '../src/plot/data.ts';
-import { estimatePlot, inspectPlot, pickBlock, pointZones } from '../src/plot/inspect.ts';
+import { plans } from '../src/plot/data.ts';
+import { inBuiltCell } from '../src/plot/extent.ts';
+import { inspectPlot, pickBlock, pointZones } from '../src/plot/inspect.ts';
 import { toMetres, validPlot } from '../src/plot/geometry.ts';
 import { measureRoadWidth, widthClass } from '../src/plot/roads.ts';
 import { evaluateBuildingControl, evaluateCondition } from '../src/plot/rules.ts';
+import { openCells, rulesFile } from './plot-cells.mjs';
 
 export const points = [
   { id: 'silom', label: 'Silom Road', point: [100.5306, 13.7274], road: 'Si Lom Road' },
@@ -21,7 +23,6 @@ export const points = [
 ];
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
-const generated = name => read(`../public/plot/${name}`);
 
 // Independent even/odd test against the full Z2 polygons in WGS84.
 function insideRing([x, y], ring) {
@@ -45,26 +46,21 @@ function referenceZones({ features }, point) {
 const display = value => value == null ? '—' : value.toFixed(2);
 
 async function run() {
-  const [files, reference, benchmark] = await Promise.all([
-    Promise.all(Object.entries(plotFiles).map(async ([key, filename]) => [key, await generated(filename)])),
+  const [cells, reference, benchmark] = await Promise.all([
+    openCells(),
     Promise.all(plans.map(plan => read(`../../pocs/poc-z2-bma-zoning-data/data/zones-${plan}.geojson`))),
     read('../../pocs/poc-z5-road-width/data/road_40_benchmark.json'),
   ]);
-  const data = makePlotData(Object.fromEntries(files));
-  let ruleFile = 'rules-silom.json';
-  const rules = await generated(ruleFile).catch(error => {
-    if (error.code !== 'ENOENT') throw error;
-    ruleFile = 'rules-silom.stub.json';
-    return generated(ruleFile);
-  });
+  const rules = JSON.parse(await readFile(rulesFile, 'utf8'));
   const z5 = benchmark.segments.find(row => row.layer === 0 && row.objectid === 353);
-  const sathorn = data.roads.find(row => row.properties.id === 'bma:0:353');
+  const { data: z5Data } = await cells.load([z5.mid_lon, z5.mid_lat]);
+  const sathorn = z5Data.roads.find(row => row.properties.id === 'bma:0:353');
   assert.ok(sathorn);
-  const measured = measureRoadWidth(toMetres([z5.mid_lon, z5.mid_lat]), sathorn, data.publicWays);
+  const measured = measureRoadWidth(toMetres([z5.mid_lon, z5.mid_lat]), sathorn, z5Data.publicWays, z5Data.area);
   assert.ok(measured !== null && Math.abs(measured - z5.pbw_width_m) < 1.5, `Sathorn Z5 point: ${measured} vs ${z5.pbw_width_m}`);
   const table = [];
   for (const test of points) {
-    const block = estimatePlot(test.point, data);
+    const { data, estimate: block } = await cells.plotAt(test.point);
     assert.ok(block, `${test.label} picks a plot`);
     const view = inspectPlot(block.ring, test.point, data, rules);
     const labels = plans.map((plan, i) => {
@@ -90,7 +86,9 @@ async function run() {
       display(primary.bmaWidth), display(primary.dolWidth), primary.conflict ? 'Yes' : primary.bmaWidth == null || primary.dolWidth == null ? '—' : 'No',
       display(view.area), display(primary.frontage)]);
   }
-  assert.equal(pickBlock([100.51, 13.7], data), undefined);
+  assert.equal(inBuiltCell([100.505, 13.729], cells.manifest), false);
+  assert.equal(inBuiltCell([100.53, 13.72], cells.manifest), true);
+  assert.equal(pickBlock([100.51, 13.7], (await cells.load([100.51, 13.7])).data), undefined);
   assert.equal(validPlot([[[0, 0], [4, 4], [0, 4], [4, 0], [0, 0]]]), false);
   assert.notEqual(widthClass(17.5), widthClass(46.28));
   const condition = { text: '', minRoadWidthM: 10, maxFloorAreaM2: 500, maxDistanceToStationM: 500 };
@@ -100,7 +98,7 @@ async function run() {
   const control = { appliesTo: { buildingTypes: ['*'], minFloorAreaM2: 500 }, requirement: { minRoadWidthM: 10 } };
   assert.equal(evaluateBuildingControl(control, { ...scenario, floorArea: 300 }, 'condo').applies, 'no');
   assert.equal(evaluateBuildingControl(control, { ...scenario, floorArea: 500, width: 12 }, 'condo').requirements[0].outcome, 'pass');
-  console.log(`Rules: ${ruleFile}`);
+  console.log(`Cells: ${Object.keys(cells.manifest.cells).length} in the manifest, loaded per plot.`);
   console.log(`Sathorn North Z5 reference: ${z5.road_width} m BMA, ${z5.pbw_width_m} m DOL. Same reference point: ${display(measured)} m DOL.`);
   console.log('| Test | Lon, lat | 2556 | 2568 draft | Primary road | BMA m | DOL m | Conflict | Area m² | Frontage m |');
   console.log('|---|---|---|---|---|---:|---:|---|---:|---:|');

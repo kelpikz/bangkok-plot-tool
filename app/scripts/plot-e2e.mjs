@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { access, mkdir } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { installRouter, ORIGIN } from '../bench/lib/router.mjs';
@@ -11,24 +11,24 @@ const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const cache = fileURLToPath(new URL('../bench/cache', import.meta.url));
 const screenshots = new URL('../../pocs/poc-p2-plot-inspector/screenshots/', import.meta.url);
 await mkdir(screenshots, { recursive: true });
-const finalRules = await access(`${dist}/plot/rules-silom.json`).then(() => true, () => false);
 const browser = await chromium.launch({
   executablePath: EDGE, headless: true,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 
-async function openMap(query = '', { stub = false, failOpenFreeMap = false } = {}) {
+async function openMap(query = '', { failOpenFreeMap = false } = {}) {
   const context = await browser.newContext({ viewport: VIEWPORT, serviceWorkers: 'block', locale: 'en-US' });
   const router = await installRouter(context, { distDir: dist, cacheDir: cache, mode: 'replay', strict: true });
   const page = await context.newPage();
   page.setDefaultTimeout(12_000);
-  if (stub) await page.route('**/plot/rules-silom.json', route => route.fulfill({ status: 404, body: '' }));
   if (failOpenFreeMap) await page.route('https://tiles.openfreemap.org/styles/**', route => route.abort());
   const errors = [];
+  const cellFiles = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => { if (/\/plot\/cells\/\d+_\d+(-lots)?\.json$/.test(request.url())) cellFiles.push(request.url().split('/').pop()); });
   await page.goto(`${ORIGIN}/?perf=1&hud=0&${query}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__perf?.map?.getLayer('plot-study-outline'), null, { timeout: 25_000 });
-  return { page, context, router, errors };
+  return { page, context, router, errors, cellFiles };
 }
 
 async function frame(page) {
@@ -108,8 +108,9 @@ async function findDrag(page) {
 }
 
 try {
-  const { page, context, router, errors } = await openMap();
+  const { page, context, router, errors, cellFiles } = await openMap();
   assert.ok(await page.evaluate(() => window.__perf.marks['style:fetched'] !== undefined));
+  await page.waitForFunction(async () => (await window.__perf.map.getSource('plot-study').getData()).features[0]?.geometry.coordinates.length > 0);
   await page.getByRole('button', { name: 'English labels' }).click();
   assert.equal(await page.getByRole('button', { name: 'English labels' }).getAttribute('aria-pressed'), 'true');
   const search = page.getByRole('combobox', { name: 'Find a place in Thai or English' });
@@ -121,7 +122,8 @@ try {
 
   await center(page, [100.505, 13.729]);
   await clickMap(page, [100.505, 13.729]);
-  await page.getByText(/Outside the inner Bangkok/).waitFor();
+  await page.getByText(/Outside the study area/).waitFor();
+  assert.deepEqual(cellFiles, [], 'No cell loads for a click outside the cells');
 
   for (const id of ['silom', 'sathorn-north', 'narrow-soi']) {
     const test = points.find(point => point.id === id);
@@ -133,32 +135,28 @@ try {
     if (id === 'sathorn-north') {
       await tab('Road');
       await panel.getByText(/Width class conflict/).first().waitFor();
-      if (finalRules) {
-        const roadRule = panel.locator('#plot-panel-checks .plot-rule').filter({ hasText: /parking/i }).filter({ hasText: 'Road width ≥ 6 m' }).first();
-        await panel.getByLabel('Width to use (m)').fill('4');
-        await tab('Checks');
-        await roadRule.locator('summary').click();
-        await roadRule.getByText('fail', { exact: true }).waitFor();
-        await tab('Road');
-        await panel.getByLabel('Width to use (m)').fill('20');
-        await tab('Checks');
-        await roadRule.getByText('pass', { exact: true }).waitFor();
-        await tab('Road');
-        await panel.getByLabel('Width to use (m)').fill('');
-        await tab('Zoning');
-        await panel.evaluate(element => { element.querySelector('.plot-body').scrollTop = 0; });
-      }
+      const roadRule = panel.locator('#plot-panel-checks .plot-rule').filter({ hasText: /parking/i }).filter({ hasText: 'Road width ≥ 6 m' }).first();
+      await panel.getByLabel('Width to use (m)').fill('4');
+      await tab('Checks');
+      await roadRule.locator('summary').click();
+      await roadRule.getByText('fail', { exact: true }).waitFor();
+      await tab('Road');
+      await panel.getByLabel('Width to use (m)').fill('20');
+      await tab('Checks');
+      await roadRule.getByText('pass', { exact: true }).waitFor();
+      await tab('Road');
+      await panel.getByLabel('Width to use (m)').fill('');
+      await tab('Zoning');
+      await panel.evaluate(element => { element.querySelector('.plot-body').scrollTop = 0; });
     }
     await screenshot(page, `${id}.png`);
     if (id === 'silom') {
-      if (finalRules) {
-        await panel.getByRole('button', { name: '2568 draft', exact: true }).click();
-        assert.match(await panel.locator('.plot-plan').textContent(), /FAR10OSR3\.5%/);
-        await panel.getByRole('button', { name: '2013 plan', exact: true }).click();
-        await panel.getByText(/FAR bonuses/).first().click();
-        await panel.locator('.plot-bonuses[open] .plot-rule-list li').first().waitFor();
-        await panel.getByText(/FAR bonuses/).first().click();
-      }
+      await panel.getByRole('button', { name: '2568 draft', exact: true }).click();
+      assert.match(await panel.locator('.plot-plan').textContent(), /FAR10OSR3\.5%/);
+      await panel.getByRole('button', { name: '2013 plan', exact: true }).click();
+      await panel.getByText(/FAR bonuses/).first().click();
+      await panel.locator('.plot-bonuses[open] .plot-rule-list li').first().waitFor();
+      await panel.getByText(/FAR bonuses/).first().click();
       await panel.evaluate(element => {
         const scroll = element.querySelector('.plot-body');
         const heading = element.querySelector('.plot-tabs');
@@ -195,11 +193,11 @@ try {
   await screenshot(page, 'drawn-plot.png');
   assert.deepEqual(errors, []);
   console.log(`Area changed from ${beforeDrag} to ${afterDrag} after dragging and to ${afterDraw} after drawing.`);
-  console.log(`Rules in production: ${finalRules ? 'rules-silom.json' : 'rules-silom.stub.json'}.`);
+  console.log(`Plot cell files loaded: ${cellFiles.length} (${[...new Set(cellFiles)].length} different).`);
   console.log(`Local tiles used by default. Remote tile requests: ${router.stats.tiles}.`);
   await context.close();
 
-  const fallback = await openMap('basemap=openfreemap', { stub: true, failOpenFreeMap: true });
+  const fallback = await openMap('basemap=openfreemap', { failOpenFreeMap: true });
   const point = points[0].point;
   await center(fallback.page, point);
   await fallback.page.waitForFunction(() => {
@@ -207,11 +205,10 @@ try {
     return map.getSource('protomaps') && map.querySourceFeatures('protomaps', { sourceLayer: 'roads' }).length > 0;
   });
   await clickMap(fallback.page, point);
-  await fallback.page.getByText(/Fallback rule table/).waitFor();
   await checkPanel(fallback.page);
   assert.deepEqual(fallback.errors, []);
   await fallback.context.close();
-  console.log('OpenFreeMap failure switched to local Protomaps tiles. The rules stub loaded after a forced 404.');
+  console.log('OpenFreeMap failure switched to local Protomaps tiles.');
 } finally {
   await browser.close();
 }

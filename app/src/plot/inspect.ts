@@ -2,7 +2,7 @@ import { intersection } from 'polyclip-ts';
 import type { Geom } from 'polyclip-ts';
 import { plans } from './data.ts';
 import type { Plan, PlotData } from './data.ts';
-import { DATA_BOUNDS, inBounds } from './extent.ts';
+import { inBounds } from './extent.ts';
 import type { XY } from './extent.ts';
 import {
   bounds, contains, cross, dimensions, distanceToPolygon, dot, length, lerp, lineDistanceToPolygon, overlaps,
@@ -13,7 +13,6 @@ import { attachedRoads, plotDepth } from './roads.ts';
 import type { Rules } from './rules.ts';
 
 export function pickBlock(point: XY, data: PlotData) {
-  if (!inBounds(point)) return undefined;
   const metrePoint = toMetres(point);
   return data.blocks.find(block => inBounds(metrePoint, block.box) && contains(metrePoint, block.shape));
 }
@@ -211,7 +210,7 @@ export function inspectPlot(ring: Polygon, point: XY | undefined, data: PlotData
   return {
     ...metrics, roads, height, depth: plotDepth(plot, roads[0]),
     touchedStudyEdge: ring.some(line => line.some(([x, y]) =>
-      [x, y, x, y].some((value, i) => Math.abs(value - DATA_BOUNDS[i]) < 0.0000001))),
+      [x, y, x, y].some((value, i) => Math.abs(value - data.area[i]) < 0.0000001))),
     zoning: plans.map(plan => ({
       ...zoneShares(plan, box, samples, metrics.area, data, rules),
       clickedZones: point ? pointZones(plan, point, data) : [],

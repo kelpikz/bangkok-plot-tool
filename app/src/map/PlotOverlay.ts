@@ -1,26 +1,26 @@
 import { Marker } from 'maplibre-gl';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
-import { boundsRing, CLICK_BOUNDS } from '../plot/extent.ts';
+import { loadManifest } from '../plot/data.ts';
+import { boxOf, cellOutline } from '../plot/extent.ts';
 import type { Bounds, XY } from '../plot/extent.ts';
 import type { Polygon } from '../plot/geometry.ts';
 
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
-const area: FeatureCollection = {
-  type: 'FeatureCollection',
-  features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [boundsRing(CLICK_BOUNDS)] }, properties: {} }],
-};
 
 export class PlotOverlay {
   onClick?: (point: XY) => void;
   private outline: FeatureCollection = empty;
+  // The dashed outline of the built plot cells, and the box around them. They come from the cell manifest.
+  private area: FeatureCollection = empty;
+  private areaBounds?: Bounds;
   private markers: Marker[] = [];
   private drawing = false;
   private restoreDoubleClick = false;
 
   constructor(private readonly map: MapLibreMap) {
     map.on('style.load', () => {
-      map.addSource('plot-study', { type: 'geojson', data: area });
+      map.addSource('plot-study', { type: 'geojson', data: this.area });
       map.addLayer({
         id: 'plot-study-outline', type: 'line', source: 'plot-study',
         paint: { 'line-color': '#167761', 'line-width': 2, 'line-dasharray': [2, 2], 'line-opacity': 0.85 },
@@ -37,6 +37,11 @@ export class PlotOverlay {
         paint: { 'circle-color': '#fff', 'circle-stroke-color': '#006b52', 'circle-stroke-width': 2, 'circle-radius': 4 },
       });
     });
+    loadManifest().then(manifest => {
+      this.area = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: cellOutline(manifest) }, properties: {} }] };
+      this.areaBounds = boxOf(Object.keys(manifest.cells));
+      this.map.getSource<GeoJSONSource>('plot-study')?.setData(this.area);
+    }, () => {});
     map.on('click', event => {
       if (event.originalEvent.target instanceof Element && event.originalEvent.target.closest('.plot-corner')) return;
       this.onClick?.([event.lngLat.lng, event.lngLat.lat]);
@@ -102,7 +107,8 @@ export class PlotOverlay {
     } else if (this.restoreDoubleClick) this.map.doubleClickZoom.enable();
   }
 
-  focus(box: Bounds = CLICK_BOUNDS) {
+  focus(box = this.areaBounds) {
+    if (!box) return;
     const narrow = this.map.getContainer().clientWidth < 800;
     const padding = narrow ? { top: 130, left: 30, right: 30, bottom: 130 }
       : { top: 70, left: 60, right: 395, bottom: 70 };

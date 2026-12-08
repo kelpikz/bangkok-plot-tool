@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { MapController } from '../map/MapController';
-import { loadPlotData } from './data.ts';
-import { DATA_BOUNDS, inBounds } from './extent.ts';
-import type { XY } from './extent.ts';
+import { loadManifest, loadPlotData } from './data.ts';
+import { inBuiltCell } from './extent.ts';
+import type { Manifest, XY } from './extent.ts';
 import { bounds, toMetres, validPlot } from './geometry.ts';
 import type { Polygon } from './geometry.ts';
 
 type Selection = { id: number; polygon: Polygon; clicked?: XY; kind: 'block' | 'lot' | 'parcel' | 'edited' | 'drawn' };
-const outside = 'Outside the inner Bangkok study area. Choose a point inside the dashed outline.';
+const outside = 'Outside the study area. Choose a point inside the dashed outline.';
 const invalid = 'The outline must stay inside the study area and enclose at least 1 m² without crossing itself.';
 const loadError = 'Could not load plot data. Try selecting the plot again.';
 
@@ -19,7 +19,11 @@ export function usePlot(controller: RefObject<MapController | null>) {
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [manifest, setManifest] = useState<Manifest>();
   const revision = useRef(0);
+  const reloads = useRef(0);
+
+  useEffect(() => { loadManifest().then(setManifest, () => {}); }, []);
 
   useEffect(() => {
     const overlay = controller.current?.plot;
@@ -28,7 +32,9 @@ export function usePlot(controller: RefObject<MapController | null>) {
       if (draft && busy) return;
       const request = ++revision.current;
       setMessage('');
-      if (!inBounds(point)) { setBusy(false); setMessage(outside); return; }
+      const cells = manifest ?? await loadManifest().catch(() => undefined);
+      if (request !== revision.current) return;
+      if (!cells || !inBuiltCell(point, cells)) { setBusy(false); setMessage(cells ? outside : loadError); return; }
       if (draft) {
         setDraft(current => current && [...current, point]);
         return;
@@ -36,11 +42,14 @@ export function usePlot(controller: RefObject<MapController | null>) {
       if (editing) return;
       setBusy(true);
       try {
-        const result = await loadPlotData();
+        const nearby = await loadPlotData(point);
         const { estimatePlot } = await import('./inspect.ts');
         if (request !== revision.current) return;
+        const estimate = estimatePlot(point, nearby.data);
+        // A large plot can reach past the cells around the click. Load the cells around the whole plot.
+        const result = estimate ? await loadPlotData(bounds(estimate.ring)) : nearby;
+        if (request !== revision.current) return;
         setLoaded(result);
-        const estimate = estimatePlot(point, result.data);
         setSelection(estimate ? { id: request, polygon: estimate.ring, clicked: point, kind: estimate.kind } : undefined);
         if (!estimate) setMessage('This point is on a public way or between estimated blocks. Pick another point or draw a plot.');
       } catch {
@@ -50,18 +59,21 @@ export function usePlot(controller: RefObject<MapController | null>) {
       }
     };
     return () => { overlay.onClick = undefined; };
-  }, [controller, draft, editing, busy]);
+  }, [controller, draft, editing, busy, manifest]);
 
   const moveCorner = useCallback((polygon: Polygon) => {
-    if (!selection || !polygon.every(ring => ring.every(point => inBounds(point, DATA_BOUNDS))) ||
+    if (!selection || !manifest || !polygon.every(ring => ring.every(point => inBuiltCell(point, manifest))) ||
       !validPlot(polygon.map(ring => ring.map(toMetres)))) {
       setMessage(invalid);
       return false;
     }
     setMessage('');
     setSelection({ id: selection.id, polygon, kind: selection.kind === 'drawn' ? 'drawn' : 'edited' });
+    // The new outline can reach past the loaded cells. Load the cells around it.
+    const reload = ++reloads.current;
+    loadPlotData(bounds(polygon)).then(result => { if (reload === reloads.current) setLoaded(result); }, () => setMessage(loadError));
     return true;
-  }, [selection]);
+  }, [selection, manifest]);
 
   useEffect(() => {
     const overlay = controller.current?.plot;
@@ -91,7 +103,7 @@ export function usePlot(controller: RefObject<MapController | null>) {
     const request = ++revision.current;
     setBusy(true);
     try {
-      const result = loaded ?? await loadPlotData();
+      const result = await loadPlotData(bounds(polygon));
       if (request !== revision.current) return;
       setLoaded(result);
       setSelection({ id: request, polygon, kind: 'drawn' });

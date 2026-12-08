@@ -1,23 +1,19 @@
 // Draws one square of the plot data to a PNG, to check the lots by eye.
 // Grey: buildings. Black: block outlines. Blue: estimated lots. Orange: road centre lines. Red dot: centre.
 // Usage: node scripts/draw-lots.mjs <lng> <lat> <halfSizeM> <out.png>
-// PLOT_DIR=<dir> reads the plot files from another folder (default: app/public/plot), for example app/build/merged.
-import { open, readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+// PLOT_CELLS=<dir> reads the plot cells from another folder (default: app/public/plot/cells), for example a folder made by pack-cells.mjs.
+import { open } from 'node:fs/promises';
 const [lng, lat, half, out] = process.argv.slice(2);
 const app = new URL('../', import.meta.url).href;
-const plotDir = process.env.PLOT_DIR ? pathToFileURL(resolve(process.env.PLOT_DIR) + '/') : new URL('public/plot/', app);
 const { VectorTile } = await import(new URL('node_modules/@mapbox/vector-tile/index.js', app));
 const { PbfReader } = await import(new URL('node_modules/pbf/index.js', app));
 const { PMTiles } = await import(new URL('node_modules/pmtiles/dist/esm/index.js', app));
 const { chromium } = await import(new URL('node_modules/playwright-core/index.mjs', app));
 const { toMetres } = await import(new URL('src/plot/geometry.ts', app));
-const { makePlotData, plotFiles } = await import(new URL('src/plot/data.ts', app));
+const { openCells } = await import(new URL('scripts/plot-cells.mjs', app));
 const c = toMetres([+lng, +lat]); const H = +half;
-const files = {};
-for (const [k, name] of Object.entries(plotFiles)) files[k] = JSON.parse(await readFile(new URL(name, plotDir), 'utf8'));
-const data = makePlotData(files);
+const reach = H / 111000 * 1.2;
+const { files, data } = await (await openCells()).load([+lng - reach, +lat - reach, +lng + reach, +lat + reach]);
 const sx = p => ((p[0] - c[0] + H) / (2 * H) * 900).toFixed(1), sy = p => ((c[1] + H - p[1]) / (2 * H) * 900).toFixed(1);
 const path = rings => rings.map(r => 'M' + r.map(p => sx(p) + ',' + sy(p)).join('L') + 'Z').join('');
 let svg = '';

@@ -1,6 +1,5 @@
 import type { PlotData, RoadLine } from './data.ts';
-import { DATA_BOUNDS } from './extent.ts';
-import type { XY } from './extent.ts';
+import type { Bounds, XY } from './extent.ts';
 import {
   bounds, closest, contains, crossings, distanceToPolygon, dot, length, lerp, overlaps,
   segments, signedArea, subtract, toMetres,
@@ -10,7 +9,8 @@ import type { Polygon } from './geometry.ts';
 const thresholds = [6, 10, 12, 16, 20, 30];
 const frontageDistance = 3;
 const maxCenterlineDistance = 65;
-const study = [...toMetres([DATA_BOUNDS[0], DATA_BOUNDS[1]]), ...toMetres([DATA_BOUNDS[2], DATA_BOUNDS[3]])];
+// Plot data is cut at the edge of its area. These are the west, south, east and north edges in metres.
+const studyEdges = (area: Bounds) => [...toMetres([area[0], area[1]]), ...toMetres([area[2], area[3]])];
 export const widthClass = (width: number) => thresholds.filter(limit => width >= limit).length;
 
 function normalizedName(value: string) {
@@ -73,7 +73,7 @@ function mergeIntervals(intervals: XY[], maxGap: number) {
 
 // Z5 method. Cross the public-way polygons at right angles, join sheet seams,
 // then bridge median gaps up to 8.5 m around the road centreline.
-function transect(point: XY, tangent: XY, ways: PlotData['publicWays']) {
+function transect(point: XY, tangent: XY, ways: PlotData['publicWays'], study: number[]) {
   const normal: XY = [-tangent[1], tangent[0]];
   const a: XY = [point[0] - 150 * normal[0], point[1] - 150 * normal[1]];
   const b: XY = [point[0] + 150 * normal[0], point[1] + 150 * normal[1]];
@@ -104,7 +104,8 @@ function transect(point: XY, tangent: XY, ways: PlotData['publicWays']) {
   return selected[1] - selected[0];
 }
 
-export function measureRoadWidth(point: XY, road: RoadLine, ways: PlotData['publicWays']) {
+export function measureRoadWidth(point: XY, road: RoadLine, ways: PlotData['publicWays'], area: Bounds) {
+  const study = studyEdges(area);
   let along = 0;
   let nearest = { dist: Infinity, along: 0 };
   const legs = [...segments(road.line)].flatMap(([a, b]) => {
@@ -120,7 +121,7 @@ export function measureRoadWidth(point: XY, road: RoadLine, ways: PlotData['publ
   const offsets = [...new Set([-15, 0, 15].map(offset => Math.max(0, Math.min(along, nearest.along + offset))))];
   const widths = offsets.flatMap(offset => {
     const leg = legs.find(leg => offset <= leg.start + leg.span) ?? legs[legs.length - 1];
-    const width = transect(lerp(leg.a, leg.b, (offset - leg.start) / leg.span), leg.tangent, ways);
+    const width = transect(lerp(leg.a, leg.b, (offset - leg.start) / leg.span), leg.tangent, ways, study);
     return width === null ? [] : [width];
   }).sort((a, b) => a - b);
   return widths.length ? (widths[Math.floor((widths.length - 1) / 2)] + widths[Math.floor(widths.length / 2)]) / 2 : null;
@@ -141,6 +142,8 @@ export type AttachedRoad = {
 };
 
 export function attachedRoads(plot: Polygon, data: PlotData): AttachedRoad[] {
+  // The edge of the loaded cells. Cell borders inside it are not data edges.
+  const study = studyEdges(data.area);
   const box = bounds(plot);
   const nearbyWays = data.publicWays.filter(row => overlaps(row.box, box, frontageDistance));
   const localRoads = data.roads.filter(road => overlaps(road.box, box, maxCenterlineDistance));
@@ -184,7 +187,7 @@ export function attachedRoads(plot: Polygon, data: PlotData): AttachedRoad[] {
     const match = representative.match;
     const props = match?.road.properties;
     const bmaWidth = props?.layer != null ? props.width : null;
-    const dolWidth = match && dolParts.length ? measureRoadWidth(representative.point, match.road, data.publicWays) : null;
+    const dolWidth = match && dolParts.length ? measureRoadWidth(representative.point, match.road, data.publicWays, data.area) : null;
     return [{
       id, name: props?.name || representative.name, english: props?.en ?? '', frontage,
       estimatedFrontage: parts.reduce((sum, part) => part.dol ? sum : sum + part.span, 0),
