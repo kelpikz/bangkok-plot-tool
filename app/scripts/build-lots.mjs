@@ -29,6 +29,7 @@ const MIN_FRONTAGE_M = 2; // An empty lot with less road frontage joins a neighb
 const CROSS_SHARE = 0.05; // A BMA outline that holds this share to 1 - this share of a building cuts it.
 const CROSS_AREA_M2 = 3; // Or this much on both sides.
 const SIMPLIFY_M = 0.35;
+const PART_SHARE = 0.3; // A building counts for a block when its centre is inside, or this share of it (or MIN_AREA_M2) is.
 const lumphiniPark = toMetres([100.54114, 13.72935]);
 const studyEdges = [...toMetres(BOX.slice(0, 2)), ...toMetres(BOX.slice(2))];
 
@@ -213,6 +214,37 @@ function splitBlock(block, buildings, nearbyBuildings, whole, debug = false) {
 }
 
 const shapeArea = shape => shape.reduce((total, polygon) => total + polygonArea(polygon), 0);
+
+// A point inside the polygon: the middle of the longest stretch of the line through the middle of its box.
+function pointInside(polygon) {
+  const [x0, y0, x1, y1] = bounds(polygon);
+  const y = (y0 + y1) / 2;
+  const xs = polygon.flatMap(ring => [...segments(ring)].filter(([a, b]) => (a[1] <= y) !== (b[1] <= y))
+    .map(([a, b]) => lerp(a, b, (y - a[1]) / (b[1] - a[1]))[0])).sort((a, b) => a - b);
+  let best = [(x0 + x1) / 2, y];
+  let widest = -1;
+  for (let i = 0; i + 1 < xs.length; i += 2) {
+    if (xs[i + 1] - xs[i] > widest) { widest = xs[i + 1] - xs[i]; best = [(xs[i] + xs[i + 1]) / 2, y]; }
+  }
+  return best;
+}
+
+// The building for one block: as it is when its centre is inside. When only a real part is inside
+// (the centre can fall in an alley cut out of the block), the part inside, with a point on it.
+function partInBlock(building, outline) {
+  if (contains(building.point, outline)) return building;
+  if (!overlaps(building.box, bounds(outline))) return null;
+  try {
+    const part = intersection(outline.map(snap), building.shape.map(polygon => polygon.map(snap)));
+    const area = shapeArea(part);
+    if (area < MIN_AREA_M2 && area < building.area * PART_SHARE) return null;
+    const rings = part.map(([ring]) => ring);
+    const largest = part.reduce((best, polygon) => polygonArea(polygon) > polygonArea(best) ? polygon : best);
+    return { ...building, shape: part, rings, box: bounds(rings), area, point: pointInside(largest) };
+  } catch {
+    return null;
+  }
+}
 
 function dissolve(polygons) {
   let shape = [];
@@ -634,10 +666,17 @@ for (const { geometry, properties } of blocksFile.features) {
     const rest = parcels.length ? difference(whole, ...parcels) : [block];
     const lots = [];
     for (const outline of rest) {
-      const inside = nearby.filter(building => building.area >= MIN_AREA_M2 && contains(building.point, outline));
+      const parts = new Map();
+      for (const building of nearby) {
+        const part = building.area >= MIN_AREA_M2 && partInBlock(building, outline);
+        if (part) parts.set(building, part);
+      }
+      const inside = [...parts.values()];
+      // The parts stand in for their buildings, so that no building is its own obstacle.
+      const around = nearby.map(building => parts.get(building) ?? building);
       if (inside.length >= 2) {
         try {
-          lots.push(...prepareLots(outline.map(snap), splitBlock(outline, inside, nearby, whole, debug), inside, stats, debug));
+          lots.push(...prepareLots(outline.map(snap), splitBlock(outline, inside, around, whole, debug), inside, stats, debug));
         } catch (error) {
           if (debug) console.warn(error.stack);
           console.warn(`block ${properties.id}: using building centres (${error.message.slice(0, 75)})`);
