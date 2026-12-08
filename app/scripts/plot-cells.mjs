@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makePlotData, mergeCells } from '../src/plot/data.ts';
+import { decodeCell, makePlotData, mergeCells } from '../src/plot/data.ts';
 import { boxOf, cellsFor } from '../src/plot/extent.ts';
 import { bounds } from '../src/plot/geometry.ts';
 import { estimatePlot } from '../src/plot/inspect.ts';
@@ -16,7 +16,7 @@ export async function openCells(dir = process.env.PLOT_CELLS ? resolve(process.e
   const manifest = await read(`${dir}/index.json`);
   const cells = new Map();
   const cell = key => {
-    if (!cells.has(key)) cells.set(key, Promise.all([read(`${dir}/${key}.json`), read(`${dir}/${key}-lots.json`)]));
+    if (!cells.has(key)) cells.set(key, readFile(`${dir}/${key}.bin`).then(bytes => decodeCell(bytes, key)));
     return cells.get(key);
   };
   const areas = new Map();

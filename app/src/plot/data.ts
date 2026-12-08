@@ -16,12 +16,11 @@ export type RoadProperties = {
   name: string;
   en: string;
   width: number | null;
-  surfaceWidth: number | null;
 };
 export type PublicWayProperties = { id: number; kind: number; name: string };
 export type ZoneProperties = { code: string; subzone: string | null; layerFar: number | null; layerOsr: number | null };
-export type HeightProperties = { code: string; type: number; name: string; site: string; gazette: string; urls: string[] };
-type StationProperties = { name: string; lines: string[]; kind: 'platform' | 'station point' };
+export type HeightProperties = { code: string; type: number; name: string; site: string; urls: string[] };
+type StationProperties = { name: string; kind: 'platform' | 'station point' };
 
 export type PlotFiles = {
   blocks: FeatureCollection<GeoPolygon, { id: number }>;
@@ -36,7 +35,7 @@ export type PlotFiles = {
   lots: { lots: [number, number[][][], 1?][] };
 };
 
-// One cell file (scripts/pack-cells.mjs): the layers cut to the cell, without the FeatureCollection wrapper.
+// One cell file (scripts/pack-cells.mjs, read by decodeCell): the layers cut to the cell, without the FeatureCollection wrapper.
 type CellLayer = 'blocks' | 'roads' | 'fallback' | 'publicWays' | 'zones2556' | 'zonesDraft' | 'height' | 'stations';
 type Pieces<K extends CellLayer> = Omit<PlotFiles[K]['features'][number], 'type'>[];
 export type CellCore = { [K in CellLayer]: Pieces<K> } & { sites: XY[] };
@@ -155,11 +154,159 @@ export function mergeCells(cells: CellCore[], lots: CellLots[]): PlotFiles {
   };
 }
 
-async function getJson<T>(name: string): Promise<T> {
+// Cell files are binary (scripts/pack-cells.mjs describes the format). Coordinates are whole steps on a fixed grid
+// of longitude and latitude. Grid 0 has GRID_X steps in 0.01° of longitude and GRID_Y in 0.01° of latitude (about 10 cm each).
+// Grid 1 has 100000 steps in 0.01° (1e-7°, about 1 cm).
+export const GRID_X = 10816;
+export const GRID_Y = 11064;
+
+class Reader {
+  at = 0;
+  bytes: Uint8Array;
+  constructor(bytes: Uint8Array) { this.bytes = bytes; }
+  uint() {
+    let value = 0;
+    let scale = 1;
+    for (;;) {
+      const byte = this.bytes[this.at++];
+      value += (byte & 127) * scale;
+      if (byte < 128) return value;
+      scale *= 128;
+    }
+  }
+  int() {
+    const value = this.uint();
+    return value % 2 ? -(value + 1) / 2 : value / 2;
+  }
+  // Numbers with up to two decimals. 0 means no number.
+  number() {
+    const value = this.uint();
+    return value ? (value - 1) / 100 : null;
+  }
+  text(length: number) {
+    const text = new TextDecoder().decode(this.bytes.subarray(this.at, this.at + length));
+    this.at += length;
+    return text;
+  }
+}
+
+/** Reads one cell file. `key` is the cell key, for example "10051_1370". Lots keep their decimetre steps (see decodeRing). */
+export function decodeCell(buffer: ArrayBuffer | Uint8Array, key: string): [CellCore, CellLots] {
+  const [cx, cy] = key.split('_').map(Number);
+  const reader = new Reader(buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer));
+  const strings = Array.from({ length: reader.uint() }, () => reader.text(reader.uint()));
+  const string = () => strings[reader.uint()];
+  const optionalString = () => { const at = reader.uint(); return at ? strings[at - 1] : null; };
+  const repeat = <T>(read: () => T) => Array.from({ length: reader.uint() }, read);
+
+  // Steps count from the cell corner. A ring starts from the first point of the last ring read in the layer.
+  // Longitude and latitude come from the whole step count, so one point read from two cells gives the same number.
+  let scaleX = 1;
+  let scaleY = 1;
+  let cursor: XY = [0, 0];
+  const ring = (closed: boolean): XY[] => {
+    const out: XY[] = [];
+    let [x, y] = cursor;
+    for (let i = reader.uint(); i > 0; i--) {
+      x += reader.int();
+      y += reader.int();
+      out.push([(cx * scaleX + x) / (scaleX * 100), (cy * scaleY + y) / (scaleY * 100)]);
+      if (out.length === 1) cursor = [x, y];
+    }
+    if (closed) out.push(out[0]);
+    return out;
+  };
+  const rings = () => repeat(() => ring(true));
+  const polygons = () => repeat(rings);
+  const lines = () => repeat(() => ring(false));
+  const setGrid = () => {
+    const fine = reader.uint() === 1;
+    scaleX = fine ? 100000 : GRID_X;
+    scaleY = fine ? 100000 : GRID_Y;
+    cursor = [0, 0];
+  };
+  const layer = <T>(read: () => T) => {
+    setGrid();
+    return repeat(read);
+  };
+
+  let lastId = 0;
+  const blocks = layer(() => {
+    lastId += reader.int();
+    return { geometry: { type: 'Polygon' as const, coordinates: rings() }, properties: { id: lastId } };
+  });
+  const road = () => {
+    const properties: RoadProperties = { id: string(), layer: reader.number(), name: string(), en: string(), width: reader.number() };
+    return { geometry: { type: 'MultiLineString' as const, coordinates: lines() }, properties };
+  };
+  const roads = layer(road);
+  // A fallback road that is the same as a road points to it.
+  const fallback = layer(() => {
+    const same = reader.uint();
+    return same ? roads[same - 1] : road();
+  });
+  const publicWays = layer(() => {
+    const properties: PublicWayProperties = { id: reader.uint(), kind: 1, name: string() };
+    return { geometry: { type: 'MultiPolygon' as const, coordinates: polygons() }, properties };
+  });
+  const zones = () => layer(() => {
+    const properties: ZoneProperties = { code: string(), subzone: optionalString(), layerFar: reader.number(), layerOsr: reader.number() };
+    return { geometry: { type: 'MultiPolygon' as const, coordinates: polygons() }, properties };
+  });
+  const zones2556 = zones();
+  const zonesDraft = zones();
+  const height = layer(() => {
+    const properties: HeightProperties = {
+      code: string(), type: reader.uint(), name: string(), site: string(), urls: repeat(string),
+    };
+    return { geometry: { type: 'MultiPolygon' as const, coordinates: polygons() }, properties };
+  });
+  const stations = layer(() => {
+    const properties: StationProperties = { name: string(), kind: reader.uint() ? 'station point' : 'platform' };
+    const shape = reader.uint();
+    const geometry = shape === 0 ? { type: 'Point' as const, coordinates: ring(false)[0] }
+      : shape === 1 ? { type: 'Polygon' as const, coordinates: rings() } : { type: 'MultiPolygon' as const, coordinates: polygons() };
+    return { geometry, properties };
+  });
+  // Building sites: one list of points.
+  setGrid();
+  const sites: XY[] = [];
+  let [x, y] = [0, 0];
+  for (let i = reader.uint(); i > 0; i--) {
+    x += reader.int();
+    y += reader.int();
+    sites.push([(cx * scaleX + x) / (scaleX * 100), (cy * scaleY + y) / (scaleY * 100)]);
+  }
+  // Lots: block id, then 2 × pieces + parcel flag. A ring is the point count and then its steps, in the layout decodeRing reads.
+  let blockId = 0;
+  let [lx, ly] = [0, 0];
+  const lots = repeat(() => {
+    blockId += reader.int();
+    const header = reader.uint();
+    const pieces = Array.from({ length: Math.floor(header / 2) }, () => repeat(() => {
+      const flat: number[] = [];
+      for (let i = reader.uint(); i > 0; i--) {
+        if (flat.length) flat.push(reader.int(), reader.int());
+        else {
+          const [dx, dy] = [reader.int(), reader.int()];
+          flat.push(lx + dx, ly + dy);
+          [lx, ly] = [lx + dx, ly + dy];
+        }
+      }
+      return flat;
+    }));
+    return (header % 2 ? [blockId, pieces, 1] : [blockId, pieces]) as CellLots['lots'][number];
+  });
+  return [{ blocks, roads, fallback, publicWays, zones2556, zonesDraft, height, stations, sites } as unknown as CellCore, { lots }];
+}
+
+async function getResponse(name: string) {
   const response = await fetch(`${import.meta.env.BASE_URL}plot/${name}`);
   if (!response.ok) throw new Error(`${name} returned HTTP ${response.status}`);
-  return response.json();
+  return response;
 }
+const getJson = async <T>(name: string): Promise<T> => (await getResponse(name)).json();
+const getCell = async (key: string) => decodeCell(await (await getResponse(`cells/${key}.bin`)).arrayBuffer(), key);
 
 async function getRules() {
   const rules = await getJson<Rules>('rules-silom.json');
@@ -185,7 +332,7 @@ function loadCell(key: string) {
   cellCache.delete(key);
   if (!cell) {
     const failed = () => { if (cellCache.get(key) === cell) cellCache.delete(key); };
-    cell = Promise.all([getJson<CellCore>(`cells/${key}.json`), getJson<CellLots>(`cells/${key}-lots.json`)]);
+    cell = getCell(key);
     cell.catch(failed);
   }
   cellCache.set(key, cell);

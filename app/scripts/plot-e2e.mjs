@@ -25,7 +25,7 @@ async function openMap(query = '', { failOpenFreeMap = false } = {}) {
   const errors = [];
   const cellFiles = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('request', request => { if (/\/plot\/cells\/\d+_\d+(-lots)?\.json$/.test(request.url())) cellFiles.push(request.url().split('/').pop()); });
+  page.on('request', request => { if (/\/plot\/cells\/\d+_\d+\.bin$/.test(request.url())) cellFiles.push(request.url().split('/').pop()); });
   await page.goto(`${ORIGIN}/?perf=1&hud=0&${query}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__perf?.map?.getLayer('plot-study-outline'), null, { timeout: 25_000 });
   return { page, context, router, errors, cellFiles };
