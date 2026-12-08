@@ -2,7 +2,7 @@
 // It reports crashes, plot sizes, invalid outlines and plots with no attached road.
 import { readFile } from 'node:fs/promises';
 import { makePlotData, plotFiles } from '../src/plot/data.ts';
-import { SILOM_BOUNDS } from '../src/plot/extent.ts';
+import { CLICK_BOUNDS } from '../src/plot/extent.ts';
 import { toMetres, validPlot } from '../src/plot/geometry.ts';
 import { estimatePlot, inspectPlot } from '../src/plot/inspect.ts';
 
@@ -12,7 +12,7 @@ const data = makePlotData(Object.fromEntries(files));
 const rules = await read('rules-silom.json');
 
 const N = 20;
-const [w, s, e, n] = SILOM_BOUNDS;
+const [w, s, e, n] = CLICK_BOUNDS;
 const areas = [];
 const counts = { clicks: 0, noPlot: 0, block: 0, lot: 0, parcel: 0, failed: 0, invalid: 0, noRoad: 0 };
 let slowest = 0;

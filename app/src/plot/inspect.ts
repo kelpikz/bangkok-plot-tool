@@ -124,7 +124,7 @@ export function estimatePlot(point: XY, data: PlotData): { ring: Polygon; kind: 
 
 export function pointZones(plan: Plan, point: XY, data: PlotData) {
   const metrePoint = toMetres(point);
-  return data.zones[plan].filter(row => inBounds(metrePoint, row.box) && row.shape.some(polygon => contains(metrePoint, polygon)))
+  return data.zones[plan].filter(row => inBounds(metrePoint, row.box) && row.shape.some((polygon, i) => inBounds(metrePoint, row.boxes[i]) && contains(metrePoint, polygon)))
     .map(row => row.properties);
 }
 
@@ -152,7 +152,7 @@ function zoneShares(plan: Plan, box: ReturnType<typeof bounds>, points: XY[], to
   for (const point of points) {
     const keys = new Set<string>();
     for (const row of candidates) {
-      if (!inBounds(point, row.box) || !row.shape.some(polygon => contains(point, polygon))) continue;
+      if (!inBounds(point, row.box) || !row.shape.some((polygon, i) => inBounds(point, row.boxes[i]) && contains(point, polygon))) continue;
       const { code, subzone, layerFar, layerOsr } = row.properties;
       const key = JSON.stringify([code, subzone, layerFar, layerOsr]);
       if (keys.has(key)) continue;
@@ -207,7 +207,7 @@ export function inspectPlot(ring: Polygon, point: XY | undefined, data: PlotData
   const box = bounds(plot);
   const samples = plotSamples(plot, box);
   const height = data.height.filter(row => overlaps(row.box, box, 0.001)
-    && row.shape.some(polygon => polygonDistance(plot, polygon) < 0.001)).map(row => row.properties);
+    && row.shape.some((polygon, i) => overlaps(row.boxes[i], box, 0.001) && polygonDistance(plot, polygon) < 0.001)).map(row => row.properties);
   return {
     ...metrics, roads, height, depth: plotDepth(plot, roads[0]),
     touchedStudyEdge: ring.some(line => line.some(([x, y]) =>

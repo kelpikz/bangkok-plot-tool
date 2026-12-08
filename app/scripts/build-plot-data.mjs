@@ -5,7 +5,7 @@ import { buffer } from '@turf/buffer';
 import { PbfReader } from 'pbf';
 import { PMTiles } from 'pmtiles';
 import { difference, intersection, setPrecision, union } from 'polyclip-ts';
-import { SILOM_BOUNDS, boundsRing } from '../src/plot/extent.ts';
+import { CLICK_BOUNDS, boundsRing } from '../src/plot/extent.ts';
 import {
   bounds, closest, contains, cross, distanceToLine, distanceToPolygon, dot, length, lerp, overlaps, polygonArea,
   segments, signedArea, subtract, toLngLat, toMetres, validPlot,
@@ -458,7 +458,7 @@ const height = clipPolygons(ordinance.features, p => ({
 await save('height-control.geojson', polygonCollection(height));
 
 const stub = {
-  meta: { area: 'Silom / Sala Daeng', bbox: SILOM_BOUNDS,
+  meta: { area: 'Silom / Sala Daeng', bbox: CLICK_BOUNDS,
     disclaimer: 'Reference only. The fallback contains sourced ratios and has no verified use conditions.',
     sources: [
       { id: 'plan-2556', title: 'Bangkok Comprehensive Plan 2556', url: 'https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf', localPath: null },
@@ -487,7 +487,7 @@ await save('rules-silom.stub.json', stub);
 const sizes = polygons.map(polygonArea).sort((a, b) => a - b);
 const percentile = p => Math.round(sizes[Math.round(p * (sizes.length - 1))]);
 console.log(JSON.stringify({
-  bbox: BOX, retries, clickBox: SILOM_BOUNDS, blocks: sizes.length, min: percentile(0), p10: percentile(0.1), p25: percentile(0.25),
+  bbox: BOX, retries, clickBox: CLICK_BOUNDS, blocks: sizes.length, min: percentile(0), p10: percentile(0.1), p25: percentile(0.25),
   p50: percentile(0.5), p75: percentile(0.75), p90: percentile(0.9), max: percentile(1),
   bins: [0, 10, 100, 1000, 10000, 100000].map((lo, i, limits) => sizes.filter(size => size >= lo && size < (limits[i + 1] ?? Infinity)).length),
   landM2: Math.round(area(polygons)), dolPolygons: dol.length, bmaRoads: bmaRoads.length,

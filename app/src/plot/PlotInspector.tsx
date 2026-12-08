@@ -30,7 +30,7 @@ export function PlotInspector({ plot }: { plot: ReturnType<typeof usePlot> }) {
       <header className="plot-header">
         <div>
           <h2 id="plot-title">Plot inspector</h2>
-          <p>Silom / Sala Daeng</p>
+          <p>Inner Bangkok: Bang Rak, Sathon, Pathum Wan</p>
         </div>
         {active && <button type="button" className="plot-close" aria-label="Clear selected plot" onClick={plot.clear}>×</button>}
       </header>

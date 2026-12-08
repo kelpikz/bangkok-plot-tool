@@ -119,9 +119,9 @@ try {
   await search.press('Escape');
   await search.blur();
 
-  await center(page, [100.521, 13.729]);
-  await clickMap(page, [100.521, 13.729]);
-  await page.getByText(/Outside the Silom/).waitFor();
+  await center(page, [100.505, 13.729]);
+  await clickMap(page, [100.505, 13.729]);
+  await page.getByText(/Outside the inner Bangkok/).waitFor();
 
   for (const id of ['silom', 'sathorn-north', 'narrow-soi']) {
     const test = points.find(point => point.id === id);

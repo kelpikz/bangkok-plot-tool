@@ -79,7 +79,7 @@ function lines(geometry: LineGeometry) {
 function areas<P>(collection: FeatureCollection<PolygonGeometry, P>) {
   return collection.features.map(({ geometry, properties }) => {
     const shape = polygons(geometry);
-    return { shape, properties, box: bounds(shape.flat()) };
+    return { shape, properties, box: bounds(shape.flat()), boxes: shape.map(polygon => bounds(polygon)) };
   });
 }
 

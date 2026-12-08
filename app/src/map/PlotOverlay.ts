@@ -1,14 +1,14 @@
 import { Marker } from 'maplibre-gl';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
-import { boundsRing, SILOM_BOUNDS } from '../plot/extent.ts';
+import { boundsRing, CLICK_BOUNDS } from '../plot/extent.ts';
 import type { Bounds, XY } from '../plot/extent.ts';
 import type { Polygon } from '../plot/geometry.ts';
 
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const area: FeatureCollection = {
   type: 'FeatureCollection',
-  features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [boundsRing(SILOM_BOUNDS)] }, properties: {} }],
+  features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [boundsRing(CLICK_BOUNDS)] }, properties: {} }],
 };
 
 export class PlotOverlay {
@@ -102,7 +102,7 @@ export class PlotOverlay {
     } else if (this.restoreDoubleClick) this.map.doubleClickZoom.enable();
   }
 
-  focus(box: Bounds = SILOM_BOUNDS) {
+  focus(box: Bounds = CLICK_BOUNDS) {
     const narrow = this.map.getContainer().clientWidth < 800;
     const padding = narrow ? { top: 130, left: 30, right: 30, bottom: 130 }
       : { top: 70, left: 60, right: 395, bottom: 70 };

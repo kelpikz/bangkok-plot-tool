@@ -47,8 +47,10 @@ sizes.push(await save('blocks.geojson', collection([...blocks.values()])));
 const joined = async (name, type, keyOf) => sizes.push(await save(name,
   collection(join((await all(name)).flat().map(multi(type)), keyOf))));
 await joined('public-ways.geojson', 'MultiPolygon', feature => feature.properties.id);
-await joined('roads.geojson', 'MultiLineString', feature => feature.properties.id);
-await joined('fallback-roads.geojson', 'MultiLineString', feature => feature.properties.id);
+// OSM ids are not unique across cells (one id can be two different roads), so the name is part of the key.
+const roadKey = feature => `${feature.properties.id}|${feature.properties.name}`;
+await joined('roads.geojson', 'MultiLineString', roadKey);
+await joined('fallback-roads.geojson', 'MultiLineString', roadKey);
 await joined('height-control.geojson', 'MultiPolygon', feature => JSON.stringify(feature.properties));
 // Zones have no id. Cell pieces do not overlap, so they stay as they are.
 for (const name of ['zones-2556.geojson', 'zones-2568-draft.geojson']) {

@@ -8,7 +8,7 @@ import { bounds, toMetres, validPlot } from './geometry.ts';
 import type { Polygon } from './geometry.ts';
 
 type Selection = { id: number; polygon: Polygon; clicked?: XY; kind: 'block' | 'lot' | 'parcel' | 'edited' | 'drawn' };
-const outside = 'Outside the Silom / Sala Daeng study area. Choose a point inside the dashed outline.';
+const outside = 'Outside the inner Bangkok study area. Choose a point inside the dashed outline.';
 const invalid = 'The outline must stay inside the study area and enclose at least 1 m² without crossing itself.';
 const loadError = 'Could not load plot data. Try selecting the plot again.';
 
