@@ -8,6 +8,8 @@ from pathlib import Path
 from shapely import make_valid
 from shapely.geometry import box, shape
 
+import extra_zones
+
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -17,8 +19,21 @@ WINDOW = box(*BBOX)
 INNER_BBOX = [100.51, 13.70, 100.56, 13.75]
 INNER_WINDOW = box(*INNER_BBOX)
 INNER_ONLY = {'2556': {'ย.8', 'พ.4'}, '2568-draft': {'ย.11', 'ย.12', 'พ.6'}}
-# Draft layer classes for roads and water. They have no use rules.
-NOT_ZONES = {'ถนน', 'ถนนเดิมขยาย', 'ถนนโครงการ', 'น้ำ'}
+# Bangkok bounds. The codes in extra_zones.py were added from the whole city layer.
+CITY_BBOX = [100.3279, 13.4939, 100.9385, 13.9551]
+CITY_WINDOW = box(*CITY_BBOX)
+# Draft layer classes for roads, water and railway. They have no use rules.
+NOT_ZONES = {'ถนน', 'ถนนเดิมขยาย', 'ถนนโครงการ', 'น้ำ', 'ทางรถไฟ'}
+# Zone codes in the whole city layers, without the classes above.
+CITY_CODES = {
+    '2556': {'ก.1', 'ก.2', 'ก.3', 'ก.4', 'ก.5', 'ย.1', 'ย.2', 'ย.3', 'ย.4', 'ย.5', 'ย.6', 'ย.7', 'ย.8', 'ย.9', 'ย.10',
+             'พ.1', 'พ.2', 'พ.3', 'พ.4', 'พ.5', 'อ.1', 'อ.2', 'อ.3', 'ศ.1', 'ศ.2', 'ส.', 'ขาว', 'ทหาร'},
+    '2568-draft': {'ก.1', 'ก.2', 'อก.', 'ขก.', 'ย.1', 'ย.2', 'ย.3', 'ย.4', 'ย.5', 'ย.6', 'ย.7', 'ย.8', 'ย.9', 'ย.10',
+                   'ย.11', 'ย.12', 'ย.13', 'ย.14', 'ย.15', 'พ.1', 'พ.2', 'พ.3', 'พ.4', 'พ.5', 'พ.6', 'พ.7', 'พ.8',
+                   'อ.1', 'อ.2', 'อ.3', 'ส.', 'ทห.'},
+}
+# 2013 plan clause 53 gives the public open space bonus only in these zones.
+OPEN_SPACE_BONUS_ZONES = {'ย.8', 'ย.9', 'ย.10', 'พ.2', 'พ.3', 'พ.4', 'พ.5'}
 ZONING_LAYER = ROOT / 'pocs/poc-z2-bma-zoning-data/data'
 ORDINANCE_LAYER = ROOT / 'pocs/poc-z5-road-width/data/bmagi_ordinance_zones.geojson'
 BUILDING_TYPES = {
@@ -275,9 +290,27 @@ def intersecting_zones(plan, window=WINDOW):
         if props['zone'] in NOT_ZONES or not box(*geometry.bounds).intersects(window):
             continue
         # Retain the app's bbox candidates, and flag those outside the actual window.
-        inside = make_valid(geometry).intersection(window).area > 0
+        inside = window.contains(box(*geometry.bounds)) or make_valid(geometry).intersection(window).area > 0
         zones[props['zone']].append((props, inside))
     return zones
+
+
+def extra_uses(entry, default_source):
+    """Turn a hand-read entry of extra_zones.py into the use list."""
+    by_type = {}
+    for key in BUILDING_TYPES:
+        spec = entry['uses'][key]
+        rules = []
+        for item in spec['conds']:
+            if item[0] == 't':
+                rules.append(condition(item[1], **item[2]))
+            elif item[0] == 'a':
+                rules.append(access(item[1], item[2], item[3], floor=item[4], **item[5]))
+            else:
+                rules.extend(area_bands(item[1], item[2], **item[3]))
+        by_type[key] = use(key, spec['status'], reference(spec['src'] or default_source, spec['clause'], spec['page']),
+                           *rules, verified=spec['verified'])
+    return by_type
 
 
 def make_zones():
@@ -302,10 +335,16 @@ def make_zones():
         inner = intersecting_zones(plan, INNER_WINDOW)
         assert set(inner) - set(candidates) == INNER_ONLY[plan] | ({'ขก.'} if plan == '2568-draft' else set()), (plan, set(inner))
         candidates.update({code: inner[code] for code in INNER_ONLY[plan]})
+        # Add the codes from the whole city layer that extra_zones.py covers.
         draft = plan == '2568-draft'
+        extra = extra_zones.DRAFT if draft else extra_zones.OPERATIVE
+        city = intersecting_zones(plan, CITY_WINDOW)
+        assert set(city) == CITY_CODES[plan], (plan, set(city) ^ CITY_CODES[plan])
+        assert set(extra) <= set(city) and not set(extra) & set(candidates), (plan, set(extra))
+        candidates.update({code: city[code] for code in extra})
         for code, features in sorted(candidates.items()):
             if draft:
-                category, far, osr, clause, page = legal_draft[code]
+                category, far, osr, clause, page = {**legal_draft, **extra_zones.DRAFT_LEGAL}[code]
                 source = reference('draft-90', clause, page)
             elif code == 'ทหาร':
                 category, far, osr = 'Military land', None, None
@@ -335,10 +374,12 @@ def make_zones():
             elif draft:
                 for props, _ in features:
                     assert (props['far_layer'], props['osr_layer']) == (far, osr), props
+                planting = ('Keep at least 50% of the required open space permeable for planting.' if code in extra else
+                            'Keep at least 50% of required open space permeable and at least 30% planted. Large buildings have additional planting and retention specifications.')
                 notes.extend([ROAD_DRAFT, STATION_DRAFT,
                               'FAR is floor area divided by site area. OSR is uncovered open space divided by total floor area, as a percentage.',
-                              'Keep at least 50% of required open space permeable and at least 30% planted. Large buildings have additional planting and retention specifications.'])
-                by_type = draft_uses(code)
+                              planting])
+                by_type = extra_uses(extra[code], 'draft-90') if code in extra else draft_uses(code)
             else:
                 notes.extend([ROAD_2013, STATION_2013,
                               'FAR is floor area divided by site area. OSR is uncovered open space divided by total floor area, as a percentage.',
@@ -346,12 +387,21 @@ def make_zones():
                               'The combined increase from clauses 51 to 56 is capped at 20% of base FAR under clause 57.'])
                 if code == 'พ.3':
                     notes.append('Detached and semi-detached houses are outside clause 20 density limits.')
-                by_type = operative_uses(code)
+                if code in extra:
+                    assert extra[code]['far_page'] == legal['page'], code
+                    notes.extend(extra[code].get('notes', []))
+                    by_type = extra_uses(extra[code], 'mr-2556')
+                else:
+                    by_type = operative_uses(code)
+            if code in extra and draft:
+                notes.extend(extra[code].get('notes', []))
+            # Clause 53 (public open space) names its zones. The other bonuses apply to all residential and building use.
+            bonuses = BONUSES if code in OPEN_SPACE_BONUS_ZONES or code not in extra else BONUSES[:1] + BONUSES[2:]
 
             result[f'{plan}:{code}'] = dict(plan=plan, code=code, category=category, far=far, osr=osr,
                                           subzones=subzones, source=source,
                                           uses=[by_type[key] for key in BUILDING_TYPES],
-                                          bonuses=BONUSES if far is not None and not draft else [], notes=notes)
+                                          bonuses=bonuses if far is not None and not draft else [], notes=notes)
     return result
 
 
@@ -551,7 +601,7 @@ def sources():
 
 def main():
     table = dict(
-        meta=dict(area='Inner Bangkok', bbox=INNER_BBOX,
+        meta=dict(area='Bangkok', bbox=CITY_BBOX,
                   generatedAt=datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
                   disclaimer='Reference only. Verify the legal plot boundary, road right-of-way, and applicable texts with BMA before relying on a result. Draft provisions are proposals. Text controls any threshold, exception or alternative that the numeric fields cannot express.',
                   sources=sources()),
