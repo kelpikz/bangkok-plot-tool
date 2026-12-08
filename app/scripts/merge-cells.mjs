@@ -57,6 +57,18 @@ for (const name of ['zones-2556.geojson', 'zones-2568-draft.geojson']) {
 // Stations are the same in every cell that sees them.
 sizes.push(await save('stations.geojson',
   collection([...new Map((await all('stations.geojson')).flat().map(feature => [JSON.stringify(feature), feature])).values()])));
+// Lots: each cell holds the lots of its own blocks (run build-cell-lots.mjs first). Joined by block id.
+const lotKeys = keys.filter(key => existsSync(`${cellsDir}${key}/lots-done.json`));
+if (lotKeys.length) {
+  const lots = new Map();
+  for (const key of lotKeys) for (const row of (await readCell(key, 'lots.json')).lots) {
+    if (!lots.has(row[0])) lots.set(row[0], []);
+    lots.get(row[0]).push(row);
+  }
+  const format = (await readCell(lotKeys[0], 'lots.json')).format;
+  sizes.push(await save('lots.json', { format, lots: [...lots.keys()].sort((x, y) => x - y).flatMap(id => lots.get(id)) }));
+  if (lotKeys.length < keys.length) console.log(`WARNING: lots for ${lotKeys.length} of ${keys.length} cells only`);
+}
 // Building sites: one MultiPoint. A cell holds only its own points.
 const sites = await Promise.all(keys.map(key => readCell(key, 'building-sites.geojson')));
 const siteFeature = structuredClone(sites[0].features[0]);

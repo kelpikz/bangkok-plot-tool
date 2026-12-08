@@ -6,16 +6,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { Delaunay } from 'd3-delaunay';
 import { difference as rawDifference, intersection as rawIntersection, setPrecision, union as rawUnion } from 'polyclip-ts';
-import { DATA_BOUNDS } from '../src/plot/extent.ts';
 import {
   bounds, closest, contains, cross, crossings, distanceToLine, dot, lerp, length, lineDistanceToPolygon, overlaps,
   polygonArea, segments, signedArea, subtract, toMetres, validPlot,
 } from '../src/plot/geometry.ts';
 import { LOT_SPLIT_M2 } from '../src/plot/inspect.ts';
+import { BOX, OUT } from './plot-env.mjs';
 import { MIN_AREA_M2, readBuildings } from './plot-buildings.mjs';
 
 const root = new URL('../../', import.meta.url);
-const output = new URL('app/public/plot/lots.json', root);
+const output = new URL('lots.json', OUT);
 const parcelsFile = new URL('pocs/poc-parcels/data/bma_city_data_silom_ownership.geojson', root);
 const PARCEL_FIT = 0.9; // A BMA outline must lie this much inside one block to be used.
 const PARCEL_OVERLAP = 0.1; // Of two overlapping outlines, the smaller is skipped above this share.
@@ -30,7 +30,7 @@ const CROSS_SHARE = 0.05; // A BMA outline that holds this share to 1 - this sha
 const CROSS_AREA_M2 = 3; // Or this much on both sides.
 const SIMPLIFY_M = 0.35;
 const lumphiniPark = toMetres([100.54114, 13.72935]);
-const studyEdges = [...toMetres(DATA_BOUNDS.slice(0, 2)), ...toMetres(DATA_BOUNDS.slice(2))];
+const studyEdges = [...toMetres(BOX.slice(0, 2)), ...toMetres(BOX.slice(2))];
 
 setPrecision(0.000001);
 
@@ -591,15 +591,17 @@ function joinSplitBuildings(lots, buildings, whole, stats) {
   return lots.filter(lot => !lot.gone);
 }
 
-const blocksFile = JSON.parse(await readFile(new URL('app/public/plot/blocks.geojson', root), 'utf8'));
+const blocksFile = JSON.parse(await readFile(new URL('blocks.geojson', OUT), 'utf8'));
 const buildings = await readBuildings();
 const usedParcels = new Set();
 const cutParcels = new Set();
+// This file covers only part of the city. Outlines outside BOX are never needed.
+const boxMetres = [...toMetres(BOX.slice(0, 2)), ...toMetres(BOX.slice(2))];
 const parcelPolygons = JSON.parse(await readFile(parcelsFile, 'utf8')).features.flatMap(({ geometry, properties }) =>
   (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).map(coordinates => {
     const shape = coordinates.map(ring => snap(ring.map(toMetres)));
     return { shape, box: bounds(shape), area: polygonArea(shape), id: properties.OBJECTID };
-  }));
+  })).filter(parcel => overlaps(parcel.box, boxMetres));
 const features = [];
 const stats = { blocks: 0, split: 0, whole: 0, failed: 0, lots: 0, dropped: 0, filledGaps: 0, mergedFragments: 0, centreFallback: 0, parcels: 0, slivers: 0, mergedEmpty: 0, movedBuildingParts: 0 };
 const only = process.env.BLOCK ? Number(process.env.BLOCK) : null;
@@ -671,3 +673,4 @@ console.log('lots.json', Buffer.byteLength(json), 'bytes;', gzipSync(json).lengt
 console.log('BMA outlines used', usedParcels.size, [...usedParcels].sort((a, b) => a - b).join(' '));
 console.log('BMA outlines rejected (cut a building)', cutParcels.size);
 console.log({ buildings: buildings.length, ...stats, seconds: Math.round((Date.now() - started) / 1000) });
+console.log('STATS', JSON.stringify({ buildings: buildings.length, ...stats }));
