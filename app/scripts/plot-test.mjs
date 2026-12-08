@@ -10,7 +10,7 @@ export const points = [
   { id: 'silom', label: 'Silom Road', point: [100.5306, 13.7274], road: 'Si Lom Road' },
   { id: 'sathorn-north', label: 'Sathorn North', point: [100.5266, 13.721], road: 'Sathon Nuea Road' },
   { id: 'rama-iv', label: 'Rama IV', point: [100.53171, 13.73126], road: 'Rama IV Road' },
-  { id: 'narathiwat', label: 'Narathiwat', point: [100.5294, 13.7228], road: 'Naradhiwas Rajanagarindra Road' },
+  { id: 'narathiwat', label: 'Narathiwat', point: [100.52945, 13.7228], road: 'Naradhiwas Rajanagarindra Road' },
   { id: 'sathorn-narathiwat', label: 'Sathorn North near Narathiwat', point: [100.52916, 13.7218], road: 'ถนนสาทรเหนือ' },
   { id: 'narrow-soi', label: 'Soi Sala Daeng 1', point: [100.54058, 13.72661], road: 'Soi Sala Daeng 1' },
   { id: 'corner', label: 'Soi Sathon 4 corner', point: [100.53684, 13.7241] },

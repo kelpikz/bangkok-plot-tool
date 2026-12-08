@@ -63,7 +63,8 @@ async function checkPanel(page) {
   assert.match(await area.textContent(), /[\d,.]+ m²/);
   await tab('Plot');
   await panel.getByRole('heading', { name: 'Plot outline and dimensions', exact: true }).waitFor();
-  assert.match(await panel.locator('.plot-metrics').textContent(), /Perimeter[\d,.]+ m/);
+  const plotTab = panel.getByRole('tabpanel', { name: 'Plot', exact: true });
+  assert.match(await plotTab.locator('.plot-metrics').textContent(), /Perimeter[\d,.]+ m/);
   await tab('Road');
   await panel.getByRole('heading', { name: 'Road', exact: true }).waitFor();
   const road = panel.locator('.plot-road').first();

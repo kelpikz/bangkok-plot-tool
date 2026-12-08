@@ -7,9 +7,10 @@ import { PMTiles } from 'pmtiles';
 import { difference, intersection, setPrecision, union } from 'polyclip-ts';
 import { DATA_BOUNDS, SILOM_BOUNDS, boundsRing } from '../src/plot/extent.ts';
 import {
-  bounds, contains, distanceToPolygon, dot, length, lerp, overlaps, polygonArea,
-  segments, subtract, toLngLat, toMetres, closest,
+  bounds, closest, contains, cross, distanceToLine, distanceToPolygon, dot, length, lerp, overlaps, polygonArea,
+  segments, signedArea, subtract, toLngLat, toMetres, validPlot,
 } from '../src/plot/geometry.ts';
+import { readBuildings } from './plot-buildings.mjs';
 
 const root = new URL('../../', import.meta.url);
 const output = new URL('app/public/plot/', root);
@@ -200,6 +201,94 @@ function buffered(line, width) {
   return polygonParts(shape?.geometry).map(metric);
 }
 
+const lineLength = line => [...segments(line)].reduce((sum, [a, b]) => sum + length(subtract(a, b)), 0);
+
+function roadEnds(lines, properties) {
+  const name = properties.en || properties.name;
+  if (!name) return [];
+  return lines.flatMap(line => [[line[0], line[1]], [line.at(-1), line.at(-2)]].map(([point, inner]) =>
+    ({ line, name, point, outward: subtract(point, inner), width: properties.width ?? 4 })));
+}
+
+function isRoadSeam(a, b) {
+  if (a.name !== b.name || a.line === b.line) return false;
+  const gap = subtract(b.point, a.point);
+  const distance = length(gap);
+  return distance > (a.width + b.width) / 2 - 0.1 && distance <= 8
+    && dot(gap, a.outward) >= distance * length(a.outward) * 0.8
+    && dot(gap, b.outward) <= -distance * length(b.outward) * 0.8;
+}
+
+function crossesBuilding(line, buildings) {
+  const box = bounds([line]);
+  const nearby = buildings.filter(building => building.area >= 40 && overlaps(box, building.box));
+  if (!nearby.length) return false;
+  const points = [...segments(line)].flatMap(([a, b]) => {
+    const count = Math.ceil(length(subtract(b, a)) / 2);
+    return Array.from({ length: count }, (_, i) => lerp(a, b, (i + 0.5) / count));
+  });
+  return nearby.some(building => building.rings.some(ring => points.filter(point =>
+    contains(point, [ring]) && distanceToLine(point, ring) > 1,
+  ).length >= 3));
+}
+
+function cuttableOsmRoads(osmRoads, network, buildings) {
+  const links = network.flatMap(({ lines, properties }) => lines.flatMap(line =>
+    [...segments(line)].map(([a, b]) => ({ a, b, line, name: properties.name, box: bounds([[a, b]]) }))));
+  const namedEnds = network.flatMap(({ lines, properties }) => roadEnds(lines, properties));
+  return osmRoads.map(row => {
+    const { properties } = row;
+    const unnamed = !properties.name && !properties.en;
+    const skipsCut = line => {
+      const ends = [line[0], line.at(-1)];
+      if (length(subtract(...ends)) < 0.01) return row.unnamedService;
+      if (!row.unnamedService && lineLength(line) >= 60) return false;
+      const connections = ends.map(point => links.filter(link => link.line !== line
+        && overlaps([...point, ...point], link.box, 1.5) && closest(point, link.a, link.b).dist <= 1.5));
+      const attached = connections.map((links, i) => links.length || studyBounds.some(
+        (edge, j) => Math.abs(edge - ends[i][j % 2]) < 0.02,
+      ));
+      // Keep newly restored service cuts out of mapped buildings.
+      if (attached.every(Boolean)) return row.unnamedService && crossesBuilding(line, buildings);
+      if (row.unnamedService) return true;
+      if (roadEnds([line], properties).some(end => namedEnds.some(other => isRoadSeam(end, other)))) return false;
+      const sameNameBranch = properties.name && connections.some(links => links.some(link => link.name === properties.name));
+      return unnamed || sameNameBranch;
+    };
+    return { ...row, lines: row.lines.filter(line => !skipsCut(line)) };
+  });
+}
+
+function roadSeamCuts(rows) {
+  const ends = rows.flatMap(({ lines, properties }) => roadEnds(lines, properties));
+  const cuts = [];
+  for (const [i, a] of ends.entries()) for (let j = i + 1; j < ends.length; j++) {
+    const b = ends[j];
+    if (!isRoadSeam(a, b)) continue;
+    cuts.push(...buffered([a.point, b.point], Math.min(a.width, b.width)));
+  }
+  return cuts;
+}
+
+function removeThinNotches(polygon, officialWays) {
+  const [outer, ...holes] = polygon;
+  const points = outer.slice(0, -1);
+  const direction = Math.sign(signedArea(outer));
+  const cleaned = points.filter((tip, i) => {
+    const a = points[(i + points.length - 1) % points.length], b = points[(i + 1) % points.length];
+    const left = subtract(a, tip), right = subtract(b, tip);
+    const span = length(left) * length(right);
+    if (cross(left, right) * direction <= 0 || dot(left, right) <= span * 0.99
+      || Math.max(length(left), length(right)) > 25 || length(subtract(a, b)) > 2) return true;
+    const triangle = [[a, tip, b, a]];
+    const box = bounds(triangle);
+    return officialWays.some(way => overlaps(box, way.box) && area(intersection(triangle, way.polygon)) > 0.01);
+  });
+  if (cleaned.length < 3 || cleaned.length === points.length) return polygon;
+  const candidate = [[...cleaned, cleaned[0]], ...holes];
+  return validPlot(candidate) ? candidate : polygon;
+}
+
 function stationData(stations) {
   const platforms = stations.features.filter(row => row.properties.kind === 'platform');
   const mapped = new Set(platforms.flatMap(({ properties: p }) => p.lines.map(line => `${p.stationId}/${line}`)));
@@ -241,9 +330,18 @@ const fallback = [
   ...bmaRoads.map(row => ({ ...row, lines: row.lines.flatMap(line => uncoveredRuns(line, coveredByDol)) })),
   ...osmRoads.map(row => ({ ...row, lines: row.lines.flatMap(line => uncoveredRuns(line, point => coveredByDol(point) || coveredByBma(point))) })),
 ].filter(row => row.lines.length);
-// Keep service roads for attachment checks. Their buffers can cut into buildings and parking lots.
-const cuts = fallback.filter(row => !row.unnamedService)
-  .flatMap(({ lines, properties }) => lines.flatMap(line => buffered(line, properties.width ?? 4)));
+// Check endpoints before clipping away the parts already covered by official roads.
+const buildings = await readBuildings();
+const cutRoads = [
+  ...fallback.filter(row => row.properties.layer !== null),
+  ...cuttableOsmRoads(osmRoads, [...osmRoads, ...bmaRoads], buildings).map(row => ({ ...row,
+    lines: row.lines.flatMap(line => uncoveredRuns(line, point => coveredByDol(point) || coveredByBma(point))),
+  })),
+].filter(row => row.lines.length);
+const cuts = [
+  ...cutRoads.flatMap(({ lines, properties }) => lines.flatMap(line => buffered(line, properties.width ?? 4))),
+  ...roadSeamCuts(cutRoads),
+];
 // polyclip-ts can fail on near-equal edges. Points rounded to 1 cm avoid most failures.
 const snap = polygon => polygon.map(ring => ring.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
 function dissolve(polygons) {
@@ -254,7 +352,8 @@ function dissolve(polygons) {
   return merged;
 }
 const land = difference(study, dissolve([...dol, ...cuts]));
-const polygons = land.filter(polygon => polygonArea(polygon) >= 1).sort((a, b) => polygonArea(b) - polygonArea(a));
+const polygons = land.filter(polygon => polygonArea(polygon) >= 1).map(polygon => removeThinNotches(polygon, dolBounds))
+  .sort((a, b) => polygonArea(b) - polygonArea(a));
 await save('blocks.geojson', collection(polygons.map((polygon, i) =>
   feature('Polygon', geo([polygon])[0], { id: i + 1 }))));
 const outlines = rows => rows.map(({ lines, properties }) => feature('MultiLineString', lines.map(line => line.map(ll)), properties));
