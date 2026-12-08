@@ -131,35 +131,39 @@ export function pointZones(plan: Plan, point: XY, data: PlotData) {
 // (polyclip-ts) crashed on some real BMA blocks, and sampling cannot fail.
 const SAMPLES = 4000;
 
-function zoneShares(plan: Plan, plot: Polygon, totalArea: number, data: PlotData, rules: Rules) {
-  const box = bounds(plot);
-  const candidates = data.zones[plan].filter(row => overlaps(box, row.box));
+function plotSamples(plot: Polygon, box: ReturnType<typeof bounds>) {
   const step = Math.max(0.25, Math.sqrt((box[2] - box[0]) * (box[3] - box[1]) / SAMPLES));
-  const grouped = new Map<string, { count: number; properties: PlotData['zones'][Plan][number]['properties'] }>();
-  let inside = 0;
-  let covered = 0;
-  let multiple = 0;
+  const points: XY[] = [];
   for (let x = box[0] + step / 2; x < box[2]; x += step) {
     for (let y = box[1] + step / 2; y < box[3]; y += step) {
       const point: XY = [x, y];
-      if (!contains(point, plot)) continue;
-      inside++;
-      const keys = new Set<string>();
-      for (const row of candidates) {
-        if (!inBounds(point, row.box) || !row.shape.some(polygon => contains(point, polygon))) continue;
-        const { code, subzone, layerFar, layerOsr } = row.properties;
-        const key = JSON.stringify([code, subzone, layerFar, layerOsr]);
-        if (keys.has(key)) continue;
-        keys.add(key);
-        const current = grouped.get(key);
-        if (current) current.count++;
-        else grouped.set(key, { count: 1, properties: row.properties });
-      }
-      if (keys.size) covered++;
-      if (keys.size > 1) multiple += keys.size - 1;
+      if (contains(point, plot)) points.push(point);
     }
   }
-  const scale = inside ? totalArea / inside : 0;
+  return points;
+}
+
+function zoneShares(plan: Plan, box: ReturnType<typeof bounds>, points: XY[], totalArea: number, data: PlotData, rules: Rules) {
+  const candidates = data.zones[plan].filter(row => overlaps(box, row.box));
+  const grouped = new Map<string, { count: number; properties: PlotData['zones'][Plan][number]['properties'] }>();
+  let covered = 0;
+  let multiple = 0;
+  for (const point of points) {
+    const keys = new Set<string>();
+    for (const row of candidates) {
+      if (!inBounds(point, row.box) || !row.shape.some(polygon => contains(point, polygon))) continue;
+      const { code, subzone, layerFar, layerOsr } = row.properties;
+      const key = JSON.stringify([code, subzone, layerFar, layerOsr]);
+      if (keys.has(key)) continue;
+      keys.add(key);
+      const current = grouped.get(key);
+      if (current) current.count++;
+      else grouped.set(key, { count: 1, properties: row.properties });
+    }
+    if (keys.size) covered++;
+    if (keys.size > 1) multiple += keys.size - 1;
+  }
+  const scale = points.length ? totalArea / points.length : 0;
   const cover = covered * scale;
   const rows = [...grouped.values()].map(({ count, properties }) => {
     const { code, subzone, layerFar, layerOsr } = properties;
@@ -200,6 +204,7 @@ export function inspectPlot(ring: Polygon, point: XY | undefined, data: PlotData
   const metrics = dimensions(plot);
   const roads = attachedRoads(plot, data);
   const box = bounds(plot);
+  const samples = plotSamples(plot, box);
   const height = data.height.filter(row => overlaps(row.box, box, 0.001)
     && row.shape.some(polygon => polygonDistance(plot, polygon) < 0.001)).map(row => row.properties);
   return {
@@ -207,7 +212,7 @@ export function inspectPlot(ring: Polygon, point: XY | undefined, data: PlotData
     touchedStudyEdge: ring.some(line => line.some(([x, y]) =>
       [x, y, x, y].some((value, i) => Math.abs(value - DATA_BOUNDS[i]) < 0.0000001))),
     zoning: plans.map(plan => ({
-      ...zoneShares(plan, plot, metrics.area, data, rules),
+      ...zoneShares(plan, box, samples, metrics.area, data, rules),
       clickedZones: point ? pointZones(plan, point, data) : [],
     })),
     station: nearestStation(plot, data),

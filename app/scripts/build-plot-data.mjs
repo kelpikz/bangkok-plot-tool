@@ -137,7 +137,7 @@ async function readOsmRoads() {
         const name = cleanText(p['name:th']) || cleanText(p.name);
         const en = cleanText(p['name:en']);
         const unnamedService = highway === 'service' && !name && !en;
-        roads.push({ lines, unnamedService, properties: {
+        roads.push({ lines, unnamedService, service: highway === 'service', properties: {
           id: `osm:${row.id ?? `${x}:${y}:${i}`}`, layer: null,
           name, en,
           width: validWidth(Number(p.width)), surfaceWidth: null,
@@ -178,14 +178,14 @@ function inferEnglish(bmaRoads, osmRoads) {
   }
 }
 
-function uncoveredRuns(line, isCovered) {
+function uncoveredRuns(line, isCovered, minLength = 5) {
   const runs = [];
   let run;
   for (const [a, b] of segments(line)) {
     const count = Math.ceil(length(subtract(b, a)) / 3);
     let continuing = false;
     for (let i = 0; i < count; i++) {
-      if (isCovered(lerp(a, b, (i + 0.5) / count))) { run = undefined; continuing = false; continue; }
+      if (isCovered(lerp(a, b, (i + 0.5) / count), a, b)) { run = undefined; continuing = false; continue; }
       if (!run) { run = [lerp(a, b, i / count)]; runs.push(run); }
       const end = lerp(a, b, (i + 1) / count);
       if (continuing) run[run.length - 1] = end;
@@ -193,7 +193,7 @@ function uncoveredRuns(line, isCovered) {
       continuing = true;
     }
   }
-  return runs.filter(points => [...segments(points)].reduce((sum, [a, b]) => sum + length(subtract(a, b)), 0) >= 5);
+  return runs.filter(points => lineLength(points) >= minLength);
 }
 
 function buffered(line, width) {
@@ -233,30 +233,42 @@ function crossesBuilding(line, buildings) {
 }
 
 function cuttableOsmRoads(osmRoads, network, buildings) {
-  const links = network.flatMap(({ lines, properties }) => lines.flatMap(line =>
-    [...segments(line)].map(([a, b]) => ({ a, b, line, name: properties.name, box: bounds([[a, b]]) }))));
-  const namedEnds = network.flatMap(({ lines, properties }) => roadEnds(lines, properties));
-  return osmRoads.map(row => {
-    const { properties } = row;
-    const unnamed = !properties.name && !properties.en;
-    const skipsCut = line => {
-      const ends = [line[0], line.at(-1)];
-      if (length(subtract(...ends)) < 0.01) return row.unnamedService;
-      if (!row.unnamedService && lineLength(line) >= 60) return false;
-      const connections = ends.map(point => links.filter(link => link.line !== line
-        && overlaps([...point, ...point], link.box, 1.5) && closest(point, link.a, link.b).dist <= 1.5));
-      const attached = connections.map((links, i) => links.length || studyBounds.some(
-        (edge, j) => Math.abs(edge - ends[i][j % 2]) < 0.02,
-      ));
-      // Keep newly restored service cuts out of mapped buildings.
-      if (attached.every(Boolean)) return row.unnamedService && crossesBuilding(line, buildings);
-      if (row.unnamedService) return true;
-      if (roadEnds([line], properties).some(end => namedEnds.some(other => isRoadSeam(end, other)))) return false;
-      const sameNameBranch = properties.name && connections.some(links => links.some(link => link.name === properties.name));
-      return unnamed || sameNameBranch;
-    };
-    return { ...row, lines: row.lines.filter(line => !skipsCut(line)) };
-  });
+  const driveways = new Set(osmRoads.filter(row => row.unnamedService).flatMap(({ lines }) =>
+    lines.filter(line => closedLoop(line) && lineLength(line) < 60 && !turnaround(line, buildings))));
+  const links = network.flatMap(({ lines, properties }) => lines.filter(line => !driveways.has(line)).flatMap(line =>
+    [...segments(line)].map(([a, b]) => ({ a, b, line, properties, box: bounds([[a, b]]) }))));
+  return osmRoads.map(row => ({ ...row, lines: row.lines.filter(line => {
+    if (driveways.has(line)) return false;
+    const ends = [line[0], line.at(-1)];
+    if (row.unnamedService && turnaround(line, buildings)) return true;
+    const connections = ends.map(point => links.filter(link => link.line !== line
+      && overlaps([...point, ...point], link.box, 1.5) && closest(point, link.a, link.b).dist <= 1.5));
+    const attached = connections.map((links, i) => links.length > 0
+      || studyBounds.some((edge, j) => Math.abs(edge - ends[i][j % 2]) < 0.02));
+    const span = lineLength(line);
+    const named = row.properties.name || row.properties.en;
+    const deadEnd = attached.indexOf(false);
+    // A short service spur into vacant land can carry the main road's name.
+    if (deadEnd >= 0 && row.service && span < 70) {
+      const tip = ends[deadEnd];
+      const servesBuilding = buildings.some(building => building.area >= 20
+        && overlaps([...tip, ...tip], building.box, 16));
+      const sameNameBranch = named && connections[1 - deadEnd].some(link => sameRoad(row.properties, link.properties));
+      if (!servesBuilding && (sameNameBranch || !named)) return false;
+    }
+    if (row.unnamedService && (crossesBuilding(line, buildings) || followsPublicRoad(line))) return false;
+    if (named || span >= 30) return true;
+    return !closedLoop(line) && attached.every(Boolean);
+  }) }));
+}
+
+const closedLoop = line => length(subtract(line[0], line.at(-1))) <= 0.01;
+
+function turnaround(line, buildings) {
+  const area = polygonArea([line]);
+  if (!closedLoop(line) || area < 80 || area > 400) return false;
+  const box = bounds([line]);
+  return !buildings.some(building => overlaps(box, building.box) && contains(building.point, [line]));
 }
 
 function roadSeamCuts(rows) {
@@ -270,7 +282,7 @@ function roadSeamCuts(rows) {
   return cuts;
 }
 
-function removeThinNotches(polygon, officialWays) {
+function removeThinNotches(polygon) {
   const [outer, ...holes] = polygon;
   const points = outer.slice(0, -1);
   const direction = Math.sign(signedArea(outer));
@@ -278,11 +290,8 @@ function removeThinNotches(polygon, officialWays) {
     const a = points[(i + points.length - 1) % points.length], b = points[(i + 1) % points.length];
     const left = subtract(a, tip), right = subtract(b, tip);
     const span = length(left) * length(right);
-    if (cross(left, right) * direction <= 0 || dot(left, right) <= span * 0.99
-      || Math.max(length(left), length(right)) > 25 || length(subtract(a, b)) > 2) return true;
-    const triangle = [[a, tip, b, a]];
-    const box = bounds(triangle);
-    return officialWays.some(way => overlaps(box, way.box) && area(intersection(triangle, way.polygon)) > 0.01);
+    return cross(left, right) * direction <= 0 || dot(left, right) <= span * 0.99
+      || Math.max(length(left), length(right)) > 25 || length(subtract(a, b)) > 2.5;
   });
   if (cleaned.length < 3 || cleaned.length === points.length) return polygon;
   const candidate = [[...cleaned, cleaned[0]], ...holes];
@@ -318,29 +327,65 @@ const osmRoads = await readOsmRoads();
 inferEnglish(bmaRoads, osmRoads);
 
 const dol = publicWays.flatMap(row => row.polygons);
-const dolBounds = dol.map(polygon => ({ polygon, box: bounds(polygon) }));
-const coveredByDol = point => dolBounds.some(({ polygon, box }) => overlaps([...point, ...point], box, 0.75)
-  && distanceToPolygon(point, polygon) <= 0.75);
-const bmaSegments = roadSegments(bmaRoads);
-const coveredByBma = point => bmaSegments.some(({ a, b, box, properties }) => {
-  const radius = (properties.width ?? 4) / 2 + 2;
-  return overlaps([...point, ...point], box, radius) && closest(point, a, b).dist <= radius;
-});
-const fallback = [
-  ...bmaRoads.map(row => ({ ...row, lines: row.lines.flatMap(line => uncoveredRuns(line, coveredByDol)) })),
-  ...osmRoads.map(row => ({ ...row, lines: row.lines.flatMap(line => uncoveredRuns(line, point => coveredByDol(point) || coveredByBma(point))) })),
-].filter(row => row.lines.length);
-// Check endpoints before clipping away the parts already covered by official roads.
+const dolBounds = publicWays.flatMap(({ polygons, properties }) => polygons.map(polygon =>
+  ({ polygon, box: bounds(polygon), kind: properties.kind })));
+const coveredBy = (point, shapes, pad = 0) => shapes.some(({ polygon, box }) =>
+  overlaps([...point, ...point], box, pad) && distanceToPolygon(point, polygon) <= pad);
+const coveredByDol = point => coveredBy(point, dolBounds, 0.75);
+const sameRoad = (properties, other) => (properties.name && properties.name === other.name)
+  || (properties.en && properties.en === other.en);
+const dolRoads = dolBounds.filter(({ kind }) => kind === 1);
+const namedSegments = roadSegments([...bmaRoads, ...osmRoads].filter(({ properties }) => properties.name || properties.en));
+function followsPublicRoad(line) {
+  let parallel = 0;
+  for (const [a, b] of segments(line)) {
+    const direction = subtract(b, a);
+    const span = length(direction);
+    const count = Math.ceil(span / 3);
+    for (let i = 0; i < count; i++) {
+      const point = lerp(a, b, (i + 0.5) / count);
+      if (!coveredBy(point, dolRoads, 5)) continue;
+      if (namedSegments.some(road => overlaps([...point, ...point], road.box, 12)
+        && closest(point, road.a, road.b).dist <= 12
+        && Math.abs(dot(direction, subtract(road.b, road.a))) >= span * length(subtract(road.b, road.a)) * 0.9)) {
+        parallel += span / count;
+      }
+    }
+  }
+  return parallel > lineLength(line) / 2;
+}
 const buildings = await readBuildings();
-const cutRoads = [
-  ...fallback.filter(row => row.properties.layer !== null),
-  ...cuttableOsmRoads(osmRoads, [...osmRoads, ...bmaRoads], buildings).map(row => ({ ...row,
-    lines: row.lines.flatMap(line => uncoveredRuns(line, point => coveredByDol(point) || coveredByBma(point))),
-  })),
-].filter(row => row.lines.length);
+// Use the OSM line where an unmeasured BMA road traces the same street.
+const osmCuts = cuttableOsmRoads(osmRoads, [...osmRoads, ...bmaRoads], buildings);
+const namedOsmSegments = roadSegments(osmCuts.filter(({ properties }) => properties.name || properties.en));
+const mappedOsm = (properties, point, a, b) => {
+  const direction = subtract(b, a);
+  return namedOsmSegments.some(road => sameRoad(properties, road.properties)
+    && overlaps([...point, ...point], road.box, 7) && closest(point, road.a, road.b).dist <= 7
+    && Math.abs(dot(direction, subtract(road.b, road.a))) >= length(direction) * length(subtract(road.b, road.a)) * 0.9);
+};
+const bmaCuts = bmaRoads.map(row => ({ ...row, lines: row.lines.flatMap(line =>
+  uncoveredRuns(line, (point, a, b) => {
+    // A wide BMA corridor can include a canal between its carriageways.
+    const official = (row.properties.width ?? 0) >= 45 ? dolRoads : dolBounds;
+    return coveredBy(point, official, 0.75) || (!row.properties.width && mappedOsm(row.properties, point, a, b));
+  }, 0.1)),
+}));
+const roadBuffers = rows => rows.flatMap(({ lines, properties }) =>
+  lines.flatMap(line => buffered(line, properties.width ?? 4)));
+const bmaBuffers = roadBuffers(bmaCuts);
+const bmaCoverage = bmaBuffers.map(polygon => ({ polygon, box: bounds(polygon) }));
+const osmRemainder = osmCuts.map(row => ({ ...row, lines: row.lines.flatMap(line =>
+  uncoveredRuns(line, point => coveredByDol(point) || coveredBy(point, bmaCoverage), 0.1)),
+}));
+const fallback = [...bmaCuts, ...osmRemainder].filter(row => row.lines.length);
+const turnarounds = osmCuts.filter(row => row.unnamedService)
+  .flatMap(({ lines }) => lines.filter(line => turnaround(line, buildings)).map(line => [line]));
 const cuts = [
-  ...cutRoads.flatMap(({ lines, properties }) => lines.flatMap(line => buffered(line, properties.width ?? 4))),
-  ...roadSeamCuts(cutRoads),
+  ...bmaBuffers,
+  ...roadBuffers(osmRemainder),
+  ...roadSeamCuts([...bmaCuts, ...osmCuts]),
+  ...turnarounds,
 ];
 // polyclip-ts can fail on near-equal edges. Points rounded to 1 cm avoid most failures.
 const snap = polygon => polygon.map(ring => ring.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
@@ -352,7 +397,7 @@ function dissolve(polygons) {
   return merged;
 }
 const land = difference(study, dissolve([...dol, ...cuts]));
-const polygons = land.filter(polygon => polygonArea(polygon) >= 1).map(polygon => removeThinNotches(polygon, dolBounds))
+const polygons = land.filter(polygon => polygonArea(polygon) >= 35).map(removeThinNotches)
   .sort((a, b) => polygonArea(b) - polygonArea(a));
 await save('blocks.geojson', collection(polygons.map((polygon, i) =>
   feature('Polygon', geo([polygon])[0], { id: i + 1 }))));

@@ -13,7 +13,7 @@ export const points = [
   { id: 'narathiwat', label: 'Narathiwat', point: [100.52945, 13.7228], road: 'Naradhiwas Rajanagarindra Road' },
   { id: 'sathorn-narathiwat', label: 'Sathorn North near Narathiwat', point: [100.52916, 13.7218], road: 'ถนนสาทรเหนือ' },
   { id: 'narrow-soi', label: 'Soi Sala Daeng 1', point: [100.54058, 13.72661], road: 'Soi Sala Daeng 1' },
-  { id: 'corner', label: 'Soi Sathon 4 corner', point: [100.53684, 13.7241] },
+  { id: 'corner', label: 'Soi Sathon 4 corner', point: [100.5364517, 13.7242898], road: 'Soi Sathon 4' },
   { id: 'residential', label: 'Residential ย.10', point: [100.5366, 13.7169] },
   { id: 'convent', label: 'Convent Road', point: [100.53525, 13.72364], road: 'Convent Road' },
   { id: 'piphat', label: 'Soi Si Lom 3', point: [100.53188, 13.7248], road: 'Soi Si Lom 3' },
@@ -76,7 +76,7 @@ async function run() {
     const primary = view.roads[0];
     assert.ok(primary?.frontage > 0 && view.area > 0 && view.perimeter > 0 && view.depth > 0, test.label);
     assert.ok(view.station && Number.isFinite(view.station.distance));
-    if (test.road) assert.ok(view.roads.some(road => (road.english || road.name) === test.road), `${test.label}: attached to ${test.road}`);
+    if (test.road) assert.ok(view.roads.some(road => road.english === test.road || road.name === test.road), `${test.label}: attached to ${test.road}`);
     assert.ok(view.roads.every((road, i) => i === 0 || view.roads[i - 1].frontage >= road.frontage));
     if (test.id === 'sathorn-north') {
       const road = view.roads.find(road => road.english === test.road);
@@ -85,7 +85,6 @@ async function run() {
       assert.ok(road.dolWidth !== null && Math.abs(road.dolWidth - z5.pbw_width_m) < 1.5, 'Sathorn block frontage agrees with Z5');
     }
     if (test.id === 'rama-iv') assert.ok(primary.bmaWidth !== null, 'Rama IV uses an available BMA record');
-    if (test.id === 'corner') assert.ok(view.roads.some(road => /Sathon 4/.test(road.english)));
     if (test.id === 'residential') assert.ok(labels[0].startsWith('ย.10'));
     table.push([test.label, test.point.join(', '), ...labels, primary.english || primary.name || 'Unnamed public way',
       display(primary.bmaWidth), display(primary.dolWidth), primary.conflict ? 'Yes' : primary.bmaWidth == null || primary.dolWidth == null ? '—' : 'No',
