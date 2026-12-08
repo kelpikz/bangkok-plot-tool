@@ -1,5 +1,4 @@
-// Splits each city block into estimated lots, one per building. Lot lines follow the
-// building outlines: each part of a block goes to the building with the nearest outline.
+// Splits each city block into estimated lots using building outlines and their road frontage.
 // The app uses these lots when a click falls in a block larger than LOT_SPLIT_M2.
 // Blocks that fail a check are left out; the app then uses its building-centre split.
 import { open, readFile, writeFile } from 'node:fs/promises';
@@ -10,14 +9,20 @@ import { PMTiles } from 'pmtiles';
 import { Delaunay } from 'd3-delaunay';
 import { difference, intersection, setPrecision } from 'polyclip-ts';
 import { DATA_BOUNDS, inBounds } from '../src/plot/extent.ts';
-import { bounds, contains, cross, lerp, length, polygonArea, signedArea, subtract, toLngLat, toMetres, validPlot } from '../src/plot/geometry.ts';
+import {
+  bounds, closest, contains, cross, lerp, length, lineDistanceToPolygon, overlaps,
+  polygonArea, segments, signedArea, subtract, toLngLat, toMetres, validPlot,
+} from '../src/plot/geometry.ts';
 import { LOT_SPLIT_M2 } from '../src/plot/inspect.ts';
 
 const root = new URL('../../', import.meta.url);
 const output = new URL('app/public/plot/lots.json', root);
 const MIN_AREA_M2 = 40; // Skip sheds, kiosks and roof parts.
 const STEP_M = 1; // Distance between points on a building outline. Larger steps give zigzag lot lines.
+const MAX_FRONTAGE_M = 25;
+const BUILDING_CLEARANCE_M = 0.5;
 const SIMPLIFY_M = 0.75;
+const studyEdges = [...toMetres(DATA_BOUNDS.slice(0, 2)), ...toMetres(DATA_BOUNDS.slice(2))];
 
 setPrecision(0.000001);
 
@@ -67,10 +72,11 @@ async function readBuildings() {
     return [...byId.values()].flatMap(building => {
       const areas = building.rings.map(ring => Math.abs(signedArea(ring)));
       const total = areas.reduce((sum, value) => sum + value, 0);
-      if (total < MIN_AREA_M2) return [];
       const largest = building.rings[areas.indexOf(Math.max(...areas))];
+      if (!largest?.length) return [];
       const point = centroid(largest);
-      return inBounds(toLngLat(point), DATA_BOUNDS) ? [{ ...building, point, box: bounds(building.rings) }] : [];
+      return inBounds(toLngLat(point), DATA_BOUNDS)
+        ? [{ ...building, point, box: bounds(building.rings), area: total }] : [];
     });
   } finally {
     await archive.close();
@@ -88,6 +94,32 @@ function samples(rings) {
     }
   }
   return points;
+}
+
+function* frontageSamples(points, building, boundary, obstacles, interior) {
+  const edges = boundary.filter(edge => overlaps(edge.box, building.box, MAX_FRONTAGE_M));
+  const nearby = obstacles.filter(obstacle => obstacle.building !== building
+    && overlaps(obstacle.box, building.box, MAX_FRONTAGE_M + obstacle.clearance));
+  for (const point of points) {
+    const pointBox = [...point, ...point];
+    let nearest;
+    let distance = MAX_FRONTAGE_M;
+    for (const { a, b, box, studyEdge } of edges) {
+      if (!overlaps(pointBox, box, distance)) continue;
+      const hit = closest(point, a, b);
+      if (hit.dist >= distance) continue;
+      distance = hit.dist;
+      nearest = { ...hit, studyEdge, inside: cross(subtract(b, a), subtract(point, a)) * interior > 0 };
+    }
+    // A corner has no single perpendicular. The study boundary is not a road.
+    if (!nearest?.inside || nearest.studyEdge || nearest.fraction === 0 || nearest.fraction === 1 || distance < STEP_M) continue;
+    const ray = [point, nearest.hit];
+    const box = bounds([ray]);
+    if (nearby.some(obstacle => overlaps(obstacle.box, box, obstacle.clearance)
+      && lineDistanceToPolygon(ray, obstacle.polygon) <= obstacle.clearance)) continue;
+    // Count from the road so samples on nearby projections line up.
+    for (let step = 0; step < distance; step += STEP_M) yield lerp(nearest.hit, point, step / distance);
+  }
 }
 
 const snap = ring => ring.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
@@ -163,21 +195,35 @@ function joinCells(cells) {
   return { outers: outers.map(ring => [ring]), holes: holes.map(ring => [ring]) };
 }
 
-function splitBlock(block, buildings, debug = false) {
+function splitBlock(block, buildings, nearbyBuildings, debug = false) {
   const [x0, y0, x1, y1] = bounds(block);
   const owners = [];
   const points = [];
   // Shared walls give points only millimetres apart. Their tiny cells are unstable, so keep one per 5 cm.
   const seen = new Set();
-  buildings.forEach((building, index) => {
-    for (const point of samples(building.rings)) {
+  const add = (samples, index) => {
+    for (const point of samples) {
       const cell = `${Math.round(point[0] * 20)},${Math.round(point[1] * 20)}`;
       if (seen.has(cell)) continue;
       seen.add(cell);
       points.push(point);
       owners.push(index);
     }
-  });
+  };
+  const outlines = buildings.map(building => samples(building.rings));
+  outlines.forEach(add);
+  const [outer, ...holes] = block;
+  const boundary = [...segments(outer)].map(([a, b]) => ({
+    a, b, box: bounds([[a, b]]),
+    studyEdge: studyEdges.some((edge, i) => Math.abs(a[i % 2] - edge) < 0.02 && Math.abs(b[i % 2] - edge) < 0.02),
+  }));
+  const obstacles = [
+    ...nearbyBuildings.flatMap(building => building.rings.map(ring =>
+      ({ building, polygon: [ring], box: bounds([ring]), clearance: BUILDING_CLEARANCE_M }))),
+    ...holes.map(ring => ({ polygon: [ring], box: bounds([ring]), clearance: 0 })),
+  ];
+  const interior = Math.sign(signedArea(outer));
+  buildings.forEach((building, index) => add(frontageSamples(outlines[index], building, boundary, obstacles, interior), index));
   const voronoi = Delaunay.from(points).voronoi([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
   const cells = buildings.map(() => []);
   points.forEach((_, i) => {
@@ -240,12 +286,12 @@ for (const { geometry, properties } of blocksFile.features) {
   const block = geometry.coordinates.map(ring => ring.map(toMetres));
   const area = polygonArea(block);
   const box = bounds(block);
-  const inside = buildings.filter(b => b.point[0] >= box[0] && b.point[0] <= box[2] && b.point[1] >= box[1] && b.point[1] <= box[3]
-    && contains(b.point, block));
+  const nearby = buildings.filter(building => overlaps(building.box, box));
+  const inside = nearby.filter(building => building.area >= MIN_AREA_M2 && contains(building.point, block));
   if (area <= LOT_SPLIT_M2 || inside.length < 2) { stats.whole++; continue; }
   try {
     // Round to the stored decimetres before the checks, so the checks see the stored shape.
-    const lots = splitBlock(block, inside, only !== null).map(shape => shape.map(polygon => {
+    const lots = splitBlock(block, inside, nearby, only !== null).map(shape => shape.map(polygon => {
       const simple = polygon.map(ring => quantize(simplify(ring, SIMPLIFY_M)));
       return validPlot(simple) ? simple : polygon.map(quantize);
     }).filter(polygon => polygon.every(ring => ring.length >= 4) && polygonArea(polygon) >= 1));

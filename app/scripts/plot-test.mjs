@@ -10,7 +10,8 @@ export const points = [
   { id: 'silom', label: 'Silom Road', point: [100.5306, 13.7274], road: 'Si Lom Road' },
   { id: 'sathorn-north', label: 'Sathorn North', point: [100.5266, 13.721], road: 'Sathon Nuea Road' },
   { id: 'rama-iv', label: 'Rama IV', point: [100.53171, 13.73126], road: 'Rama IV Road' },
-  { id: 'narathiwat', label: 'Narathiwat', point: [100.52916, 13.7218], road: 'Naradhiwas Rajanagarindra Road' },
+  { id: 'narathiwat', label: 'Narathiwat', point: [100.5294, 13.7228], road: 'Naradhiwas Rajanagarindra Road' },
+  { id: 'sathorn-narathiwat', label: 'Sathorn North near Narathiwat', point: [100.52916, 13.7218], road: 'ถนนสาทรเหนือ' },
   { id: 'narrow-soi', label: 'Soi Sala Daeng 1', point: [100.54058, 13.72661], road: 'Soi Sala Daeng 1' },
   { id: 'corner', label: 'Soi Sathon 4 corner', point: [100.53684, 13.7241] },
   { id: 'residential', label: 'Residential ย.10', point: [100.5366, 13.7169] },
@@ -75,7 +76,7 @@ async function run() {
     const primary = view.roads[0];
     assert.ok(primary?.frontage > 0 && view.area > 0 && view.perimeter > 0 && view.depth > 0, test.label);
     assert.ok(view.station && Number.isFinite(view.station.distance));
-    if (test.road) assert.ok(view.roads.some(road => road.english === test.road), `${test.label}: attached to ${test.road}`);
+    if (test.road) assert.ok(view.roads.some(road => (road.english || road.name) === test.road), `${test.label}: attached to ${test.road}`);
     assert.ok(view.roads.every((road, i) => i === 0 || view.roads[i - 1].frontage >= road.frontage));
     if (test.id === 'sathorn-north') {
       const road = view.roads.find(road => road.english === test.road);

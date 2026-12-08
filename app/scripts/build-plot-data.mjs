@@ -129,13 +129,16 @@ async function readOsmRoads() {
         const p = row.properties;
         const highway = String(p.kind_detail ?? '');
         if (!/^(primary|secondary|tertiary|unclassified|residential|living_street|service)$/.test(highway) ||
-          p.is_bridge || p.is_tunnel || p.service === 'driveway' || p.service === 'parking_aisle') continue;
+          p.is_bridge || p.is_tunnel) continue;
         const lines = lineParts(row.toGeoJSON(x, y, z).geometry)
           .flatMap(line => clipLine(line.map(toMetres), [...cornerA, ...cornerB]));
         if (!lines.length) continue;
-        roads.push({ lines, properties: {
+        const name = cleanText(p['name:th']) || cleanText(p.name);
+        const en = cleanText(p['name:en']);
+        const unnamedService = highway === 'service' && !name && !en;
+        roads.push({ lines, unnamedService, properties: {
           id: `osm:${row.id ?? `${x}:${y}:${i}`}`, layer: null,
-          name: cleanText(p['name:th'] ?? p.name), en: cleanText(p['name:en']),
+          name, en,
           width: validWidth(Number(p.width)), surfaceWidth: null,
         } });
       }
@@ -238,7 +241,9 @@ const fallback = [
   ...bmaRoads.map(row => ({ ...row, lines: row.lines.flatMap(line => uncoveredRuns(line, coveredByDol)) })),
   ...osmRoads.map(row => ({ ...row, lines: row.lines.flatMap(line => uncoveredRuns(line, point => coveredByDol(point) || coveredByBma(point))) })),
 ].filter(row => row.lines.length);
-const cuts = fallback.flatMap(({ lines, properties }) => lines.flatMap(line => buffered(line, properties.width ?? 4)));
+// Keep service roads for attachment checks. Their buffers can cut into buildings and parking lots.
+const cuts = fallback.filter(row => !row.unnamedService)
+  .flatMap(({ lines, properties }) => lines.flatMap(line => buffered(line, properties.width ?? 4)));
 // polyclip-ts can fail on near-equal edges. Points rounded to 1 cm avoid most failures.
 const snap = polygon => polygon.map(ring => ring.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
 function dissolve(polygons) {
@@ -297,5 +302,5 @@ console.log(JSON.stringify({
   p50: percentile(0.5), p75: percentile(0.75), p90: percentile(0.9), max: percentile(1),
   bins: [0, 10, 100, 1000, 10000, 100000].map((lo, i, limits) => sizes.filter(size => size >= lo && size < (limits[i + 1] ?? Infinity)).length),
   landM2: Math.round(area(polygons)), dolPolygons: dol.length, bmaRoads: bmaRoads.length,
-  osmRoads: osmRoads.length, fallbackRoads: fallback.length,
+  osmRoads: osmRoads.length, fallbackRoads: fallback.length, unnamedServiceRoads: fallback.filter(row => row.unnamedService).length,
 }));
