@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BMA Draft 90-Day Zoning Live Browser Check</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+  <style>
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; font-family: system-ui, sans-serif; }
+    #hud {
+      position: absolute; top: 12px; left: 12px; z-index: 10;
+      background: rgba(255, 255, 255, 0.94); border: 1px solid #cbd5e1;
+      border-radius: 8px; padding: 10px 14px; font-size: 13px; line-height: 1.45;
+      color: #0f172a; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); max-width: 380px;
+    }
+    #hud strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="hud">
+    <strong>BMA 90-Day Draft Live Access Check</strong>
+    <div id="status">Initializing MapLibre...</div>
+  </div>
+  <script>
+    const BBOX = [100.518, 13.715, 100.562, 13.745]; // Silom / Sathorn / Lumpini / Asok
+    const SERVICE_URL =
+      'https://cpudgiapp.bangkok.go.th/arcgis/rest/services/Plan4BKK/' +
+      encodeURIComponent('ร่างผังเมืองรวมกรุงเทพมหานคร_ปิดประกาศ90วัน_20260818') +
+      '/MapServer';
+    const QUERY_URL =
+      `${SERVICE_URL}/7/query?geometry=${BBOX.join(',')}` +
+      '&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects' +
+      '&outFields=FID,GROUP_BLOC,BLOCK_CODE,FAR,OSR&outSR=4326&f=geojson';
+    const EXPORT_TILES_URL =
+      `${SERVICE_URL}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857` +
+      '&size=256,256&layers=show:7&format=png32&transparent=true&f=image';
+
+    const statusEl = document.getElementById('status');
+    window.LIVE_CHECK = {
+      origin: window.location.origin,
+      protocol: window.location.protocol,
+      maplibreVersion: window.maplibregl && typeof maplibregl.getVersion === 'function' ? maplibregl.getVersion() : null,
+      bbox: BBOX,
+      queryUrl: QUERY_URL,
+      exportTilesUrl: EXPORT_TILES_URL,
+      queries: [],
+      corsPassed: false,
+      featureCount: 0,
+      mapErrors: [],
+      done: false,
+    };
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      center: [100.540, 13.730],
+      zoom: 13.2,
+      style: {
+        version: 8,
+        sources: {
+          'bma-export': {
+            type: 'raster',
+            tiles: [EXPORT_TILES_URL],
+            tileSize: 256,
+            attribution: 'BMA Plan4BKK 90-day draft MapServer/export',
+          },
+        },
+        layers: [
+          { id: 'bg', type: 'background', paint: { 'background-color': '#f8fafc' } },
+          { id: 'bma-export-raster', type: 'raster', source: 'bma-export', paint: { 'raster-opacity': 0.78 } },
+        ],
+      },
+    });
+
+    map.on('error', (e) => {
+      const msg = e && e.error ? (e.error.message || String(e.error)) : String(e);
+      window.LIVE_CHECK.mapErrors.push(msg);
+    });
+
+    function median(arr) {
+      const s = [...arr].sort((a, b) => a - b);
+      const m = Math.floor(s.length / 2);
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    }
+
+    map.on('load', async () => {
+      if (!window.LIVE_CHECK.maplibreVersion && map.version) {
+        window.LIVE_CHECK.maplibreVersion = map.version;
+      }
+      let lastGeojson = null;
+      try {
+        for (let i = 0; i < 5; i++) {
+          const t0 = performance.now();
+          const resp = await fetch(QUERY_URL, { cache: 'no-store' });
+          const text = await resp.text();
+          const dt = performance.now() - t0;
+          if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status}: ${text.slice(0, 160)}`);
+          }
+          const data = JSON.parse(text);
+          if (data.error) {
+            throw new Error(`ArcGIS error: ${JSON.stringify(data.error)}`);
+          }
+          lastGeojson = data;
+          window.LIVE_CHECK.queries.push({
+            run: i + 1,
+            status: resp.status,
+            latencyMs: Number(dt.toFixed(1)),
+            bytes: text.length,
+            featureCount: Array.isArray(data.features) ? data.features.length : 0,
+          });
+        }
+        window.LIVE_CHECK.corsPassed = true;
+        window.LIVE_CHECK.featureCount = lastGeojson.features.length;
+        window.LIVE_CHECK.queryMedianMs = Number(
+          median(window.LIVE_CHECK.queries.map((q) => q.latencyMs)).toFixed(1)
+        );
+
+        map.addSource('bma-geojson', { type: 'geojson', data: lastGeojson });
+        map.addLayer({
+          id: 'bma-geojson-outline',
+          type: 'line',
+          source: 'bma-geojson',
+          paint: { 'line-color': '#0f172a', 'line-width': 1.5, 'line-opacity': 0.85 },
+        });
+        map.fitBounds([[BBOX[0], BBOX[1]], [BBOX[2], BBOX[3]]], { padding: 30, animate: false });
+
+        statusEl.innerHTML =
+          `MapLibre <span class="mono">${window.LIVE_CHECK.maplibreVersion}</span><br>` +
+          `Origin: <span class="mono">${window.location.origin}</span><br>` +
+          `CORS: <b>PASS</b> | Features: <b>${window.LIVE_CHECK.featureCount}</b><br>` +
+          `GeoJSON median (5 runs): <b>${window.LIVE_CHECK.queryMedianMs} ms</b>`;
+      } catch (err) {
+        window.LIVE_CHECK.error = err.message || String(err);
+        statusEl.innerHTML =
+          `MapLibre <span class="mono">${window.LIVE_CHECK.maplibreVersion}</span><br>` +
+          `Origin: <span class="mono">${window.location.origin}</span><br>` +
+          `CORS/Query: <b>FAIL</b> (${window.LIVE_CHECK.error})`;
+      } finally {
+        window.LIVE_CHECK.done = true;
+      }
+    });
+
+    window.LIVE_CHECK.map = map;
+  </script>
+</body>
+</html>

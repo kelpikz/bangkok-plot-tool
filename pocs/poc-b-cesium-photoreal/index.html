@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangkok in 3D</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="styles.css">
+<script>window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/';</script>
+<script defer src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+<script defer src="app.js"></script>
+<main>
+  <aside aria-label="Map controls">
+    <header><h1>Bangkok in 3D</h1><p id="version">CesiumJS 1.148.1</p></header>
+    <label for="layer">Map layer</label>
+    <select id="layer">
+      <option value="google">Google Photorealistic 3D Tiles</option>
+      <option value="osm">Cesium OSM Buildings</option>
+    </select>
+    <div><label for="bookmark">Bookmark</label><select id="bookmark"></select></div>
+    <p id="position" class="meta"></p>
+    <section aria-labelledby="plot-title">
+      <h2 id="plot-title">Silom plot</h2>
+      <p>6 m setback · 60 m height</p>
+      <div class="actions">
+        <button id="plot" type="button" aria-pressed="false">Show plot</button>
+        <button id="move" type="button" disabled>Move vertex</button>
+      </div>
+      <p id="edit-status" aria-live="polite"></p>
+    </section>
+    <details>
+      <summary>Tile credentials</summary>
+      <form id="credentials" autocomplete="off">
+        <label for="credential-type">Credential type</label>
+        <select id="credential-type"><option value="auto">Detect automatically</option><option value="google">Google Maps API key</option><option value="ion">Cesium ion token</option></select>
+        <label for="key">Key or token</label>
+        <input id="key" type="password" placeholder="Cesium ion evaluation token in use">
+        <button type="submit">Apply credential</button>
+      </form>
+    </details>
+  </aside>
+  <section id="map" aria-label="3D map">
+    <div id="viewer"></div>
+    <p id="status" role="status">Starting CesiumJS</p>
+  </section>
+</main>
+</html>

@@ -1,0 +1,36 @@
+{
+  "name": "bangkok-map",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -b",
+    "build": "tsc -b && vite build",
+    "bench": "npm run build && node bench/run.mjs",
+    "bench:run": "node bench/run.mjs",
+    "bench:record": "node bench/run.mjs --record",
+    "bench:compare": "node bench/compare.mjs",
+    "bench:show": "node bench/show.mjs"
+  },
+  "dependencies": {
+    "@protomaps/basemaps": "5.7.2",
+    "maplibre-gl": "6.21.0",
+    "pmtiles": "4.5.0",
+    "polyclip-ts": "0.16.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/noto-sans-thai": "5.3.1",
+    "@mapbox/vector-tile": "3.0.0",
+    "@turf/buffer": "7.5.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "d3-delaunay": "6.0.4",
+    "pbf": "5.2.1",
+    "playwright-core": "1.65.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

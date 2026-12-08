@@ -1,0 +1,14 @@
+# Dependencies and build output
+node_modules/
+.venv/
+__pycache__/
+dist/
+
+# Downloaded source data (large; the build scripts read it from here)
+pocs/*/data/
+pocs/*/out/
+pocs/*/*/data/
+
+# Bench cache
+app/bench/cache/
+app/bench/results/*.trace.json

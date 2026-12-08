@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plot gaps in 3D</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --muted-surface: #efede7;
+    --text: #1d1f21;
+    --muted: #5a5f66;
+    --border: #d9d6cc;
+    --accent: #0f6b52;
+    --accent-soft: #e3f1ec;
+    --focus: #1a73e8;
+    --road: #d5d8dc;
+    --gap: #eadbc6;
+    --allowed: #54ad87;
+    --slice-side: #378b6b;
+    --slice-edge: #2b785f;
+    --selected: #198860;
+    --selected-side: #12654b;
+    --selected-edge: #125a44;
+    --slope: #428dda;
+    --slope-edge: #5281ae;
+    --compare: #8236a5;
+    --view: #f5f7f6;
+    --red: #d62828;
+    --orange: #ee8a00;
+    --edge-road: #2f5d8a;
+    --edge-nb: #4a4f56;
+    --edge-c: #8a3fb0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121416;
+      --surface: #1b1e21;
+      --muted-surface: #24282c;
+      --text: #e8e6e1;
+      --muted: #a3a8ae;
+      --border: #33383d;
+      --accent: #4cc19a;
+      --accent-soft: #15302a;
+      --focus: #8ab4f8;
+      --road: #33383e;
+      --gap: #4a3b28;
+      --allowed: #63cfa2;
+      --slice-side: #40946f;
+      --slice-edge: #9adbbc;
+      --selected: #3ab58a;
+      --selected-side: #23785c;
+      --selected-edge: #b2f3d8;
+      --slope: #7ab5f2;
+      --slope-edge: #9cc4f0;
+      --compare: #e7b6ff;
+      --view: #15191c;
+      --red: #ff5c5c;
+      --orange: #ffa94d;
+      --edge-road: #8bb8e8;
+      --edge-nb: #c3c7cc;
+      --edge-c: #d3a6f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  p { margin: 0 0 10px; }
+  ul { margin: 0 0 10px; padding-left: 22px; }
+  li { margin-bottom: 3px; }
+  a { color: var(--accent); }
+  .lead { color: var(--muted); max-width: 760px; }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+  @media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .canvas { padding: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); padding: 8px 8px 4px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--border); }
+  .field { margin-bottom: 14px; }
+  .field > .label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .scenarios { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scenarios button, .small-btn {
+    font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--muted-surface); color: var(--text);
+  }
+  .scenarios button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .methods label { display: block; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 6px; cursor: pointer; font-size: 0.9rem; }
+  .methods label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .methods .desc { display: block; color: var(--muted); font-size: 0.82rem; margin-left: 22px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="number"] { width: 80px; font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  .road-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9rem; }
+  .road-row span { flex: 1; }
+  .check { font-size: 0.9rem; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 0.92rem; margin: 0; }
+  .stats dt { color: var(--muted); }
+  .stats dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .stats .bad { color: var(--red); }
+  .stats .warn { color: var(--orange); }
+  .note { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 0.92rem; margin-top: 12px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #load-error { border-color: var(--red); }
+  #load-error[hidden] { display: none; }
+  :root { color-scheme: light dark; }
+  .canvas { min-width: 0; }
+  .viewport {
+    position: relative; overflow: hidden; height: clamp(440px, 66vh, 690px);
+    background: var(--view); border: 1px solid var(--border); border-radius: 7px;
+  }
+  .viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .viewer-status { position: absolute; inset: 0; align-content: center; text-align: center; margin: 0; color: var(--muted); pointer-events: none; }
+  .road-label {
+    white-space: nowrap; color: var(--edge-road); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px;
+    font-size: 12px; font-weight: 650; line-height: 1.4;
+  }
+  .view-actions { display: flex; justify-content: space-between; align-items: start; gap: 8px; padding: 8px 8px 0; }
+  .view-actions p { font-size: 0.83rem; color: var(--muted); margin: 0; }
+  .view-actions button { flex: none; }
+  .switches { display: grid; gap: 3px; margin-bottom: 10px; }
+  .switches label:has(:disabled) { color: var(--muted); }
+  .panel-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .small-btn:disabled { cursor: default; opacity: 0.6; }
+  .stats { grid-template-columns: minmax(0, 1fr) auto; }
+  .lead a { white-space: nowrap; }
+  @media (max-width: 540px) {
+    main { padding: 16px 12px 36px; }
+    .viewport { height: clamp(370px, 56vh, 460px); }
+    .view-actions { padding-inline: 4px; }
+    .legend { gap: 4px 12px; padding-inline: 4px; }
+    th, td { padding-inline: 4px; overflow-wrap: anywhere; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<main>
+  <h1>Plot gaps in 3D</h1>
+  <p class="lead">See where a building can fit on a Bangkok plot. Pick a shape, set the number of floors and compare three ways to calculate the gaps. See the <a href="plot-gaps-demo.html">2D demo</a> or <a href="map-plan-discussion.html#s12">step 12 of the plan</a>.</p>
+
+  <div class="box" id="load-error" role="alert" hidden></div>
+
+  <div class="layout">
+    <div class="box canvas">
+      <div class="viewport" id="view" role="region" aria-label="3D view of the plot and allowed floors">
+        <p class="viewer-status" id="loading">Loading the 3D view…</p>
+      </div>
+      <div class="view-actions">
+        <p>Drag to turn. Right-drag or use two fingers to move. Scroll or pinch to zoom. Drag a corner marker to change the plot.</p>
+        <button type="button" class="small-btn" id="reset-view">Reset view</button>
+      </div>
+      <div class="legend" aria-label="View colours">
+        <span><span class="sw" style="background:var(--allowed)"></span>Allowed floor</span>
+        <span><span class="sw" style="background:var(--selected)"></span>Selected floor</span>
+        <span><span class="sw" style="background:var(--gap)"></span>Plot ground</span>
+        <span><span class="sw" style="background:var(--road)"></span>Road</span>
+        <span><span class="sw" style="background:var(--edge-road)"></span>Road side</span>
+        <span><span class="sw" style="background:var(--edge-nb)"></span>Neighbour side</span>
+        <span><span class="sw" style="background:var(--edge-c)"></span>Corner cut</span>
+        <span><span class="sw" style="background:var(--surface);border-color:var(--text);border-radius:50%"></span>Corner marker</span>
+        <span><span class="sw" style="background:var(--slope)"></span>Road slope</span>
+        <span><span class="sw" style="background:var(--compare)"></span>Exact outline</span>
+        <span><span class="sw" style="background:var(--red)"></span>Rule broken</span>
+        <span><span class="sw" style="background:var(--orange)"></span>Area lost</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="box">
+        <div class="field">
+          <span class="label">Plot shape</span>
+          <div class="scenarios" id="scenarios"></div>
+        </div>
+        <div class="field">
+          <span class="label" id="method-label">Way to calculate</span>
+          <div class="methods" role="radiogroup" aria-labelledby="method-label">
+            <label><input type="radio" name="method" value="single"> One gap everywhere
+              <span class="desc">Use the largest gap on all sides.</span></label>
+            <label><input type="radio" name="method" value="sharp"> Own gap per side, sharp corners
+              <span class="desc">Move each side in by its gap. Join the lines.</span></label>
+            <label><input type="radio" name="method" value="exact" checked> Own gap per side, exact distance
+              <span class="desc">Remove points that are too close to a side. This can round inside corners.</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="floors">Floors <span id="floors-value"></span></label>
+          <input type="range" id="floors" min="1" max="37" step="1">
+        </div>
+        <div class="field">
+          <label class="label" for="selected">Selected floor <span id="selected-value"></span></label>
+          <input type="range" id="selected" min="1" max="37" step="1">
+        </div>
+        <div class="field">
+          <span class="label">Road widths</span>
+          <div id="roads"></div>
+        </div>
+        <div class="switches">
+          <label class="check"><input type="checkbox" id="dots" checked> Show the check</label>
+          <label class="check"><input type="checkbox" id="slope" checked> Show the road slope</label>
+          <label class="check"><input type="checkbox" id="compare"> Compare with exact distance</label>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="small-btn" id="reset">Reset shape</button>
+          <button type="button" class="small-btn" id="check-all">Check all floors</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>Result</h2>
+        <dl class="stats" id="stats"></dl>
+        <div class="note" id="note"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Gap for each side on the selected floor</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Side</th><th scope="col">Type</th><th scope="col">Gap</th><th scope="col">Why</th></tr></thead>
+        <tbody id="gaps"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>How the check works</h2>
+    <p>The page tests points 0.5 m apart on the selected floor. It measures each point's distance to every side. Each mark counts for 0.25 m². The check skips differences of about 0.15 m at the edge of a gap.</p>
+    <ul>
+      <li><span class="sw" style="background:var(--red)"></span>A red point is too close to a side. The method includes this point.</li>
+      <li><span class="sw" style="background:var(--orange)"></span>An orange point is far enough from every side. The method leaves this point out.</li>
+    </ul>
+    <p>The check uses the shortest distance to each side. An officer can read a gap rule as an instruction to move a side line in. That reading gives sharp corners.</p>
+    <p>Use <strong>Check all floors</strong> to add the red and orange areas across the building.</p>
+  </div>
+
+  <div class="box">
+    <h2>The rules in this demo</h2>
+    <p>Each floor is 3.2 m high. The demo uses the largest gap that applies to each side.</p>
+    <ul>
+      <li>For a road under 10 m wide, keep 6 m from its centre line. For a road 10 to 20 m wide, keep one tenth of its width from the plot side. For a road over 20 m wide, keep 2 m from the plot side. (MR 55 cl. 41, Bangkok cl. 50)</li>
+      <li>The top of each floor can be at most twice as high as its horizontal distance to the far edge of the road. Use the widest road on the plot. (MR 55 cl. 44 and cl. 46, Bangkok cl. 49)</li>
+      <li>Keep 2 m from a neighbour side if the building is 9 m high or less. Keep 3 m if the building is taller. These gaps apply to walls with windows and use the height of the whole building. (MR 55 cl. 50)</li>
+      <li>For a building at least 23 m high, keep at least 6 m from each road and neighbour side. (MR 33 cl. 4)</li>
+      <li>Cut 4 m off the corner where two roads meet. The building can touch the cut. (MR 55 cl. 5, Bangkok cl. 51)</li>
+    </ul>
+    <p>The demo covers these gap rules. Other rules cover walls without windows, canals, fire truck access, open space, limits on total floor area and Bangkok's floor-by-floor reading of the 9 m rule.</p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const C = window.ClipperLib;
+
+function showLoadError(message) {
+  $('load-error').textContent = message;
+  $('load-error').hidden = false;
+  $('loading').hidden = true;
+}
+
+if (!C) {
+  showLoadError('The page could not load Clipper, the tool that calculates the gaps. Connect to the internet and reload the page.');
+} else {
+  let libraries;
+  try {
+    libraries = await Promise.all([
+      import('three'),
+      import('three/addons/controls/OrbitControls.js'),
+      import('three/addons/renderers/CSS2DRenderer.js')
+    ]);
+  } catch (error) {
+    showLoadError('The page could not load three.js, the tool that draws the view. Connect to the internet and reload the page.');
+  }
+  if (libraries) {
+    const [THREE, {OrbitControls}, {CSS2DRenderer, CSS2DObject}] = libraries;
+    start(THREE, OrbitControls, CSS2DRenderer, CSS2DObject);
+  }
+}
+
+function start(THREE, OrbitControls, CSS2DRenderer, CSS2DObject) {
+  const S = 1000; // Clipper works on integers: 1 unit = 1 mm
+  const metresFormat = new Intl.NumberFormat('en-US', {maximumFractionDigits: 1});
+  const ratioFormat = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  const fmt = v => metresFormat.format(Math.round(v * 10) / 10);
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, k) => [a[0] * k, a[1] * k];
+  const len = a => Math.hypot(a[0], a[1]);
+  const toPath = pts => pts.map(([x, y]) => ({X: Math.round(x * S), Y: Math.round(y * S)}));
+  const signedArea = pts => pts.reduce((s, a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    return s + a[0] * b[1] - b[0] * a[1];
+  }, 0) / 2;
+  const areaOf = paths => Math.abs(paths.reduce((s, p) => s + C.Clipper.Area(p), 0)) / (S * S);
+
+  // Curved road side: 12 short sides on an arc
+  const arc = [];
+  {
+    const R = 42.5, cx = 18, cy = 38.5;
+    const a0 = Math.atan2(-cy, -cx), a1 = Math.atan2(-cy, 36 - cx);
+    for (let i = 0; i <= 12; i++) {
+      const a = a0 + (a1 - a0) * i / 12;
+      arc.push([+(cx + R * Math.cos(a)).toFixed(3), +(cy + R * Math.sin(a)).toFixed(3)]);
+    }
+  }
+
+  // Shapes in metres, corners in counter-clockwise order.
+  // edges: one letter per side. A or B = road, n = neighbour, c = corner cut.
+
+
+  const SCENARIOS = [
+    {id: 'rect', name: 'Rectangle', floors: 20, roads: {A: {name: 'Road A', width: 12}},
+      pts: [[0, 0], [24, 0], [24, 40], [0, 40]], edges: 'Annn',
+      note: 'Turn the view to see the front of the building. Floors with tops above 36 m step back from Road A.'},
+    {id: 'skew', name: 'Skewed', floors: 4, roads: {A: {name: 'Road A', width: 8}},
+      pts: [[0, 0], [30, 0], [36, 34], [4, 30]], edges: 'Annn',
+      note: 'Turn the view to see how each floor follows the slanted plot sides. The sharp and exact methods give the same shape here.'},
+    {id: 'L', name: 'L-shape', floors: 4, roads: {A: {name: 'Road A', width: 16}},
+      pts: [[0, 0], [40, 0], [40, 18], [18, 18], [18, 40], [0, 40]], edges: 'Annnnn',
+      note: 'Look down at the inside corner of the L. Choose sharp corners and turn on the exact outline to see the small area it cuts away.'},
+    {id: 'narrow', name: 'Narrow', floors: 3, roads: {A: {name: 'Road A', width: 6}},
+      pts: [[0, 0], [8, 0], [8, 30], [0, 30]], edges: 'Annn',
+      note: 'Three floors leave a strip 2 m wide. Set the building to eight floors. The high-rise gaps make every floor disappear.'},
+    {id: 'tri', name: 'Triangle', floors: 10, roads: {A: {name: 'Road A', width: 20}},
+      pts: [[0, 0], [40, 0], [10, 35]], edges: 'Ann',
+      note: 'Turn the view to see the narrow tips of the floors. The longest tip points along Road A.'},
+    {id: 'jog', name: 'Small step', floors: 4, roads: {A: {name: 'Road A', width: 10}},
+      pts: [[0, 0], [26, 0], [26, 18], [27.2, 18], [27.2, 40], [0, 40]], edges: 'Annnnn',
+      note: 'Look down at the 1.2 m step on the right. Switch between sharp corners and exact distance to see how each floor follows the step.'},
+    {id: 'corner', name: 'Corner plot', floors: 25, roads: {A: {name: 'Road A', width: 30}, B: {name: 'Road B', width: 8}},
+      pts: [[0, 0], [27.17, 0], [30, 2.83], [30, 25], [0, 25]], edges: 'AcBnn',
+      note: 'The slope comes from the wider road. It reaches the plot above 60 m. Floors with tops above 72 m step back from Road A.'},
+    {id: 'curve', name: 'Curved road', floors: 16, roads: {A: {name: 'Road A', width: 12}},
+      pts: [...arc, [36, 30], [0, 30]], edges: 'A'.repeat(12) + 'nnn',
+      note: 'Turn the view to see the slope bend along the road. Each step near the top follows the curve.'},
+    {id: 'roadend', name: 'Road ends', floors: 4, roads: {A: {name: 'Road A', width: 16}},
+      pts: [[0, 0], [20, 0], [32, 0.3], [32, 30], [0, 30]], edges: 'Annnn',
+      note: 'The gap changes where Road A ends. Choose sharp corners and look down at the check marks along the front of the floor.'}
+  ];
+  function roadGap(W) {
+    if (W < 10) return Math.max(0, 6 - W / 2);
+    if (W <= 20) return W / 10;
+    return 2;
+  }
+
+  function widestRoad(roads) {
+    const keys = Object.keys(roads);
+    return keys.reduce((a, b) => (roads[b].width > roads[a].width ? b : a), keys[0]);
+  }
+
+  function gapsFor(st) {
+    const heightRoad = widestRoad(st.roads);
+    const slopeWhy = `At ${fmt(st.h)} m high, keep ${fmt(st.h / 2)} m from the far side of the road.`;
+    return st.edges.split('').map(tag => {
+      if (tag === 'c') return {tag, kind: 'Corner cut', gap: 0, why: 'The building can touch the corner cut.'};
+      const options = [];
+      let kind;
+      if (tag === 'n') {
+        kind = 'Neighbour';
+        options.push(st.H <= 9
+          ? {gap: 2, why: 'The building is 9 m high or less.'}
+          : {gap: 3, why: 'The building is over 9 m high.'});
+      } else {
+        const r = st.roads[tag], W = r.width;
+        kind = r.name;
+        options.push({gap: roadGap(W), why: W < 10
+          ? `Keep 6 m from the road centre line.`
+          : W <= 20 ? `Keep one tenth of the road width.` : `The road is over 20 m wide.`});
+        if (tag === heightRoad) options.push({gap: st.h / 2 - W, why: slopeWhy});
+      }
+      if (st.H >= 23) options.push({gap: 6, why: 'The building is at least 23 m high.'});
+      const best = options.reduce((a, b) => (b.gap > a.gap ? b : a));
+      return {tag, kind, gap: best.gap, why: best.why};
+    });
+  }
+
+  function boolOp(type, subj, clip) {
+    const c = new C.Clipper();
+    c.AddPaths(subj, C.PolyType.ptSubject, true);
+    if (clip && clip.length) c.AddPaths(clip, C.PolyType.ptClip, true);
+    const out = new C.Paths();
+    c.Execute(type, out, C.PolyFillType.pftNonZero, C.PolyFillType.pftNonZero);
+    return out;
+  }
+  const union = paths => boolOp(C.ClipType.ctUnion, paths);
+  const minus = (a, b) => boolOp(C.ClipType.ctDifference, a, b);
+
+  // 1. One gap everywhere: shrink the plot by the largest gap
+  function singleAllowed(pts, g) {
+    const d = Math.max(...g);
+    const co = new C.ClipperOffset(100, 0.02 * S);
+    co.AddPaths(union([toPath(pts)]), C.JoinType.jtMiter, C.EndType.etClosedPolygon);
+    const sol = new C.Paths();
+    co.Execute(sol, -d * S);
+    return sol;
+  }
+
+  // 2. Own gap per side, sharp corners: each side cuts a strip whose ends
+  //    meet the neighbour sides' strips where the moved lines cross
+  function sharpAllowed(pts, g, sign) {
+    const n = pts.length;
+    const lines = pts.map((a, i) => {
+      const b = pts[(i + 1) % n], d = sub(b, a), L = len(d) || 1;
+      const N = mul([-d[1] / L, d[0] / L], sign);
+      return {p: add(a, mul(N, g[i])), d, N};
+    });
+    const W = pts.map((v, i) => {
+      const j = (i - 1 + n) % n, L1 = lines[j], L2 = lines[i];
+      const cr = L1.d[0] * L2.d[1] - L1.d[1] * L2.d[0];
+      if (Math.abs(cr) < 1e-3 * len(L1.d) * len(L2.d)) {
+        return add(v, mul(add(L1.N, L2.N), Math.max(g[i], g[j]) / 2));
+      }
+      const w = sub(L2.p, L1.p);
+      const t = (w[0] * L2.d[1] - w[1] * L2.d[0]) / cr;
+      return add(L1.p, mul(L1.d, t));
+    });
+    let cut = [];
+    for (let i = 0; i < n; i++) {
+      const strip = toPath([pts[i], pts[(i + 1) % n], W[(i + 1) % n], W[i]]);
+      cut.push(...union([strip]));
+    }
+    cut = union(cut);
+    return minus([toPath(pts)], cut);
+  }
+
+  // 3. Own gap per side, exact distance: remove everything within each side's gap
+  function exactAllowed(pts, g) {
+    const n = pts.length, cut = [];
+    for (let i = 0; i < n; i++) {
+      if (g[i] <= 1e-6) continue;
+      const co = new C.ClipperOffset(2, 0.02 * S);
+      co.AddPath(toPath([pts[i], pts[(i + 1) % n]]), C.JoinType.jtRound, C.EndType.etOpenRound);
+      const sol = new C.Paths();
+      co.Execute(sol, g[i] * S);
+      cut.push(...sol);
+    }
+    return minus([toPath(pts)], cut);
+  }
+
+  function distSeg(p, a, b) {
+    const d = sub(b, a), L2 = d[0] * d[0] + d[1] * d[1];
+    let t = L2 ? ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / L2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return len(sub(p, add(a, mul(d, t))));
+  }
+
+  function insideAll(paths, P) {
+    let w = 0;
+    for (const p of paths) {
+      if (C.Clipper.PointInPolygon(P, p) !== 0) w += C.Clipper.Area(p) > 0 ? 1 : -1;
+    }
+    return w > 0;
+  }
+
+  function check(pts, g, allowed) {
+    const n = pts.length, step = 0.5, tol = 0.15;
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const plot = toPath(pts);
+    const red = [], orange = [];
+    for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) {
+      for (let y = Math.min(...ys) + step / 2; y < Math.max(...ys); y += step) {
+        const P = {X: Math.round(x * S), Y: Math.round(y * S)};
+        if (C.Clipper.PointInPolygon(P, plot) !== 1) continue;
+        let tooClose = false, clear = true;
+        for (let i = 0; i < n; i++) {
+          const d = distSeg([x, y], pts[i], pts[(i + 1) % n]);
+          if (d < g[i] - tol) tooClose = true;
+          if (d < g[i] + tol) clear = false;
+        }
+        const inA = insideAll(allowed, P);
+        if (inA && tooClose) red.push([x, y]);
+        else if (!inA && clear) orange.push([x, y]);
+      }
+    }
+    return {red, orange, redArea: red.length * step * step, orangeArea: orange.length * step * step};
+  }
+
+  const FLOOR_HEIGHT = 3.2;
+  const SLICE_DEPTH = 0.94 * FLOOR_HEIGHT;
+
+  function allowedPaths(st, g) {
+    let allowed;
+    if (st.method === 'single') allowed = singleAllowed(st.pts, g);
+    else if (st.method === 'sharp') allowed = sharpAllowed(st.pts, g, signedArea(st.pts) >= 0 ? 1 : -1);
+    else allowed = exactAllowed(st.pts, g);
+    return allowed.filter(p => Math.abs(C.Clipper.Area(p)) > 0.01 * S * S);
+  }
+
+  function buildModel(st) {
+    const footprints = new Map();
+    const H = st.floors * FLOOR_HEIGHT;
+    let allowed = 0, nonEmpty = 0;
+    const floors = Array.from({length: st.floors}, (_, i) => {
+      const top = (i + 1) * FLOOR_HEIGHT;
+      const gaps = gapsFor({...st, H, h: top});
+      const g = gaps.map(side => Math.max(0, side.gap));
+      const key = g.join(',');
+      if (!footprints.has(key)) {
+        const paths = allowedPaths(st, g);
+        const pieces = paths.filter(path => C.Clipper.Area(path) > 0).length;
+        footprints.set(key, {paths, pieces, g, area: areaOf(paths), check: null});
+      }
+      const footprint = footprints.get(key);
+      allowed += footprint.area;
+      if (footprint.pieces) nonEmpty++;
+      return {top, gaps, footprint};
+    });
+    return {floors, H, allowed, nonEmpty, plot: Math.abs(signedArea(st.pts))};
+  }
+
+  function checkFloor(pts, {footprint}) {
+    return footprint.check ??= check(pts, footprint.g, footprint.paths);
+  }
+
+  function checkAll(pts, {floors}) {
+    let red = 0, orange = 0;
+    for (const floor of floors) {
+      const result = checkFloor(pts, floor);
+      red += result.redArea;
+      orange += result.orangeArea;
+    }
+    return {red, orange};
+  }
+
+  // Use the scenario defaults and return square metres without changing the page.
+  window.demo3d = {
+    ids: SCENARIOS.map(s => s.id),
+    run(id, method, floors) {
+      const sc = SCENARIOS.find(s => s.id === id);
+      const st = {...sc, method, floors: floors ?? sc.floors};
+      const model = buildModel(st);
+      return {plot: model.plot, allowed: model.allowed, floors: model.nonEmpty, ...checkAll(st.pts, model)};
+    }
+  };
+
+  const view = $('view');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({antialias: true});
+  } catch (error) {
+    showLoadError('The browser could not start the 3D view. Turn on WebGL or open the 2D demo.');
+    return;
+  }
+  const canvas = renderer.domElement;
+  canvas.setAttribute('aria-label', 'Plot, roads and allowed floors');
+  view.append(canvas);
+  const labels = new CSS2DRenderer();
+  Object.assign(labels.domElement.style, {position: 'absolute', inset: '0', pointerEvents: 'none'});
+  labels.domElement.setAttribute('aria-hidden', 'true');
+  view.append(labels.domElement);
+
+  const scene = new THREE.Scene();
+  const site = new THREE.Group();
+  const building = new THREE.Group();
+  const slope = new THREE.Group();
+  const inspection = new THREE.Group();
+  scene.add(site, building, slope, inspection);
+
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10000);
+  const controls = new OrbitControls(camera, canvas);
+  controls.maxPolarAngle = Math.PI / 2 - 0.1;
+  controls.minZoom = 0.25;
+  controls.maxZoom = 20;
+  const raycaster = new THREE.Raycaster();
+  const screenPoint = new THREE.Vector2();
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const groundHit = new THREE.Vector3();
+  const colourScheme = matchMedia('(prefers-color-scheme: dark)');
+
+  let state, model, materials, allTotals;
+  let sides = [], roadBounds = [], slopeBounds = [], handles = [], floorObjects = [];
+  let drag = null, frame = 0, siteDirty = false, modelDirty = false, inspectionDirty = false;
+  let resize = true, autoFrame = true, fitNeeded = true, checkAllRequested = false;
+  let width = 1, height = 1, halfHeight = 1;
+
+  function makeMaterials() {
+    const styles = getComputedStyle(document.documentElement);
+    const colour = name => styles.getPropertyValue('--' + name).trim();
+    const face = (name, options) => new THREE.MeshBasicMaterial({color: colour(name), ...options});
+    const line = (name, options) => new THREE.LineBasicMaterial({color: colour(name), ...options});
+    const glass = {transparent: true, depthWrite: false};
+    const overlay = {...glass, depthTest: false};
+    const point = name => new THREE.PointsMaterial({color: colour(name), size: 3.6,
+      sizeAttenuation: false, ...overlay});
+    renderer.setClearColor(colour('view'));
+    return {
+      ground: face('gap', {side: THREE.DoubleSide}), road: face('road', {side: THREE.DoubleSide}),
+      roadEdge: line('edge-road'), neighbourEdge: line('edge-nb'), cutEdge: line('edge-c'),
+      selectedRoad: line('edge-road', {...overlay, opacity: 0.82}),
+      selectedNeighbour: line('edge-nb', {...overlay, opacity: 0.82}),
+      selectedCut: line('edge-c', {...overlay, opacity: 0.82}),
+      handle: face('surface'), handleBorder: face('text', {side: THREE.BackSide}),
+      floors: [face('allowed', {...glass, opacity: 0.16}), face('slice-side', {...glass, opacity: 0.28})],
+      floorEdges: line('slice-edge', {...glass, opacity: 0.62}),
+      selectedFloor: [face('selected'), face('selected-side')],
+      selectedEdges: line('selected-edge'),
+      slope: face('slope', {...glass, opacity: 0.24, side: THREE.DoubleSide, forceSinglePass: true}),
+      slopeEdge: line('slope-edge', {...glass, opacity: 0.72}),
+      compare: line('compare', overlay),
+      red: point('red'), orange: point('orange')
+    };
+  }
+
+  function styleObject(object, key) {
+    object.userData.materialKey = key;
+    object.material = materials[key];
+    return object;
+  }
+
+  function clearGroup(group) {
+    const geometries = new Set();
+    group.traverse(object => {
+      if (object.geometry) geometries.add(object.geometry);
+      if (object.isCSS2DObject) object.element.remove();
+    });
+    group.clear();
+    for (const geometry of geometries) geometry.dispose();
+  }
+
+  function world([x, y], height = 0) {
+    return new THREE.Vector3(x, height, -y);
+  }
+
+  function asShape(path, Type) {
+    const shape = new Type(path.map(p => new THREE.Vector2(p.X / S, p.Y / S)));
+    shape.closePath();
+    return shape;
+  }
+
+  function shapesFromPaths(paths) {
+    if (!paths.length) return [];
+    const clipper = new C.Clipper();
+    const tree = new C.PolyTree();
+    clipper.AddPaths(paths, C.PolyType.ptSubject, true);
+    clipper.Execute(C.ClipType.ctUnion, tree, C.PolyFillType.pftNonZero, C.PolyFillType.pftNonZero);
+    const shapes = [];
+    function visit(node) {
+      for (const outer of node.Childs()) {
+        const shape = asShape(outer.Contour(), THREE.Shape);
+        for (const hole of outer.Childs()) shape.holes.push(asShape(hole.Contour(), THREE.Path));
+        shapes.push(shape);
+        for (const hole of outer.Childs()) visit(hole);
+      }
+    }
+    visit(tree);
+    return shapes;
+  }
+
+  function makeLines(points, key, renderOrder = 0) {
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    const lines = styleObject(new THREE.LineSegments(geometry), key);
+    lines.renderOrder = renderOrder;
+    return lines;
+  }
+
+  function quad(group, a, b, c, d, key) {
+    const geometry = new THREE.BufferGeometry().setFromPoints([a, b, c, d]);
+    geometry.setIndex([0, 1, 2, 0, 2, 3]);
+    group.add(styleObject(new THREE.Mesh(geometry), key));
+  }
+
+  function getSides(pts, tags) {
+    const sign = signedArea(pts) >= 0 ? 1 : -1;
+    return pts.map((a, i) => {
+      const b = pts[(i + 1) % pts.length], d = sub(b, a);
+      const length = len(d);
+      const normal = mul([-d[1], d[0]], sign / (length || 1));
+      return {a, b, length, normal, tag: tags[i]};
+    });
+  }
+
+  function roadOffset(i, distance) {
+    const side = sides[i];
+    const previous = sides[(i - 1 + sides.length) % sides.length];
+    const next = sides[(i + 1) % sides.length];
+    // Join successive bands of one road on their angle bisector.
+    function join(point, neighbour) {
+      if (neighbour.tag === side.tag) {
+        const a = side.normal, b = neighbour.normal;
+        const divisor = 1 + a[0] * b[0] + a[1] * b[1];
+        if (divisor > 0.4) return add(point, mul(add(a, b), distance / divisor));
+      }
+      return add(point, mul(side.normal, distance));
+    }
+    return [join(side.a, previous), join(side.b, next)];
+  }
+
+  function drawPlotOutline(group, elevation, selected = false) {
+    const linePoints = {road: [], neighbour: [], cut: []};
+    for (const {a, b, tag} of sides) {
+      const key = tag === 'n' ? 'neighbour' : tag === 'c' ? 'cut' : 'road';
+      linePoints[key].push(world(a, elevation), world(b, elevation));
+    }
+    const keys = selected
+      ? {road: 'selectedRoad', neighbour: 'selectedNeighbour', cut: 'selectedCut'}
+      : {road: 'roadEdge', neighbour: 'neighbourEdge', cut: 'cutEdge'};
+    for (const [type, points] of Object.entries(linePoints)) {
+      if (points.length) group.add(makeLines(points, keys[type], selected ? 3 : 0));
+    }
+  }
+
+  function rebuildSite() {
+    clearGroup(site);
+    sides = getSides(state.pts, state.edges);
+    roadBounds = state.pts.map(p => world(p));
+    const roadSides = sides.map((side, i) => ({...side, i})).filter(side => state.roads[side.tag]);
+    for (const {a, b, i, tag} of roadSides) {
+      const [farA, farB] = roadOffset(i, -state.roads[tag].width);
+      roadBounds.push(world(farA), world(farB));
+      quad(site, world(a, -0.035), world(b, -0.035), world(farB, -0.035), world(farA, -0.035), 'road');
+    }
+
+    const shapes = shapesFromPaths(union([toPath(state.pts)]));
+    if (shapes.length) {
+      const geometry = new THREE.ShapeGeometry(shapes);
+      geometry.rotateX(-Math.PI / 2);
+      site.add(styleObject(new THREE.Mesh(geometry), 'ground'));
+    }
+    drawPlotOutline(site, 0.04);
+
+    for (const [tag, road] of Object.entries(state.roads)) {
+      const run = roadSides.filter(side => side.tag === tag);
+      let remaining = run.reduce((sum, side) => sum + side.length, 0) / 2;
+      for (const side of run) {
+        if (remaining <= side.length) {
+          const from = add(side.a, mul(sub(side.b, side.a), remaining / (side.length || 1)));
+          const position = add(from, mul(side.normal, -0.6 * road.width));
+          const element = document.createElement('span');
+          element.className = 'road-label';
+          element.textContent = road.name + ' · ' + fmt(road.width) + ' m';
+          const label = new CSS2DObject(element);
+          label.center.y = 0.1;
+          label.position.copy(world(position, 0.1));
+          site.add(label);
+          break;
+        }
+        remaining -= side.length;
+      }
+    }
+
+    const sphere = new THREE.SphereGeometry(1, 14, 10);
+    handles = state.pts.map((p, i) => {
+      const marker = styleObject(new THREE.Mesh(sphere), 'handle');
+      marker.position.copy(world(p, 0.12));
+      marker.userData.index = i;
+      const border = styleObject(new THREE.Mesh(sphere), 'handleBorder');
+      border.scale.setScalar(1.24);
+      marker.add(border);
+      site.add(marker);
+      return marker;
+    });
+  }
+
+  function rebuildFloors() {
+    clearGroup(building);
+    const geometries = new Map();
+    floorObjects = model.floors.map(({top, footprint}) => {
+      if (!footprint.pieces) return null;
+      if (!geometries.has(footprint)) {
+        const solid = new THREE.ExtrudeGeometry(shapesFromPaths(footprint.paths), {
+          depth: SLICE_DEPTH, bevelEnabled: false
+        });
+        solid.rotateX(-Math.PI / 2);
+        geometries.set(footprint, {solid, edges: new THREE.EdgesGeometry(solid)});
+      }
+      const {solid, edges} = geometries.get(footprint);
+      const slice = styleObject(new THREE.Mesh(solid), 'floors');
+      const outline = styleObject(new THREE.LineSegments(edges), 'floorEdges');
+      slice.position.y = outline.position.y = top - SLICE_DEPTH;
+      outline.renderOrder = 1;
+      building.add(slice, outline);
+      return {slice, outline};
+    });
+  }
+
+  function rebuildSlope() {
+    clearGroup(slope);
+    slopeBounds = [];
+    const tag = widestRoad(state.roads);
+    const roadWidth = state.roads[tag].width;
+    const ends = [];
+    sides.forEach((side, i) => {
+      if (side.tag !== tag) return;
+      const far = roadOffset(i, -roadWidth).map(p => world(p));
+      let top = roadOffset(i, model.H / 2 - roadWidth).map(p => world(p, model.H));
+      const sections = [far];
+      const [dx, dy] = sub(side.b, side.a);
+      const span = ([a, b]) => ((b.x - a.x) * dx - (b.z - a.z) * dy) / (side.length || 1);
+      const minSpan = side.length / 4;
+      if (span(top) < minSpan && span(far) > minSpan) {
+        // Keep a curved road's plane from folding where inward offsets meet.
+        const fraction = (span(far) - minSpan) / (span(far) - span(top));
+        const middle = far.map((p, j) => p.clone().lerp(top[j], fraction));
+        sections.push(middle);
+        const rise = model.H * (1 - fraction);
+        const shift = world(mul(side.normal, rise / 2), rise);
+        top = middle.map(p => p.clone().add(shift));
+      }
+      sections.push(top);
+      slopeBounds.push(...sections.flat());
+      ends.push(...top);
+      const startsRoad = sides[(i - 1 + sides.length) % sides.length].tag !== tag;
+      const endsRoad = sides[(i + 1) % sides.length].tag !== tag;
+      for (let j = 1; j < sections.length; j++) {
+        const [a, b] = sections[j - 1], [c, d] = sections[j];
+        quad(slope, a, b, d, c, 'slope');
+        if (startsRoad) ends.push(a, c);
+        if (endsRoad) ends.push(b, d);
+      }
+    });
+    if (ends.length) slope.add(makeLines(ends, 'slopeEdge', 2));
+    slope.visible = $('slope').checked;
+  }
+  function drawCheckPoints(points, top, key) {
+    if (!points.length) return;
+    const geometry = new THREE.BufferGeometry().setFromPoints(points.map(p => world(p, top + 0.08)));
+    const dots = styleObject(new THREE.Points(geometry), key);
+    dots.renderOrder = 5;
+    inspection.add(dots);
+  }
+
+  function updateInspection() {
+    clearGroup(inspection);
+    for (const [i, floor] of floorObjects.entries()) {
+      if (!floor) continue;
+      const selected = i + 1 === state.selected;
+      styleObject(floor.slice, selected ? 'selectedFloor' : 'floors');
+      styleObject(floor.outline, selected ? 'selectedEdges' : 'floorEdges');
+    }
+
+    const floor = model.floors[state.selected - 1];
+    drawPlotOutline(inspection, floor.top + 0.035, true);
+    if (state.method !== 'exact' && $('compare').checked) {
+      const points = [];
+      const paths = allowedPaths({...state, method: 'exact'}, floor.footprint.g);
+      for (const path of paths) {
+        for (let i = 0; i < path.length; i++) {
+          const a = path[i], b = path[(i + 1) % path.length];
+          points.push(world([a.X / S, a.Y / S], floor.top + 0.06),
+            world([b.X / S, b.Y / S], floor.top + 0.06));
+        }
+      }
+      if (points.length) inspection.add(makeLines(points, 'compare', 4));
+    }
+
+    const result = drag ? null : checkFloor(state.pts, floor);
+    if (result && $('dots').checked) {
+      drawCheckPoints(result.orange, floor.top, 'orange');
+      drawCheckPoints(result.red, floor.top, 'red');
+    }
+    showPanel(floor, result);
+  }
+
+  function showPanel(floor, result) {
+    const area = n => fmt(n) + ' m²';
+    const ratio = model.plot ? ratioFormat.format(model.allowed / model.plot) : '—';
+    const count = floor.footprint.pieces;
+    const highRise = model.H >= 23 ? ' (high-rise)' : '';
+    $('floors-value').textContent = '· ' + state.floors;
+    $('selected-value').textContent = '· ' + state.selected + ' of ' + state.floors + ' (' + fmt(floor.top) + ' m at top)';
+    $('compare').disabled = state.method === 'exact';
+    $('check-all').disabled = !!drag;
+    const rows = [
+      ['Plot area', area(model.plot)],
+      ['Building height', fmt(model.H) + ' m' + highRise],
+      ['Floors with space', model.nonEmpty + ' of ' + state.floors],
+      ['Total floor area', area(model.allowed)],
+      ['Total area ÷ plot area', ratio],
+      ['Floor ' + state.selected + ' area', area(floor.footprint.area)],
+      ['Pieces on floor ' + state.selected, String(count)],
+      ['Floor ' + state.selected + ' red', result ? area(result.redArea) : '—', result?.redArea ? 'bad' : ''],
+      ['Floor ' + state.selected + ' orange', result ? area(result.orangeArea) : '—', result?.orangeArea ? 'warn' : '']
+    ];
+    if (state.method === 'single') rows.push(['Gap used on floor ' + state.selected, fmt(Math.max(...floor.footprint.g)) + ' m']);
+    if (allTotals) rows.push(['All floors red', area(allTotals.red), allTotals.red ? 'bad' : ''],
+      ['All floors orange', area(allTotals.orange), allTotals.orange ? 'warn' : '']);
+    $('stats').innerHTML = rows.map(([label, value, tone]) =>
+      '<dt>' + label + '</dt><dd class="' + (tone || '') + '">' + value + '</dd>').join('');
+
+    const groups = [];
+    floor.gaps.forEach((side, i) => {
+      const last = groups.at(-1);
+      if (last && last.tag === side.tag && last.why === side.why && Math.abs(last.gap - side.gap) < 1e-9) {
+        last.to = i + 1;
+      } else {
+        groups.push({...side, from: i + 1, to: i + 1});
+      }
+    });
+    $('gaps').innerHTML = groups.map(side => {
+      const numbers = side.from === side.to ? side.from : side.from + ' to ' + side.to;
+      return '<tr><td class="num">' + numbers + '</td><td>' + side.kind + '</td><td class="num">' +
+        fmt(side.gap) + ' m</td><td>' + side.why + '</td></tr>';
+    }).join('');
+  }
+
+  function applyFrustum() {
+    const halfWidth = halfHeight * width / height;
+    camera.left = -halfWidth;
+    camera.right = halfWidth;
+    camera.top = halfHeight;
+    camera.bottom = -halfHeight;
+    camera.updateProjectionMatrix();
+  }
+
+  function fitView() {
+    const bounds = [...roadBounds];
+    if (slope.visible) bounds.push(...slopeBounds);
+    for (const floor of model.floors) {
+      for (const path of floor.footprint.paths) {
+        for (const p of path) bounds.push(world([p.X / S, p.Y / S], floor.top));
+      }
+    }
+    const selectedTop = model.floors[state.selected - 1].top;
+    for (const point of state.pts) bounds.push(world(point, selectedTop));
+
+    const box = new THREE.Box3().setFromPoints(bounds);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const tall = size.y > Math.max(size.x, size.z) * 0.75;
+    const direction = new THREE.Vector3(0.86, tall ? 0.77 : 1.48, 1.38).normalize();
+    const right = new THREE.Vector3(0, 1, 0).cross(direction).normalize();
+    const up = direction.clone().cross(right);
+    const offset = new THREE.Vector3();
+    let left = Infinity, rightmost = -Infinity, bottom = Infinity, top = -Infinity;
+    for (const point of bounds) {
+      offset.subVectors(point, center);
+      const x = offset.dot(right), y = offset.dot(up);
+      left = Math.min(left, x);
+      rightmost = Math.max(rightmost, x);
+      bottom = Math.min(bottom, y);
+      top = Math.max(top, y);
+    }
+    const margin = Math.min(35, width * 0.09, height * 0.09);
+    halfHeight = Math.max(
+      (top - bottom) / 2 / (1 - 2 * margin / height),
+      (rightmost - left) / 2 * height / (width - 2 * margin),
+      1
+    );
+
+    controls.target.copy(center).addScaledVector(right, (left + rightmost) / 2).addScaledVector(up, (bottom + top) / 2);
+    camera.position.copy(controls.target).addScaledVector(direction, 3 * size.length() + 50);
+    camera.zoom = 1;
+    applyFrustum();
+    controls.update();
+  }
+
+  function drawFrame() {
+    if (resize) {
+      width = Math.max(1, view.clientWidth);
+      height = Math.max(1, view.clientHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(width, height, false);
+      labels.setSize(width, height);
+      applyFrustum();
+      resize = false;
+    }
+    if (siteDirty) {
+      rebuildSite();
+      siteDirty = false;
+    }
+    if (modelDirty) {
+      model = buildModel(state);
+      rebuildFloors();
+      rebuildSlope();
+      modelDirty = false;
+    }
+    if (checkAllRequested) {
+      allTotals = checkAll(state.pts, model);
+      checkAllRequested = false;
+    }
+    if (inspectionDirty) {
+      updateInspection();
+      inspectionDirty = false;
+    }
+    if (fitNeeded && autoFrame) fitView();
+    fitNeeded = false;
+    const handleRadius = 4.3 * 2 * halfHeight / (height * camera.zoom);
+    for (const handle of handles) handle.scale.setScalar(handleRadius);
+    renderer.render(scene, camera);
+    labels.render(scene, camera);
+    $('loading').hidden = true;
+    frame = 0;
+  }
+
+  function requestDraw() {
+    if (!frame) frame = requestAnimationFrame(drawFrame);
+  }
+
+  function modelChanged({site = false, fit = true} = {}) {
+    siteDirty ||= site;
+    modelDirty = inspectionDirty = true;
+    fitNeeded ||= fit;
+    allTotals = null;
+    checkAllRequested = false;
+    requestDraw();
+  }
+
+  function inspect({fit = false} = {}) {
+    inspectionDirty = true;
+    fitNeeded ||= fit;
+    requestDraw();
+  }
+
+  function load(index) {
+    const sc = SCENARIOS[index];
+    state = {
+      index, method: state?.method ?? 'exact', pts: sc.pts.map(p => p.slice()), edges: sc.edges,
+      roads: structuredClone(sc.roads), floors: sc.floors, selected: sc.floors
+    };
+    for (const [i, button] of Array.from($('scenarios').children).entries()) {
+      button.setAttribute('aria-pressed', String(i === index));
+    }
+    $('floors').value = state.floors;
+    $('selected').max = state.floors;
+    $('selected').value = state.selected;
+    $('note').textContent = sc.note;
+    $('roads').innerHTML = Object.entries(state.roads).map(([id, road]) =>
+      '<label class="road-row"><span>' + road.name + '</span><input type="number" min="2" max="100" step="0.5" value="' +
+      road.width + '" data-road="' + id + '" aria-label="' + road.name + ' width in metres"> m</label>').join('');
+    autoFrame = true;
+    modelChanged({site: true});
+  }
+
+  function updateRoad(event) {
+    const input = event.target;
+    const road = state.roads[input.dataset.road];
+    if (!road) return;
+    const width = input.valueAsNumber;
+    if (event.type === 'change') input.value = Number.isFinite(width) ? Math.max(2, Math.min(100, width)) : road.width;
+    if (input.valueAsNumber >= 2 && input.valueAsNumber <= 100 && input.valueAsNumber !== road.width) {
+      road.width = input.valueAsNumber;
+      modelChanged({site: true});
+    }
+  }
+
+  function updateRay(event) {
+    const rect = canvas.getBoundingClientRect();
+    screenPoint.set(2 * (event.clientX - rect.left) / rect.width - 1, 1 - 2 * (event.clientY - rect.top) / rect.height);
+    raycaster.setFromCamera(screenPoint, camera);
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary || drag) return;
+    updateRay(event);
+    const hit = raycaster.intersectObjects(handles, false)[0];
+    if (!hit || !raycaster.ray.intersectPlane(groundPlane, groundHit)) return;
+    const index = hit.object.userData.index;
+    drag = {index, pointer: event.pointerId, offset: sub(state.pts[index], [groundHit.x, -groundHit.z])};
+    controls.enabled = false;
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = 'grabbing';
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    inspect();
+  }, {capture: true});
+
+  canvas.addEventListener('pointermove', event => {
+    if (!event.isPrimary) return;
+    updateRay(event);
+    if (!drag) {
+      canvas.style.cursor = raycaster.intersectObjects(handles, false).length ? 'grab' : '';
+      return;
+    }
+    if (event.pointerId !== drag.pointer || !raycaster.ray.intersectPlane(groundPlane, groundHit)) return;
+    const point = add([groundHit.x, -groundHit.z], drag.offset).map(v => Math.round(v * 10) / 10);
+    const prev = state.pts[drag.index];
+    if (point[0] === prev[0] && point[1] === prev[1]) return;
+    if (state.pts.some(([x, y], i) => i !== drag.index && x === point[0] && y === point[1])) return;
+    state.pts[drag.index] = point;
+    modelChanged({site: true, fit: false});
+  });
+
+  function endDrag(event) {
+    if (drag?.pointer !== event.pointerId) return;
+    drag = null;
+    controls.enabled = true;
+    canvas.style.cursor = '';
+    inspect();
+  }
+
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+  canvas.addEventListener('pointerleave', () => { if (!drag) canvas.style.cursor = ''; });
+  controls.addEventListener('start', () => { autoFrame = false; });
+  controls.addEventListener('change', requestDraw);
+
+  const observer = new ResizeObserver(() => {
+    resize = true;
+    fitNeeded = true;
+    requestDraw();
+  });
+  observer.observe(view);
+
+  materials = makeMaterials();
+  colourScheme.addEventListener('change', () => {
+    const previous = materials;
+    materials = makeMaterials();
+    scene.traverse(object => {
+      const key = object.userData.materialKey;
+      if (key) styleObject(object, key);
+    });
+    for (const material of Object.values(previous).flat()) material.dispose();
+    requestDraw();
+  });
+
+  $('scenarios').innerHTML = SCENARIOS.map(s =>
+    '<button type="button" aria-pressed="false">' + s.name + '</button>').join('');
+  for (const [i, button] of Array.from($('scenarios').children).entries()) {
+    button.addEventListener('click', () => load(i));
+  }
+  for (const input of document.querySelectorAll('input[name="method"]')) {
+    input.addEventListener('change', () => {
+      state.method = input.value;
+      modelChanged({fit: false});
+    });
+  }
+  $('floors').addEventListener('input', event => {
+    const floors = +event.target.value;
+    state.selected = state.selected === state.floors ? floors : Math.min(state.selected, floors);
+    state.floors = floors;
+    $('selected').max = floors;
+    $('selected').value = state.selected;
+    modelChanged();
+  });
+  $('selected').addEventListener('input', event => {
+    state.selected = +event.target.value;
+    inspect({fit: true});
+  });
+  $('roads').addEventListener('input', updateRoad);
+  $('roads').addEventListener('change', updateRoad);
+  $('slope').addEventListener('change', () => {
+    slope.visible = $('slope').checked;
+    fitNeeded = true;
+    requestDraw();
+  });
+  $('dots').addEventListener('change', () => inspect());
+  $('compare').addEventListener('change', () => inspect());
+  $('reset').addEventListener('click', () => load(state.index));
+  $('reset-view').addEventListener('click', () => {
+    autoFrame = true;
+    fitNeeded = true;
+    requestDraw();
+  });
+  $('check-all').addEventListener('click', () => {
+    checkAllRequested = true;
+    inspect();
+  });
+
+  load(0);
+}
+</script>
+</body>
+</html>

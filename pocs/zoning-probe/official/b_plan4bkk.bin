@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+		<title>PLAN4BANGKOK</title>
+<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans+Thai%3A%2C100" rel="stylesheet"><meta name='robots' content='max-image-preview:large' />
+<link rel='dns-prefetch' href='//fonts.googleapis.com' />
+<link rel="alternate" type="application/rss+xml" title="PLAN4BANGKOK &raquo; Feed" href="https://plan4bangkok.com/feed/" />
+<link rel="alternate" type="application/rss+xml" title="PLAN4BANGKOK &raquo; Comments Feed" href="https://plan4bangkok.com/comments/feed/" />
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://plan4bangkok.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fplan4bangkok.com%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://plan4bangkok.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fplan4bangkok.com%2F&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+
+<link rel='stylesheet' id='dashicons-css' href='https://plan4bangkok.com/wp-includes/css/dashicons.min.css?ver=7.1.5' media='all' />
+<link rel='stylesheet' id='post-views-counter-frontend-css' href='https://plan4bangkok.com/wp-content/plugins/post-views-counter/css/frontend.css?ver=1.7.15' media='all' />
+<link rel='stylesheet' id='jkit-elements-main-css' href='https://plan4bangkok.com/wp-content/plugins/jeg-elementor-kit/assets/css/elements/main.css?ver=3.2.13' media='all' />
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:root :where(.wp-block-icon svg){width: 24px;}
+:where(.wp-block-gallery.is-layout-flex){gap: var( --wp--style--gallery-gap-default, var( --gallery-block--gutter-size, var( --wp--style--block-gap, 0.5em ) ) );}:where(.wp-block-gallery.is-layout-grid){gap: var( --wp--style--gallery-gap-default, var( --gallery-block--gutter-size, var( --wp--style--block-gap, 0.5em ) ) );}
+:where(.wp-block-latest-posts.is-layout-flex){gap: 1.25em;}:where(.wp-block-latest-posts.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-term-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-term-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+<link rel='stylesheet' id='elementor-icons-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min.css?ver=5.53.0' media='all' />
+<link rel='stylesheet' id='elementor-frontend-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='elementor-post-16-css' href='https://plan4bangkok.com/wp-content/uploads/elementor/css/post-16.css?ver=1796201832' media='all' />
+<link rel='stylesheet' id='widget-heading-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/css/widget-heading.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='widget-image-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/css/widget-image.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='e-animation-fadeIn-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/animations/styles/fadeIn.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='e-animation-fadeInRight-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInRight.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='swiper-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/swiper/v8/css/swiper.min.css?ver=8.4.5' media='all' />
+<link rel='stylesheet' id='e-swiper-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/css/conditionals/e-swiper.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='e-animation-fadeInDown-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInDown.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='widget-spacer-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/css/widget-spacer.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='e-animation-fadeInLeft-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInLeft.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='widget-image-carousel-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/css/widget-image-carousel.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='e-shapes-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/css/conditionals/shapes.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='e-animation-fadeInUp-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInUp.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='widget-google_maps-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/css/widget-google_maps.min.css?ver=4.2.2' media='all' />
+<link rel='stylesheet' id='elementor-post-17-css' href='https://plan4bangkok.com/wp-content/uploads/elementor/css/post-17.css?ver=1796201832' media='all' />
+<link rel='stylesheet' id='elementskit-parallax-style-css' href='https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/css/style.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='font-awesome-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/font-awesome.min.css?ver=4.7.0' media='all' />
+<link rel='stylesheet' id='geobin-fonts-css' href='https://fonts.googleapis.com/css?family=Nunito:300,300i,400,400i,600,600i,700,700i,800,800i&#038;display=swap&#038;ver=2.7.3' media='all' />
+<link rel='stylesheet' id='bootstrap-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/bootstrap.min.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='geobin-xs-main-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/xs_main.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='geobin-custom-blog-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/blog-style.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='icofonts-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/icofonts.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='owlcarousel-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/owlcarousel.min.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='owl-theme-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/owltheme.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='geobin-style-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/style.css?ver=2.7.3' media='all' />
+<style id="geobin-style-inline-css">
+h1, h2, h3, h4, .fw-special-title{ font-family:"IBM Plex Sans Thai";font-style: normal;font-weight:100;color:#000000; }.full-width-nav, .dark-nav, .tw-head, .navbar-light.bg-white, .menu-bg{background:#ffffff !important; }.navbar-nav.main-menu>li>a, .navbar-nav.main-menu>li>a:not([href]):not([tabindex]){color:#000000;}.navbar-light .navbar-nav a:focus, .navbar-light .navbar-nav a:hover, .main-menu>li>a:not([href]):not([tabindex]):hover{color:#00a1a0;} ul.main-menu>li>a:before{background:#00a1a0;}ul.main-menu li > ul.sub-menu li a{color: #000000;}ul.main-menu li > ul.sub-menu > li >a:hover, ul.main-menu li ul li.current-menu-item a, 
+		.menu-item-has-mega-menu .mega-menu .mega-menu-row .mega-menu-col ul.sub-menu li a:hover{color: #00a1a0 }.entry-header .entry-title a:hover{color: #00a1a0;}body{ font-family:"IBM Plex Sans Thai";font-style: normal;font-weight:400;line-height:28px;font-size:16px; }.colorsbg, .separator, .separator-left, .separator, .preloader, ul.main-menu>li>a:before, .animate-border,
+		.tw-pricing ul.nav .nav-item a.active, .post-date, .post-item-date:after, .tw-pricing-box:hover .btn, .navbar-light .navbar-toggler,
+		.service-list-carousel .owl-nav button:hover{background: #00a1a0;}a:hover, .tw-latest-post:hover .post-info .post-title a, .download-btn i,.top-bar.solid-bg ul.top-menu li a:hover,
+		.top-bar.solid-bg .top-social a:hover, ul.top-menu li a:hover,  
+		.team-social-icons a:hover,.top-social-links a:hover,
+		.ts-testimonial-static .ts-testimonial-text:before,
+		.latest-post .post-title a:hover, .team-social a:hover, 
+		.plan.featured .btn, .footer-social ul li a:hover, .fw-accordion 
+		.fw-accordion-title.accordion-head.ui-state-active, ul.list-dash li:before, 
+		.ts-feature-info.icon-left .feature-icon, .section-title.border-left:before, 
+		.job-box .job-info .desc strong, .post-meta a:hover, .post-meta-left a:hover, 
+		.sidebar .widget ul li a:hover, .post-navigation span:hover, .post-navigation h3:hover,
+		.post-navigation i, .post-navigation span:hover, .post-navigation h3:hover, 
+		.sidebar ul li.active a, .sidebar ul li:hover a, .banner-title, .testimonial-slider .testimonial-meta h4,
+		.testimonial-slider .testimonial-meta i, .nav>li>a:hover, .nav>li>a:focus, .nav>li.current-menu-item>a,
+		.testimonial-slider-classic .testimonial-image i,
+		.testimonial-slider-classic .owl-nav button.owl-prev, .testimonial-slider-classic .owl-nav button.owl-next,
+		.tw-footer .contact-icon i, .tw-case-study-box:hover .casestudy-content .case-title,
+		.main-menu li > ul.sub-menu > li >a:hover, .main-menu li ul li.current-menu-item a,
+		.timeline-date.active .title, .timeline-date.active .tagline,
+		.tw-testimonial-box .testimonial-text i,
+		.testimonial-gray .testimonial-meta h4, .testimonial-gray .testimonial-meta i,
+		.card-header h4 a i,
+		.banner-title span,
+		.contact-icon i,
+		.ts-contact-info .ts-contact-icon, .tw-readmore, .service-list-carousel .owl-nav button.owl-next, .service-list-carousel .owl-nav button.owl-prev, .facts-content, .geobin-heading-title h2 span
+		.woocommerce ul.products li.product .price,.woocommerce ul.products li.product .woocommerce-loop-product__title:hover, .geobin-heading-title h2 span
+		{color: #00a1a0;}.section-title.border-left:before, .section-title:after,
+		.sidebar .widget-title,
+		
+		.timeline-badge.active{border-color:#00a1a0;}.btn-primary, .xs-custom-menu > li.current-menu-item > a,
+		.xs-custom-menu > li:hover > a,#main-slide .carousel-indicators li.active,
+		.owl-carousel.owl-theme .owl-nav [class*=owl-],
+		.owl-theme .owl-dots .owl-dot.active span,
+		#main-slide .carousel-indicators li:hover, 
+		#main-slide .carousel-control i:hover,
+		.box-primary, .plan.featured, .quote-item .quote-text:before, 
+		.quote-item-area .quote-thumb,#back-to-top .btn.btn-primary,  
+		.fw-accordion .fw-accordion-title.accordion-head 
+		.ui-icon:before,.finances-newsletter input[type=submit], .post-meta-date, 
+		.bottom-border:after,
+		.bottom-border:before,
+		.case-process-number,
+		.testimonial-bg-orange,
+		.tw-testimonial-carousel:before,
+		.footer-classic .tw-footer-info-box .footer-social-link a i:hover,
+		.pagination>.active>a, .pagination>.active>a:hover, .pagination>li>a:hover, .offcanvas-menu-lite.bg-orange, .tw-form-round-shape:after,
+		.woocommerce ul.products li.product .button,.woocommerce ul.products li.product .added_to_cart,
+			.woocommerce nav.woocommerce-pagination ul li a:focus, .woocommerce nav.woocommerce-pagination ul li a:hover, .woocommerce nav.woocommerce-pagination ul li span.current,
+			.woocommerce #respond input#submit.alt, .woocommerce a.button.alt, .woocommerce button.button.alt, .woocommerce input.button.alt,.sponsor-web-link a:hover i
+		{background-color: #00a1a0;}.features-text:after, .mc4wp-form-fields button[type=submit], 
+			.back-to-top .btn-dark:hover,
+         .seo-check-form input[type=submit] {background: #00a1a0;}.tw-off-search, .tw-top-bar-angle:before{background: #00a1a0;}.tw-top-bar-angle:after{border-top: 38px solid #00a1a0;}.menu-indicator{border: 1px solid #00a1a0;}.banner-title{color:  ;}.navbar-toggle, .woocommerce ul.products li.product .button:hover,
+			.woocommerce ul.products li.product .added_to_cart:hover,
+			.woocommerce #respond input#submit.alt:hover, .woocommerce a.button.alt:hover, .woocommerce button.button.alt:hover, .woocommerce input.button.alt:hover{background-color: #00a1a0;}.owl-carousel.featured-projects-slide.owl-theme .owl-nav>.disabled
+		{background: rgba(0, 161, 160, 0.48)}
+		.section-title-vertical .section-title{color:rgba(0, 161, 160, 0.20)}
+		.section-title-vertical 
+		.section-title:after{border-bottom: 2px solid rgba(0, 161, 160, 0.20)}
+/*# sourceURL=geobin-style-inline-css */
+</style>
+<link rel='stylesheet' id='geobin-gutenberg-custom-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/gutenberg-custom.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='geobin-responsive-css' href='https://plan4bangkok.com/wp-content/themes/geobin/assets/css/responsive.css?ver=2.7.3' media='all' />
+<link rel='stylesheet' id='elementor-gf-roboto-css' href='https://fonts.googleapis.com/css?family=Roboto:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&#038;display=swap' media='all' />
+<link rel='stylesheet' id='elementor-gf-robotoslab-css' href='https://fonts.googleapis.com/css?family=Roboto+Slab:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&#038;display=swap' media='all' />
+<link rel='stylesheet' id='elementor-gf-ibmplexsansthai-css' href='https://fonts.googleapis.com/css?family=IBM+Plex+Sans+Thai:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&#038;display=swap' media='all' />
+<link rel='stylesheet' id='elementor-gf-zentokyozoo-css' href='https://fonts.googleapis.com/css?family=Zen+Tokyo+Zoo:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&#038;display=swap' media='all' />
+<link rel='stylesheet' id='elementor-gf-ibmplexsansthailooped-css' href='https://fonts.googleapis.com/css?family=IBM+Plex+Sans+Thai+Looped:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&#038;display=swap' media='all' />
+<link rel='stylesheet' id='elementor-icons-shared-0-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min.css?ver=5.15.3' media='all' />
+<link rel='stylesheet' id='elementor-icons-fa-solid-css' href='https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/solid.min.css?ver=5.15.3' media='all' />
+<link rel="stylesheet" type="text/css" href="https://plan4bangkok.com/wp-content/plugins/smart-slider-3/Public/SmartSlider3/Application/Frontend/Assets/dist/smartslider.min.css?ver=636b10df" media="all">
+<link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?display=swap&amp;family=IBM+Plex+Sans+Thai%3A300%2C400%7CRoboto%3A300%2C400%7CMontserrat%3A300%2C400" media="all">
+<style data-related="n2-ss-2">div#n2-ss-2 .n2-ss-slider-1{display:grid;position:relative;}div#n2-ss-2 .n2-ss-slider-2{display:grid;position:relative;overflow:hidden;padding:0px 0px 0px 0px;border:0px solid RGBA(62,62,62,1);border-radius:0px;background-clip:padding-box;background-repeat:repeat;background-position:50% 50%;background-size:cover;background-attachment:scroll;z-index:1;}div#n2-ss-2:not(.n2-ss-loaded) .n2-ss-slider-2{background-image:none !important;}div#n2-ss-2 .n2-ss-slider-3{display:grid;grid-template-areas:'cover';position:relative;overflow:hidden;z-index:10;}div#n2-ss-2 .n2-ss-slider-3 > *{grid-area:cover;}div#n2-ss-2 .n2-ss-slide-backgrounds,div#n2-ss-2 .n2-ss-slider-3 > .n2-ss-divider{position:relative;}div#n2-ss-2 .n2-ss-slide-backgrounds{z-index:10;}div#n2-ss-2 .n2-ss-slide-backgrounds > *{overflow:hidden;}div#n2-ss-2 .n2-ss-slide-background{transform:translateX(-100000px);}div#n2-ss-2 .n2-ss-slider-4{place-self:center;position:relative;width:100%;height:100%;z-index:20;display:grid;grid-template-areas:'slide';}div#n2-ss-2 .n2-ss-slider-4 > *{grid-area:slide;}div#n2-ss-2.n2-ss-full-page--constrain-ratio .n2-ss-slider-4{height:auto;}div#n2-ss-2 .n2-ss-slide{display:grid;place-items:center;grid-auto-columns:100%;position:relative;z-index:20;-webkit-backface-visibility:hidden;transform:translateX(-100000px);}div#n2-ss-2 .n2-ss-slide{perspective:1500px;}div#n2-ss-2 .n2-ss-slide-active{z-index:21;}.n2-ss-background-animation{position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;}div#n2-ss-2 .n2-ss-button-container,div#n2-ss-2 .n2-ss-button-container a{display:block;}div#n2-ss-2 .n2-ss-button-container--non-full-width,div#n2-ss-2 .n2-ss-button-container--non-full-width a{display:inline-block;}div#n2-ss-2 .n2-ss-button-container.n2-ss-nowrap{white-space:nowrap;}div#n2-ss-2 .n2-ss-button-container a div{display:inline;font-size:inherit;text-decoration:inherit;color:inherit;line-height:inherit;font-family:inherit;font-weight:inherit;}div#n2-ss-2 .n2-ss-button-container a > div{display:inline-flex;align-items:center;vertical-align:top;}div#n2-ss-2 .n2-ss-button-container span{font-size:100%;vertical-align:baseline;}div#n2-ss-2 .n2-ss-button-container a[data-iconplacement="left"] span{margin-right:0.3em;}div#n2-ss-2 .n2-ss-button-container a[data-iconplacement="right"] span{margin-left:0.3em;}div#n2-ss-2 .nextend-arrow{cursor:pointer;overflow:hidden;line-height:0 !important;z-index:18;-webkit-user-select:none;}div#n2-ss-2 .nextend-arrow img{position:relative;display:block;}div#n2-ss-2 .nextend-arrow img.n2-arrow-hover-img{display:none;}div#n2-ss-2 .nextend-arrow:FOCUS img.n2-arrow-hover-img,div#n2-ss-2 .nextend-arrow:HOVER img.n2-arrow-hover-img{display:inline;}div#n2-ss-2 .nextend-arrow:FOCUS img.n2-arrow-normal-img,div#n2-ss-2 .nextend-arrow:HOVER img.n2-arrow-normal-img{display:none;}div#n2-ss-2 .nextend-arrow-animated{overflow:hidden;}div#n2-ss-2 .nextend-arrow-animated > div{position:relative;}div#n2-ss-2 .nextend-arrow-animated .n2-active{position:absolute;}div#n2-ss-2 .nextend-arrow-animated-fade{transition:background 0.3s, opacity 0.4s;}div#n2-ss-2 .nextend-arrow-animated-horizontal > div{transition:all 0.4s;transform:none;}div#n2-ss-2 .nextend-arrow-animated-horizontal .n2-active{top:0;}div#n2-ss-2 .nextend-arrow-previous.nextend-arrow-animated-horizontal .n2-active{left:100%;}div#n2-ss-2 .nextend-arrow-next.nextend-arrow-animated-horizontal .n2-active{right:100%;}div#n2-ss-2 .nextend-arrow-previous.nextend-arrow-animated-horizontal:HOVER > div,div#n2-ss-2 .nextend-arrow-previous.nextend-arrow-animated-horizontal:FOCUS > div{transform:translateX(-100%);}div#n2-ss-2 .nextend-arrow-next.nextend-arrow-animated-horizontal:HOVER > div,div#n2-ss-2 .nextend-arrow-next.nextend-arrow-animated-horizontal:FOCUS > div{transform:translateX(100%);}div#n2-ss-2 .nextend-arrow-animated-vertical > div{transition:all 0.4s;transform:none;}div#n2-ss-2 .nextend-arrow-animated-vertical .n2-active{left:0;}div#n2-ss-2 .nextend-arrow-previous.nextend-arrow-animated-vertical .n2-active{top:100%;}div#n2-ss-2 .nextend-arrow-next.nextend-arrow-animated-vertical .n2-active{bottom:100%;}div#n2-ss-2 .nextend-arrow-previous.nextend-arrow-animated-vertical:HOVER > div,div#n2-ss-2 .nextend-arrow-previous.nextend-arrow-animated-vertical:FOCUS > div{transform:translateY(-100%);}div#n2-ss-2 .nextend-arrow-next.nextend-arrow-animated-vertical:HOVER > div,div#n2-ss-2 .nextend-arrow-next.nextend-arrow-animated-vertical:FOCUS > div{transform:translateY(100%);}div#n2-ss-2 .n2-font-19838028bedbc18316621e8f81e34f8e-hover{font-family: 'IBM Plex Sans Thai';color: #ffffff;font-size:206.25%;text-shadow: none;line-height: 1.3;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 700;font-family:"";}div#n2-ss-2 .n2-font-a887f398ea02453449ccfd0c23a24035-paragraph{font-family: 'Roboto','Arial';color: #ffffff;font-size:87.5%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-a887f398ea02453449ccfd0c23a24035-paragraph a, div#n2-ss-2 .n2-font-a887f398ea02453449ccfd0c23a24035-paragraph a:FOCUS{font-family: 'Roboto','Arial';color: #1890d7;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-a887f398ea02453449ccfd0c23a24035-paragraph a:HOVER, div#n2-ss-2 .n2-font-a887f398ea02453449ccfd0c23a24035-paragraph a:ACTIVE{font-family: 'Roboto','Arial';color: #1890d7;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-style-f8293b450b12ef15d5c4ff97a617a3e3-heading{background: RGBA(255,255,255,0);opacity:1;padding:0px 0px 0px 0px ;box-shadow: none;border: 0px solid RGBA(0,0,0,1);border-radius:0px;}div#n2-ss-2 .n2-font-23acfa1cd060300fdce8233f66f5a2f9-paragraph{font-family: 'Roboto','Arial';color: #ffffff;font-size:112.5%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-23acfa1cd060300fdce8233f66f5a2f9-paragraph a, div#n2-ss-2 .n2-font-23acfa1cd060300fdce8233f66f5a2f9-paragraph a:FOCUS{font-family: 'Roboto','Arial';color: #1890d7;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-23acfa1cd060300fdce8233f66f5a2f9-paragraph a:HOVER, div#n2-ss-2 .n2-font-23acfa1cd060300fdce8233f66f5a2f9-paragraph a:ACTIVE{font-family: 'Roboto','Arial';color: #1890d7;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-style-322bd6963af56ca33ebf9ad4dd2e8269-heading{background: RGBA(255,255,255,0);opacity:1;padding:0px 100px 0px 100px ;box-shadow: none;border: 0px solid RGBA(0,0,0,1);border-radius:0px;}div#n2-ss-2 .n2-font-005bd74496b90e1cd843b3ffb0eb5ffb-paragraph{font-family: 'Roboto','Arial';color: #ffffff;font-size:156.25%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-005bd74496b90e1cd843b3ffb0eb5ffb-paragraph a, div#n2-ss-2 .n2-font-005bd74496b90e1cd843b3ffb0eb5ffb-paragraph a:FOCUS{font-family: 'Roboto','Arial';color: #1890d7;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-005bd74496b90e1cd843b3ffb0eb5ffb-paragraph a:HOVER, div#n2-ss-2 .n2-font-005bd74496b90e1cd843b3ffb0eb5ffb-paragraph a:ACTIVE{font-family: 'Roboto','Arial';color: #1890d7;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-eab51c91a105da89340da7933c600fd4-link a{font-family: 'Montserrat','Arial';color: #ffffff;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 700;}div#n2-ss-2 .n2-font-eab51c91a105da89340da7933c600fd4-link a:HOVER, div#n2-ss-2 .n2-font-eab51c91a105da89340da7933c600fd4-link a:ACTIVE, div#n2-ss-2 .n2-font-eab51c91a105da89340da7933c600fd4-link a:FOCUS{color: #262626;}div#n2-ss-2 .n2-style-5f23d634b8593098f9a9a9a790f5b3dd-heading{background: RGBA(255,255,255,0);opacity:1;padding:0.8em 1.5em 0.8em 1.5em ;box-shadow: none;border: 2px solid RGBA(255,255,255,1);border-radius:99px;}div#n2-ss-2 .n2-style-5f23d634b8593098f9a9a9a790f5b3dd-heading:Hover, div#n2-ss-2 .n2-style-5f23d634b8593098f9a9a9a790f5b3dd-heading:ACTIVE, div#n2-ss-2 .n2-style-5f23d634b8593098f9a9a9a790f5b3dd-heading:FOCUS{background: #ffffff;}div#n2-ss-2 .n2-font-30def100968ec96eac745e09b7680faa-hover{font-family: 'IBM Plex Sans Thai';color: #ffffff;font-size:225%;text-shadow: none;line-height: 1.3;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 700;font-family:"";}div#n2-ss-2 .n2-font-312af1fbba6a5c8263acbdebb18ca5f0-hover{font-family: 'IBM Plex Sans Thai';color: #ffffff;font-size:187.5%;text-shadow: none;line-height: 1.3;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 700;font-family:"";}div#n2-ss-2 .n2-font-1e85d2d0b3998e1f24aa5fcedaacd116-paragraph{font-family: 'Roboto','Arial';color: #ffffff;font-size:118.75%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-1e85d2d0b3998e1f24aa5fcedaacd116-paragraph a, div#n2-ss-2 .n2-font-1e85d2d0b3998e1f24aa5fcedaacd116-paragraph a:FOCUS{font-family: 'Roboto','Arial';color: #1890d7;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-font-1e85d2d0b3998e1f24aa5fcedaacd116-paragraph a:HOVER, div#n2-ss-2 .n2-font-1e85d2d0b3998e1f24aa5fcedaacd116-paragraph a:ACTIVE{font-family: 'Roboto','Arial';color: #1890d7;font-size:100%;text-shadow: none;line-height: 1.5;font-weight: normal;font-style: normal;text-decoration: none;text-align: inherit;letter-spacing: normal;word-spacing: normal;text-transform: none;font-weight: 600;}div#n2-ss-2 .n2-ss-slide-limiter{max-width:1200px;}div#n2-ss-2 .n-uc-NVhJvpd7kfSM{padding:0px 0px 0px 0px}div#n2-ss-2 .n-uc-187d8f1049b03-inner{padding:40px 60px 40px 60px;justify-content:center}div#n2-ss-2 .n-uc-kYioCZs0uzPW{--margin-bottom:30px}div#n2-ss-2 .n-uc-zPJR4IRowQpn{--margin-bottom:30px}div#n2-ss-2 .n-uc-133d6f74c3b9f{--margin-bottom:30px}div#n2-ss-2 .n-uc-123ec93bf1119{--margin-bottom:30px}div#n2-ss-2 .n-uc-15568318d04cd{--margin-top:10px}div#n2-ss-2 .n-uc-syGl8nC5vpLk{--margin-top:15px}div#n2-ss-2 .n-uc-5d22e0aZO2ah{padding:0px 0px 0px 0px}div#n2-ss-2 .n-uc-UhIarqnk5gMc-inner{padding:40px 60px 40px 60px;justify-content:center}div#n2-ss-2 .n-uc-gF7WElh2Hpaq{--margin-bottom:30px}div#n2-ss-2 .n-uc-CTuB2FZOYfeY{--margin-bottom:15px}div#n2-ss-2 .n-uc-1c1fee2c465ef{--margin-top:-5px;--margin-bottom:30px}div#n2-ss-2 .n-uc-s9AOgKdw6wN2{--margin-bottom:30px}div#n2-ss-2 .n-uc-KcD1WrNJcfTl{--margin-top:10px}div#n2-ss-2 .nextend-arrow img{width: 32px}@media (min-width: 1200px){div#n2-ss-2 .n-uc-zPJR4IRowQpn{display:none}div#n2-ss-2 .n-uc-gF7WElh2Hpaq{display:none}div#n2-ss-2 .n-uc-3ibkXPDvmeFA{display:none}div#n2-ss-2 [data-hide-desktopportrait="1"]{display: none !important;}}@media (orientation: landscape) and (max-width: 1199px) and (min-width: 901px),(orientation: portrait) and (max-width: 1199px) and (min-width: 701px){div#n2-ss-2 .n-uc-kYioCZs0uzPW{--margin-bottom:10px;--ssfont-scale:0.7}div#n2-ss-2 .n-uc-zPJR4IRowQpn{display:none}div#n2-ss-2 .n-uc-133d6f74c3b9f{--margin-bottom:15px;--ssfont-scale:0.8}div#n2-ss-2 .n-uc-123ec93bf1119{--margin-bottom:15px;--ssfont-scale:0.8}div#n2-ss-2 .n-uc-gF7WElh2Hpaq{display:none}div#n2-ss-2 .n-uc-CTuB2FZOYfeY{--margin-bottom:10px;--ssfont-scale:0.7}div#n2-ss-2 .n-uc-1c1fee2c465ef{--margin-top:0px;--margin-bottom:10px;--ssfont-scale:0.7}div#n2-ss-2 .n-uc-s9AOgKdw6wN2{--margin-bottom:15px;--ssfont-scale:0.8}div#n2-ss-2 .n-uc-3ibkXPDvmeFA{display:none}div#n2-ss-2 [data-hide-tabletportrait="1"]{display: none !important;}}@media (orientation: landscape) and (max-width: 900px),(orientation: portrait) and (max-width: 700px){div#n2-ss-2 .n-uc-187d8f1049b03-inner{padding:40px 20px 40px 20px}div#n2-ss-2 .n-uc-kYioCZs0uzPW{--margin-bottom:10px;--ssfont-scale:0.5}div#n2-ss-2 .n-uc-zPJR4IRowQpn{--margin-bottom:20px}div#n2-ss-2 .n-uc-133d6f74c3b9f{display:none}div#n2-ss-2 .n-uc-123ec93bf1119{display:none}div#n2-ss-2 .n-uc-15568318d04cd{--ssfont-scale:0.8}div#n2-ss-2 .n-uc-UhIarqnk5gMc-inner{padding:40px 20px 40px 20px}div#n2-ss-2 .n-uc-gF7WElh2Hpaq{--margin-bottom:20px}div#n2-ss-2 .n-uc-CTuB2FZOYfeY{--margin-bottom:10px;--ssfont-scale:0.5}div#n2-ss-2 .n-uc-1c1fee2c465ef{--margin-top:0px;--margin-bottom:10px;--ssfont-scale:0.5}div#n2-ss-2 .n-uc-s9AOgKdw6wN2{display:none}div#n2-ss-2 .n-uc-3ibkXPDvmeFA{display:none;--ssfont-scale:0.8}div#n2-ss-2 .n-uc-KcD1WrNJcfTl{--ssfont-scale:0.8}div#n2-ss-2 [data-hide-mobileportrait="1"]{display: none !important;}div#n2-ss-2 .nextend-arrow img{width: 16px}}div,p{
+font-family: 'IBM Plex Sans Thai' !important;
+}</style>
+<script>(function(){this._N2=this._N2||{_r:[],_d:[],r:function(){this._r.push(arguments)},d:function(){this._d.push(arguments)}}}).call(window);</script><script src="https://plan4bangkok.com/wp-content/plugins/smart-slider-3/Public/SmartSlider3/Application/Frontend/Assets/dist/n2.min.js?ver=636b10df" defer async></script>
+<script src="https://plan4bangkok.com/wp-content/plugins/smart-slider-3/Public/SmartSlider3/Application/Frontend/Assets/dist/smartslider-frontend.min.js?ver=636b10df" defer async></script>
+<script src="https://plan4bangkok.com/wp-content/plugins/smart-slider-3/Public/SmartSlider3/Slider/SliderType/Simple/Assets/dist/ss-simple.min.js?ver=636b10df" defer async></script>
+<script src="https://plan4bangkok.com/wp-content/plugins/smart-slider-3/Public/SmartSlider3/Widget/Arrow/ArrowImage/Assets/dist/w-arrow-image.min.js?ver=636b10df" defer async></script>
+<script>_N2.r('documentReady',function(){n2const.prefersReducedMotion=false;_N2.r(["documentReady","smartslider-frontend","SmartSliderWidgetArrowImage","ss-simple"],function(){new _N2.SmartSliderSimple('n2-ss-2',{"admin":false,"background.video.mobile":1,"loadingTime":2000,"alias":{"id":0,"smoothScroll":0,"slideSwitch":0,"scroll":1},"align":"normal","isDelayed":0,"responsive":{"mediaQueries":{"all":false,"desktopportrait":["(min-width: 1200px)"],"tabletportrait":["(orientation: landscape) and (max-width: 1199px) and (min-width: 901px)","(orientation: portrait) and (max-width: 1199px) and (min-width: 701px)"],"mobileportrait":["(orientation: landscape) and (max-width: 900px)","(orientation: portrait) and (max-width: 700px)"]},"base":{"slideOuterWidth":1200,"slideOuterHeight":600,"sliderWidth":1200,"sliderHeight":600,"slideWidth":1200,"slideHeight":600},"hideOn":{"desktopLandscape":false,"desktopPortrait":false,"tabletLandscape":false,"tabletPortrait":false,"mobileLandscape":false,"mobilePortrait":false},"onResizeEnabled":true,"type":"fullwidth","sliderHeightBasedOn":"real","focusUser":0,"focusEdge":"auto","breakpoints":[{"device":"tabletPortrait","type":"max-screen-width","portraitWidth":1199,"landscapeWidth":1199},{"device":"mobilePortrait","type":"max-screen-width","portraitWidth":700,"landscapeWidth":900}],"enabledDevices":{"desktopLandscape":0,"desktopPortrait":1,"tabletLandscape":0,"tabletPortrait":1,"mobileLandscape":0,"mobilePortrait":1},"sizes":{"desktopPortrait":{"width":1200,"height":600,"max":3000,"min":1200},"tabletPortrait":{"width":701,"height":350,"customHeight":false,"max":1199,"min":701},"mobilePortrait":{"width":320,"height":160,"customHeight":false,"max":900,"min":320}},"overflowHiddenPage":0,"focus":{"offsetTop":"#wpadminbar","offsetBottom":""}},"controls":{"mousewheel":0,"touch":"horizontal","keyboard":0,"blockCarouselInteraction":1},"playWhenVisible":1,"playWhenVisibleAt":0.5,"lazyLoad":0,"lazyLoadNeighbor":0,"blockrightclick":0,"maintainSession":0,"autoplay":{"enabled":1,"start":1,"duration":8000,"autoplayLoop":1,"allowReStart":0,"reverse":0,"pause":{"click":1,"mouse":"0","mediaStarted":1},"resume":{"click":0,"mouse":"0","mediaEnded":1,"slidechanged":0},"interval":1,"intervalModifier":"loop","intervalSlide":"current"},"perspective":1500,"layerMode":{"playOnce":0,"playFirstLayer":1,"mode":"skippable","inAnimation":"mainInEnd"},"bgAnimations":0,"mainanimation":{"type":"horizontal","duration":800,"delay":0,"ease":"easeOutQuad","shiftedBackgroundAnimation":0},"carousel":1,"initCallbacks":function(){new _N2.SmartSliderWidgetArrowImage(this)}})})});</script><script id="jquery-core-js" src="https://plan4bangkok.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://plan4bangkok.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+<script id="jarallax-js" src="https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/js/jarallax.js?ver=2.7.3"></script>
+<link rel="https://api.w.org/" href="https://plan4bangkok.com/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://plan4bangkok.com/wp-json/wp/v2/pages/17" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://plan4bangkok.com/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress 7.1.5" />
+<link rel="canonical" href="https://plan4bangkok.com/" />
+<link rel='shortlink' href='https://plan4bangkok.com/' />
+
+			<script type="text/javascript">
+				var elementskit_module_parallax_url = "https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/"
+			</script>
+		<meta name="generator" content="Elementor 4.2.2; features: additional_custom_breakpoints; settings: css_print_method-external, google_font-enabled, font_display-swap">
+			<style>
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload),
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload) * {
+					background-image: none !important;
+				}
+				@media screen and (max-height: 1024px) {
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+				@media screen and (max-height: 640px) {
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+			</style>
+			<link rel="icon" href="https://plan4bangkok.com/wp-content/uploads/2023/01/cropped-Screen-Shot-2566-01-14-at-13.43.41-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://plan4bangkok.com/wp-content/uploads/2023/01/cropped-Screen-Shot-2566-01-14-at-13.43.41-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://plan4bangkok.com/wp-content/uploads/2023/01/cropped-Screen-Shot-2566-01-14-at-13.43.41-180x180.png" />
+<meta name="msapplication-TileImage" content="https://plan4bangkok.com/wp-content/uploads/2023/01/cropped-Screen-Shot-2566-01-14-at-13.43.41-270x270.png" />
+<style id="jeg_dynamic_css" type="text/css" data-type="jeg_custom-css"></style><style id="wp-custom-css">
+.fa {
+  font: normal normal normal 14px/1 FontAwesome !important;
+}
+.navbar-light .navbar-nav a:active{
+  color: #00a1a0 !important;
+}
+div.a-indent{
+	text-indent: 50px;
+}
+.navbar-nav.main-menu>li>a, .navbar-nav.main-menu>ul>li>a{
+	font-size: 14px;
+	padding-right: .2rem;
+  padding-left: .2rem;
+}
+#meeting-calendar-table, #detail{
+	border-collapse: separate;
+  border-spacing: 5px;
+  width: 100%;
+  text-align: left;
+  border:none;
+	background-color: none;
+	color:#232324;
+	/*margin:-5px;*/
+}
+
+#meeting-calendar-table2{
+	border-collapse: separate;
+  border-spacing: 5px;
+  width: 100%;
+  text-align: left;
+  border:none;
+	background-color: white;
+	color:#232324;
+}
+.meetingbtn {
+ background-color: #00a1a0; /*Green */
+  border: none;
+  color: white;
+  padding: 10px 24px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  border-radius: 50px;
+}
+.meetingbtn:hover{
+  background-color: #008988;
+  /* Green */
+	color: white !important;
+}
+.meetingbtn-grey{
+  border: none;
+  color: white;
+  padding: 10px 24px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  border-radius: 50px;
+	background-color: #919297; /* Grey */
+	cursor: not-allowed;
+}
+.meetingbtn-grey:hover{
+	background-color: #919297;
+	color: white !important;
+}
+
+.tablehead{
+	background-color: #d1e6e5;
+	max-width:150px;
+	padding-left:20px;
+}
+.tablehead-m{
+	background-color: #d1e6e5;
+	max-width:150px;
+	padding-left:20px;
+	padding-bottom:10px;
+	padding-top:20px;
+}
+.tablehead h4{
+  font-size: 20px;
+  font-weight: 700;
+	color:#232324;
+}
+.tablehead h5{
+	font-size: 18px;
+  font-weight: 700;
+}
+.table-detail{
+  background-color: #edf7f7;
+	padding-left:20px;
+	padding-top:20px;
+	/*padding-bottom:20px;*/
+	max-width:250px;
+}
+.table-detail-m{
+  background-color: #edf7f7;
+	padding-left:20px;
+	padding-right:20px;
+	padding-top:20px;
+	padding-bottom:25px;
+	font-size: 14px;
+}
+.table-detail-m ul {
+	padding-top:10px;
+	padding-bottom:5px;
+}
+.table-meetinglink{
+	max-width:120px;
+	text-align: center;
+	background-color: #edf7f7;	
+}
+.table-meetinglink2{
+	max-width:70px;
+	text-align: center;
+	background-color: #edf7f7;
+}
+#meeting-calendar-table ul,p{
+	margin-bottom: 0.5rem;
+}
+#detail th{
+	background-color: #d1e6e5;
+	padding-top:15px;
+	padding-left:20px;
+	padding-right:10px;
+}
+#detail td{
+	background-color: #edf7f7;
+	padding-left:20px;
+	font-size:15px;
+	
+}
+#detail ul{
+	padding-left:20px;
+	padding-right:20px;
+	line-height:1.3;
+}
+#detail .paddingtop-20px{
+	padding-top:20px;
+}
+#detail th ul{
+	padding-left:20px;
+	padding-right:20px;
+	font-size:15px;
+	font-weight:500;
+	padding-top:0px;
+	line-height:1.3;
+}
+#detail td ul li{
+	padding-top:5px;
+}
+#detail th ul li:nth-child(2){
+	padding-top:10px;
+}
+#location-btn{
+	width:100%;
+}
+
+/*--start about--*/
+.txt-indent{
+	 text-indent: 50px;
+}
+
+/*--end about--*/
+
+.blink-new {
+    color: red;
+    font-weight: bold;
+    padding-left: 5px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0; }
+    100% { opacity: 1; }
+}
+</style>
+    </head>
+
+    <body class="home wp-singular page-template page-template-elementor_header_footer page page-id-17 wp-theme-geobin jkit-color-scheme sidebar-active elementor-default elementor-template-full-width elementor-kit-16 elementor-page elementor-page-17" data-spy="scroll" data-target="#header">
+
+		<div class="body-inner">
+			
+
+<div id="top-bar" class="tw-top-bar tw-top-bar-angle bg-offwhite">
+    <div class="container">
+        <div class="row">
+                            <div class="col-md-8 text-left">
+
+                    <div class="top-contact-info">
+                                                    <span><i class="ts-icon ts-icon-phone3"></i>0-2318-7235 ต่อ 450</span>
+                                                    <span><i class="ts-icon ts-icon-envelope"></i>bma4urban.information@gmail.com</span>
+                                            </div>
+                </div><!--/ Top info end -->
+
+                <div class="col-md-4 col-xs-12 text-right">
+                    <div class="top-social-links">
+                        <span>Follow us: </span>
+                                                    <a target="_blank" title="Facebook" href="https://www.facebook.com/BMAPLAN4.0/">
+                                <span class="social-icon"><i class="fa fa-facebook-square"></i></span>
+                            </a>
+                                            </div>
+                </div><!--/ Top social end -->
+            
+        </div>
+
+    </div><!--/ Container end -->
+</div><!--/ Topbar end -->
+	<!-- header======================-->
+	<header>
+		<div class="tw-header">
+			<div class="container">
+				<nav class="navbar navbar-expand-lg navbar-light bg-white">
+					<a class="navbar-brand tw-nav-brand" href="https://plan4bangkok.com/">
+													<img src="//plan4bangkok.com/wp-content/uploads/2023/01/logo_plan4bangkok_small.png" alt="PLAN4BANGKOK">
+											</a>
+					<!-- End of Navbar Brand -->
+					<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+							aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+					<!-- End of Navbar toggler -->
+					<!-- The WordPress Menu goes here -->
+<div id="navbarSupportedContent" class="collapse navbar-collapse justify-content-center xs_mobile_menu_class"><ul id="main-menu" class="nav navbar-nav main-menu"><li id="menu-item-2627" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-home current-menu-item page_item page-item-17 current_page_item"><a href="https://plan4bangkok.com/" >หน้าแรก</a></li>
+<li id="menu-item-141" class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://plan4bangkok.com/about/" >สาระสำคัญการวางผัง</a></li>
+<li id="menu-item-1934" class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://plan4bangkok.com/pr/" >ประชาสัมพันธ์</a></li>
+<li id="menu-item-159" class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://plan4bangkok.com/download/" >ดาวน์โหลด</a></li>
+<li id="menu-item-2965" class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://plan4bangkok.com/%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%9b%e0%b8%a3%e0%b8%b0%e0%b8%81%e0%b8%b2%e0%b8%a8-15-%e0%b8%a7%e0%b8%b1%e0%b8%99/" >ปิดประกาศ 15 วัน</a></li>
+<li id="menu-item-2964" class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://plan4bangkok.com/process/" >ปิดประกาศ 90 วัน <span class="blink-new">NEW</span></a></li>
+<li id="menu-item-157" class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://plan4bangkok.com/contact/" >ติดต่อเรา</a></li>
+</ul></div>
+
+<!--Displays the offcanvas menu -->
+    <!-- End off canvas menu -->
+
+    <div class="search-bar">
+        <i class="ts-icon ts-icon-cross"></i>
+                <form role="search" method="get" class="search-bar-fixed" action="https://plan4bangkok.com/">
+            <input type="search" id="search-form-6b175e5a3c215" placeholder="Search &hellip;" value="" name="s" />
+            <button type="submit"><i class="fa fa-search"></i></button>
+        </form>
+    </div>
+    <!--End Search bar -->
+
+    <div class="offcanvas-menu">
+        <div class="offcanvas-menu-overlay"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="offcanvas-wrapper">
+                        <div class="offcanvas-inner">
+
+                                                                <a href="https://plan4bangkok.com/">
+                                        <h2>PLAN4BANGKOK</h2>
+                                    </a>
+                                                                <p></p>
+
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="contact-us">
+                                            <div class="contact-icon">
+                                                <i class="ts-icon ts-icon-map"></i>
+                                            </div>
+                                            <!-- End contact Icon -->
+                                            <div class="contact-info">
+                                                <h3>New York, USA</h3>
+                                                <p>1010 Grand Avenue</p>
+                                            </div>
+                                            <!-- End Contact Info -->
+                                        </div>
+                                        <!-- End Contact Us -->
+                                    </div>
+                                    <!-- End Col -->
+                                    <div class="col-md-12">
+                                        <div class="contact-us">
+                                            <div class="contact-icon">
+                                                <i class="ts-icon ts-icon-phone"></i>
+                                            </div>
+                                            <!-- End contact Icon -->
+                                            <div class="contact-info">
+                                                <h3>009-215-5596</h3>
+                                                <p>Give us a call</p>
+                                            </div>
+                                            <!-- End Contact Info -->
+                                        </div>
+                                        <!-- End Contact Us -->
+                                    </div>
+                                    <!-- End Col -->
+                                    <div class="col-md-12">
+                                        <div class="contact-us">
+                                            <div class="contact-icon">
+                                                <i class="ts-icon ts-icon-envelope"></i>
+                                            </div>
+                                            <!-- End contact Icon -->
+                                            <div class="contact-info">
+                                                <h3>mail@example.com</h3>
+                                                <p>24/7 online support</p>
+                                            </div>
+                                            <!-- End Contact Info -->
+                                        </div>
+                                        <!-- End Contact Us -->
+                                    </div>
+                                    <!-- End Col -->
+                                </div>
+                                <!-- End Contact Row -->
+
+                                <div class="footer-social-link">
+                                    <ul>
+                                                                                        <li><a href="#"><i class="fa fa-twitter"></i></a></li>
+                                                                                            <li><a href="#"><i class="fa fa-facebook"></i></a></li>
+                                                                                            <li><a href="#"><i class="fa fa-instagram"></i></a></li>
+                                                                                            <li><a href="#"><i class="fa fa-google-plus"></i></a></li>
+                                                                                            <li><a href="#"><i class="fa fa-linkedin"></i></a></li>
+                                                                                </ul>
+                                </div>
+
+                                
+
+
+                                                    </div>
+                        <!-- Offcanvas inner end -->
+                        <button class="menu-close-btn"><i class="ts-icon ts-icon-cross"></i></button>
+                    </div>
+                    <!-- Offcanvas wrapper end -->
+                </div>
+                <!-- Col End -->
+            </div>
+            <!-- Row End -->
+        </div>
+        <!-- Container End -->
+    </div>
+    <!-- Off canvas menu End -->
+
+
+
+
+					<!-- End of offcanvas -->
+				</nav>
+				<!-- End of Nav -->
+			</div>
+			<!-- End of Container -->
+		</div>
+		<!-- End tw head -->
+	</header>
+	<!-- End of Header area=-->
+
+		<div data-elementor-type="wp-page" data-elementor-id="17" class="elementor elementor-17">
+						<section class="elementor-section elementor-top-section elementor-element elementor-element-dc1526d elementor-section-full_width elementor-section-height-default elementor-section-height-default" data-id="dc1526d" data-element_type="section" data-e-type="section">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-7df36cc" data-id="7df36cc" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-1b93c97 elementor-widget elementor-widget-shortcode" data-id="1b93c97" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="shortcode.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-shortcode"><div class="n2-section-smartslider fitvidsignore  n2_clear" data-ssid="2" tabindex="0" role="region" aria-label="Slider"><div id="n2-ss-2-align" class="n2-ss-align"><div class="n2-padding"><div id="n2-ss-2" data-creator="Smart Slider 3" data-responsive="fullwidth" class="n2-ss-slider n2-ow n2-has-hover n2notransition  "><div class="n2-ss-slider-wrapper-inside">
+        <div class="n2-ss-slider-1 n2_ss__touch_element n2-ow">
+            <div class="n2-ss-slider-2 n2-ow">
+                                                <div class="n2-ss-slider-3 n2-ow">
+
+                    <div class="n2-ss-slide-backgrounds n2-ow-all"><div class="n2-ss-slide-background" data-public-id="1" data-mode="fill"><div class="n2-ss-slide-background-image" data-blur="0" data-opacity="100" data-x="50" data-y="50" data-alt="" data-title=""><picture class="skip-lazy" data-skip-lazy="1"><img decoding="async" src="//plan4bangkok.com/wp-content/uploads/slider/cache/8c392938904afb4a28c98815b1a697d6/trees-skyscrapers-distance-scaled.jpg" alt="" title="" loading="lazy" class="skip-lazy" data-skip-lazy="1"></picture></div><div data-color="RGBA(255,255,255,0)" style="background-color: RGBA(255,255,255,0);" class="n2-ss-slide-background-color"></div></div><div class="n2-ss-slide-background" data-public-id="2" data-mode="fill" aria-hidden="true"><div class="n2-ss-slide-background-image" data-blur="0" data-opacity="100" data-x="50" data-y="50" data-alt="" data-title=""><picture class="skip-lazy" data-skip-lazy="1"><img decoding="async" src="//plan4bangkok.com/wp-content/uploads/slider/cache/4e91f28622b105d7b0ffdf23a5b3c8cb/cityscape-view-building-bangkok-thailand-scaled.jpg" alt="" title="" loading="lazy" class="skip-lazy" data-skip-lazy="1"></picture></div><div data-color="RGBA(255,255,255,0)" style="background-color: RGBA(255,255,255,0);" class="n2-ss-slide-background-color"></div></div></div>                    <div class="n2-ss-slider-4 n2-ow">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" data-related-device="desktopPortrait" class="n2-ow n2-ss-preserve-size n2-ss-preserve-size--slider n2-ss-slide-limiter"></svg><div data-first="1" data-slide-duration="0" data-id="3" data-slide-public-id="1" data-title="สถานที่ปิดประกาศ 90 วัน" class="n2-ss-slide n2-ow  n2-ss-slide-3"><div role="note" class="n2-ss-slide--focus" tabindex="-1">สถานที่ปิดประกาศ 90 วัน</div><div class="n2-ss-layers-container n2-ss-slide-limiter n2-ow"><div class="n2-ss-layer n2-ow n-uc-NVhJvpd7kfSM" data-sstype="slide" data-pm="default"><div class="n2-ss-layer n2-ow n-uc-187d8f1049b03" data-pm="default" data-sstype="content" data-hasbackground="0"><div class="n2-ss-section-main-content n2-ss-layer-with-background n2-ss-layer-content n2-ow n-uc-187d8f1049b03-inner"><div class="n2-ss-layer n2-ow n-uc-kYioCZs0uzPW" data-pm="normal" data-sstype="layer"><div id="n2-ss-2item1" class="n2-font-19838028bedbc18316621e8f81e34f8e-hover   n2-ss-item-content n2-ss-text n2-ow" style="display:block;">ขอเชิญผู้มีส่วนได้เสียในเขตผังเมืองรวมกรุงเทพมหานคร <br>ตรวจดูองค์ประกอบของผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4)<br></div></div><div class="n2-ss-layer n2-ow n-uc-zPJR4IRowQpn" data-pm="normal" data-hidedesktopportrait="1" data-hidetabletportrait="1" data-sstype="layer"><div class="n2-ss-item-content n2-ss-text n2-ow-all"><div class=""><p class="n2-font-a887f398ea02453449ccfd0c23a24035-paragraph  n2-style-f8293b450b12ef15d5c4ff97a617a3e3-heading  ">ซึ่งมีรายละเอียดของแผนที่ แผนผัง ข้อกำหนดการใช้ประโยชน์ที่ดิน รายการประกอบแผนผัง และรายการอื่นๆ ที่เกี่ยวของ ของผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4) </p>
+</div></div></div><div class="n2-ss-layer n2-ow n-uc-133d6f74c3b9f" data-pm="normal" data-hidemobileportrait="1" data-sstype="layer"><div class="n2-ss-item-content n2-ss-text n2-ow-all"><div class=""><p class="n2-font-23acfa1cd060300fdce8233f66f5a2f9-paragraph  n2-style-322bd6963af56ca33ebf9ad4dd2e8269-heading  ">ซึ่งมีรายละเอียดของแผนที่ แผนผัง ข้อกำหนด บัญชีท้ายข้อกำหนด และรายการประกอบแผนผัง ผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4) </p>
+</div></div></div><div class="n2-ss-layer n2-ow n-uc-123ec93bf1119" data-pm="normal" data-hidemobileportrait="1" data-sstype="layer"><div class="n2-ss-item-content n2-ss-text n2-ow-all"><div class=""><p class="n2-font-005bd74496b90e1cd843b3ffb0eb5ffb-paragraph  n2-style-322bd6963af56ca33ebf9ad4dd2e8269-heading  ">ตั้งแต่วันที่ 10 สิงหาคม 2569 จนถึงวันที่ 9 พฤศจิกายน 2569</p>
+</div></div></div><div class="n2-ss-layer n2-ow n-uc-15568318d04cd n2-ss-layer--auto" data-pm="normal" data-sstype="layer"><div class="n2-ss-button-container n2-ss-item-content n2-ow n2-font-eab51c91a105da89340da7933c600fd4-link  n2-ss-nowrap n2-ss-button-container--non-full-width"><a class="n2-style-5f23d634b8593098f9a9a9a790f5b3dd-heading  n2-ow " href="https://plan4bangkok.com/process/"><div><div>สถานที่ปิดประกาศ 90 วัน</div></div></a></div></div><div class="n2-ss-layer n2-ow n-uc-syGl8nC5vpLk n2-ss-layer--auto" data-pm="normal" data-sstype="layer"><div class="n2-ss-button-container n2-ss-item-content n2-ow n2-font-eab51c91a105da89340da7933c600fd4-link  n2-ss-nowrap n2-ss-button-container--non-full-width"><a class="n2-style-5f23d634b8593098f9a9a9a790f5b3dd-heading  n2-ow " href="https://plan4bangkok.com/process/#p90-documents"><div><div>เอกสารปิดประกาศ 90 วัน</div></div></a></div></div></div></div></div></div></div><div data-slide-duration="0" data-id="10" data-slide-public-id="2" aria-hidden="true" data-title="Full 1" class="n2-ss-slide n2-ow  n2-ss-slide-10"><div role="note" class="n2-ss-slide--focus" tabindex="-1">Full 1</div><div class="n2-ss-layers-container n2-ss-slide-limiter n2-ow"><div class="n2-ss-layer n2-ow n-uc-5d22e0aZO2ah" data-sstype="slide" data-pm="default"><div class="n2-ss-layer n2-ow n-uc-UhIarqnk5gMc" data-pm="default" data-sstype="content" data-hasbackground="0"><div class="n2-ss-section-main-content n2-ss-layer-with-background n2-ss-layer-content n2-ow n-uc-UhIarqnk5gMc-inner"><div class="n2-ss-layer n2-ow n-uc-gF7WElh2Hpaq" data-pm="normal" data-hidedesktopportrait="1" data-hidetabletportrait="1" data-sstype="layer"><div class="n2-ss-item-content n2-ss-text n2-ow-all"><div class=""><p class="n2-font-a887f398ea02453449ccfd0c23a24035-paragraph  n2-style-f8293b450b12ef15d5c4ff97a617a3e3-heading  ">ซึ่งมีรายละเอียดของแผนที่ แผนผัง ข้อกำหนดการใช้ประโยชน์ที่ดิน รายการประกอบแผนผัง และรายการอื่นๆ ที่เกี่ยวของ ของผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4) </p>
+</div></div></div><div class="n2-ss-layer n2-ow n-uc-CTuB2FZOYfeY" data-pm="normal" data-sstype="layer"><div id="n2-ss-2item8" class="n2-font-30def100968ec96eac745e09b7680faa-hover   n2-ss-item-content n2-ss-text n2-ow" style="display:block;">ประชาสัมพันธ์สรุปผลการรับฟังความคิดเห็นของ</div></div><div class="n2-ss-layer n2-ow n-uc-1c1fee2c465ef" data-pm="normal" data-sstype="layer"><div id="n2-ss-2item9" class="n2-font-312af1fbba6a5c8263acbdebb18ca5f0-hover   n2-ss-item-content n2-ss-text n2-ow" style="display:block;">ภายหลังการจัดทำร่างผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4)</div></div><div class="n2-ss-layer n2-ow n-uc-s9AOgKdw6wN2" data-pm="normal" data-hidemobileportrait="1" data-sstype="layer"><div class="n2-ss-item-content n2-ss-text n2-ow-all"><div class=""><p class="n2-font-1e85d2d0b3998e1f24aa5fcedaacd116-paragraph  n2-style-322bd6963af56ca33ebf9ad4dd2e8269-heading  ">ตามที่กรุงเทพมหานคร ได้จัดทำร่างผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4) โดยได้มีการปิดประกาศแสดงรายการเกี่ยวกับการวางและจัดทำผังเมืองรวมเพื่อให้ประชาชนมาแสดงความคิดเห็น ตั้งแต่วันที่ 8 จนถึงวันที่ 22 ธันวาคม พ.ศ. 2566 และได้มีการประชุมเพื่อรับฟังความคิดเห็นของประชาชน ตั้งแต่วันที่ 23 ธันวาคม พ.ศ. 2566 จนถึงวันที่ 30 สิงหาคม พ.ศ. 2567 โดยสรุปผลการรับฟังความคิดเห็นของประชาชน มีรายละเอียดดังนี้</p>
+</div></div></div><div class="n2-ss-layer n2-ow n-uc-3ibkXPDvmeFA n2-ss-layer--auto" data-pm="normal" data-hidedesktopportrait="1" data-hidetabletportrait="1" data-hidemobileportrait="1" data-sstype="layer"><div class="n2-ss-button-container n2-ss-item-content n2-ow n2-font-eab51c91a105da89340da7933c600fd4-link  n2-ss-nowrap n2-ss-button-container--non-full-width"><a class="n2-style-5f23d634b8593098f9a9a9a790f5b3dd-heading  n2-ow " href="https://plan4bangkok.com/pr/#locations"><div><div>สถานที่ปิดประกาศ 15 วัน</div></div></a></div></div><div class="n2-ss-layer n2-ow n-uc-KcD1WrNJcfTl n2-ss-layer--auto" data-pm="normal" data-sstype="layer"><div class="n2-ss-button-container n2-ss-item-content n2-ow n2-font-eab51c91a105da89340da7933c600fd4-link  n2-ss-nowrap n2-ss-button-container--non-full-width"><a class="n2-style-5f23d634b8593098f9a9a9a790f5b3dd-heading  n2-ow " href="https://plan4bangkok.com/pr/#news2"><div><div>สรุปผลการรับฟังความคิดเห็นฯ</div></div></a></div></div></div></div></div></div></div>                    </div>
+
+                                    </div>
+            </div>
+        </div>
+        <div class="n2-ss-slider-controls n2-ss-slider-controls-absolute-left-center"><div style="--widget-offset:5px;" class="n2-ss-widget nextend-arrow n2-ow-all nextend-arrow-previous  nextend-arrow-animated-fade" data-hide-mobileportrait="1" id="n2-ss-2-arrow-previous" role="button" aria-label="previous arrow" tabindex="0"><img decoding="async" width="32" height="32" class="skip-lazy" data-skip-lazy="1" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxwYXRoIGQ9Ik0xMS40MzMgMTUuOTkyTDIyLjY5IDUuNzEyYy4zOTMtLjM5LjM5My0xLjAzIDAtMS40Mi0uMzkzLS4zOS0xLjAzLS4zOS0xLjQyMyAwbC0xMS45OCAxMC45NGMtLjIxLjIxLS4zLjQ5LS4yODUuNzYtLjAxNS4yOC4wNzUuNTYuMjg0Ljc3bDExLjk4IDEwLjk0Yy4zOTMuMzkgMS4wMy4zOSAxLjQyNCAwIC4zOTMtLjQuMzkzLTEuMDMgMC0xLjQybC0xMS4yNTctMTAuMjkiCiAgICAgICAgICBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjgiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPgo8L3N2Zz4=" alt="previous arrow"></div></div><div class="n2-ss-slider-controls n2-ss-slider-controls-absolute-right-center"><div style="--widget-offset:5px;" class="n2-ss-widget nextend-arrow n2-ow-all nextend-arrow-next  nextend-arrow-animated-fade" data-hide-mobileportrait="1" id="n2-ss-2-arrow-next" role="button" aria-label="next arrow" tabindex="0"><img decoding="async" width="32" height="32" class="skip-lazy" data-skip-lazy="1" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxwYXRoIGQ9Ik0xMC43MjIgNC4yOTNjLS4zOTQtLjM5LTEuMDMyLS4zOS0xLjQyNyAwLS4zOTMuMzktLjM5MyAxLjAzIDAgMS40MmwxMS4yODMgMTAuMjgtMTEuMjgzIDEwLjI5Yy0uMzkzLjM5LS4zOTMgMS4wMiAwIDEuNDIuMzk1LjM5IDEuMDMzLjM5IDEuNDI3IDBsMTIuMDA3LTEwLjk0Yy4yMS0uMjEuMy0uNDkuMjg0LS43Ny4wMTQtLjI3LS4wNzYtLjU1LS4yODYtLjc2TDEwLjcyIDQuMjkzeiIKICAgICAgICAgIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOCIgZmlsbC1ydWxlPSJldmVub2RkIi8+Cjwvc3ZnPg==" alt="next arrow"></div></div></div></div><ss3-loader></ss3-loader></div></div><div class="n2_clear"></div></div></div>
+						</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-4c014b5 elementor-section-full_width elementor-section-height-default elementor-section-height-default" data-id="4c014b5" data-element_type="section" data-e-type="section">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-1b6373b" data-id="1b6373b" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-2ec9dcd elementor-widget elementor-widget-heading" data-id="2ec9dcd" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">" กรุงเทพฯ มหานครแห่งเอเชีย (Bangkok: Vibrant of Asia)"</h2>				</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-94b87ac elementor-section-content-top animated-slow elementor-section-boxed elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="94b87ac" data-element_type="section" data-e-type="section" data-settings="{&quot;animation&quot;:&quot;fadeIn&quot;}">
+						<div class="elementor-container elementor-column-gap-narrow">
+					<div class="elementor-column elementor-col-20 elementor-top-column elementor-element elementor-element-6335780" data-id="6335780" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-b688a49 elementor-widget elementor-widget-image" data-id="b688a49" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img decoding="async" width="150" height="150" src="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-02-150x150.png" class="attachment-thumbnail size-thumbnail wp-image-38" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-02-150x150.png 150w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-02-300x300.png 300w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-02-1024x1024.png 1024w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-02-768x768.png 768w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-02.png 1250w" sizes="(max-width: 150px) 100vw, 150px" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-c54911b elementor-widget elementor-widget-text-editor" data-id="c54911b" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>รักษาเอกลักษณ์</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-4f1d7d0 elementor-widget elementor-widget-text-editor" data-id="4f1d7d0" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>เมืองที่ดำรงรักษามรดกทางประวัติศาสตร์ และศิลปวัฒนธรรมซึ่งเป็นเอกลักษณ์ของชาติ</p>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-20 elementor-top-column elementor-element elementor-element-1af0835" data-id="1af0835" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-8c29a72 elementor-widget elementor-widget-image" data-id="8c29a72" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="150" height="150" src="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-07-150x150.png" class="attachment-thumbnail size-thumbnail wp-image-43" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-07-150x150.png 150w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-07.png 300w" sizes="(max-width: 150px) 100vw, 150px" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-6cbf2c2 elementor-widget elementor-widget-text-editor" data-id="6cbf2c2" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>คุณภาพชีวิต</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-ff4686c elementor-widget elementor-widget-text-editor" data-id="ff4686c" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>เมืองที่สงวนรักษาสภาพแวดล้อม และทรัพยากรธรรมชาติ อย่างมีคุณค่า เพื่อคุณภาพชีวิตที่ดีของประชาชน</p>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-20 elementor-top-column elementor-element elementor-element-8007ea7" data-id="8007ea7" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-29176c2 elementor-widget elementor-widget-image" data-id="29176c2" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="150" height="150" src="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-03-150x150.png" class="attachment-thumbnail size-thumbnail wp-image-39" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-03-150x150.png 150w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-03-300x300.png 300w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-03-1024x1024.png 1024w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-03-768x768.png 768w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-03.png 1250w" sizes="(max-width: 150px) 100vw, 150px" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-09f1446 elementor-widget elementor-widget-text-editor" data-id="09f1446" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>เป็นศูนย์กลาง</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-3944895 elementor-widget elementor-widget-text-editor" data-id="3944895" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>เมืองที่เป็นศูนย์กลางการบริหารการคมนาคมติดต่อสื่อสาร เศรษฐกิจและวิทยาการที่ทันสมัย</p>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-20 elementor-top-column elementor-element elementor-element-60914a3" data-id="60914a3" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-714542e elementor-widget elementor-widget-image" data-id="714542e" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="150" height="150" src="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-05-150x150.png" class="attachment-thumbnail size-thumbnail wp-image-41" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-05-150x150.png 150w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-05-300x300.png 300w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-05-1024x1024.png 1024w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-05-768x768.png 768w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-05.png 1250w" sizes="(max-width: 150px) 100vw, 150px" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-d8983f5 elementor-widget elementor-widget-text-editor" data-id="d8983f5" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>มีประสิทธิภาพ</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-31f29f8 elementor-widget elementor-widget-text-editor" data-id="31f29f8" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>เมืองที่มีความคล่องตัว และสะดวกสบาย ในการเดินทางโดยระบบคมนาคมขนส่ง ที่มีประสิทธิภาพ</p>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-20 elementor-top-column elementor-element elementor-element-b7d23ef" data-id="b7d23ef" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-7061e25 elementor-widget elementor-widget-image" data-id="7061e25" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="150" height="150" src="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-06-150x150.png" class="attachment-thumbnail size-thumbnail wp-image-42" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-06-150x150.png 150w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-06-300x300.png 300w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-06-1024x1024.png 1024w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-06-768x768.png 768w, http://plan4bangkok.com/wp-content/uploads/2023/01/home_icon-06.png 1250w" sizes="(max-width: 150px) 100vw, 150px" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-acbb0a2 elementor-widget elementor-widget-text-editor" data-id="acbb0a2" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>เติบโตอย่างมีระเบียบ</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-ad95c33 elementor-widget elementor-widget-text-editor" data-id="ad95c33" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>เมืองที่มีการวางแผนการใช้ที่ดิน รองรับการเจริญเติบโตในอนาคตอย่างมีระเบียบแบบแผน</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-5820bf9 elementor-section-full_width elementor-section-stretched elementor-section-height-default elementor-section-height-default" data-id="5820bf9" data-element_type="section" data-e-type="section" data-settings="{&quot;stretch_section&quot;:&quot;section-stretched&quot;,&quot;background_background&quot;:&quot;gradient&quot;}">
+						<div class="elementor-container elementor-column-gap-no">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-50e6856" data-id="50e6856" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-74c44af elementor-widget elementor-widget-image" data-id="74c44af" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="1155" height="1064" src="http://plan4bangkok.com/wp-content/uploads/2023/01/bangkok_photo-e1673671299817.jpeg" class="attachment-full size-full wp-image-51" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/bangkok_photo-e1673671299817.jpeg 1155w, http://plan4bangkok.com/wp-content/uploads/2023/01/bangkok_photo-e1673671299817-300x276.jpeg 300w, http://plan4bangkok.com/wp-content/uploads/2023/01/bangkok_photo-e1673671299817-1024x943.jpeg 1024w, http://plan4bangkok.com/wp-content/uploads/2023/01/bangkok_photo-e1673671299817-768x707.jpeg 768w" sizes="(max-width: 1155px) 100vw, 1155px" />															</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-1be67f0 elementor-invisible" data-id="1be67f0" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;classic&quot;,&quot;animation&quot;:&quot;fadeInRight&quot;}">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-57fed87 elementor-widget elementor-widget-heading" data-id="57fed87" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">PLAN <br>FOR <br>BANGKOK</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-21b78d5 elementor-widget elementor-widget-text-editor" data-id="21b78d5" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>กรุงเทพมหานครเป็น “มหานคร” ที่เป็นศูนย์กลางการบริหารปกครองและศูนย์กลางความเจริญทุกด้าน ทั้งทางด้านเศรษฐกิจ การค้าและการบริการ การท่องเที่ยว ศูนย์กลางทางการเงิน การขนส่งและโลจิสติกส์ และเป็นแหล่งงานที่สำคัญของประเทศ ด้วยความเป็นศูนย์กลางดังกล่าว กรุงเทพมหานครจึงเป็นเมืองที่มีการพัฒนาอย่างรวดเร็ว โดยเฉพาะการพัฒนาโครงสร้างพื้นฐาน การก่อสร้างโครงการพัฒนาขนาดใหญ่ของภาครัฐและเอกชน และการขยายตัวของประชากร ขณะเดียวกันยังคงต้องเผชิญกับปัญหาต่าง ๆ ของเมือง เช่น ปัญหาการจราจร มลพิษทางอากาศ น้ำเสีย และภัยพิบัติต่าง ๆ ซึ่งสิ่งเหล่านี้ส่งผลกระทบต่อการเปลี่ยนแปลงการใช้ประโยชน์ที่ดินและทรัพยากรธรรมชาติ เกิดความไม่สมดุลระหว่างพื้นที่พัฒนาเมืองและพื้นที่เกษตรกรรม ตลอดจนปัญหาสิ่งแวดล้อม สังคมและคุณภาพชีวิต หากไม่มีการวางแผนรองรับอย่างมีประสิทธิภาพจะส่งผลกระทบต่อการพัฒนาพื้นที่ของกรุงเทพมหานครและพื้นที่ใกล้เคียง</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-8bb8876 elementor-section-full_width elementor-section-stretched elementor-section-height-default elementor-section-height-default" data-id="8bb8876" data-element_type="section" data-e-type="section" data-settings="{&quot;stretch_section&quot;:&quot;section-stretched&quot;,&quot;background_background&quot;:&quot;gradient&quot;}">
+						<div class="elementor-container elementor-column-gap-no">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-f8648f4" data-id="f8648f4" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-f3bd69b elementor-widget elementor-widget-heading" data-id="f3bd69b" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">หลักการและเหตุผล</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-9b60112 elementor-widget elementor-widget-text-editor" data-id="9b60112" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									สำนักการวางผังและพัฒนาเมืองได้ดำเนินโครงการวางและจัดทำผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4) ในปี พ.ศ. 2560 – 2562 เพื่อวางและจัดทำผังเมืองรวมกรุงเทพมหานครให้สอดคล้องกับสภาพการณ์และสิ่งแวดล้อมการพัฒนาเมืองที่เปลี่ยนแปลงไปและจะประกาศเป็นกฎหมายใช้บังคับต่อเนื่องจากกฎกระทรวงให้ใช้บังคับผังเมืองรวมกรุงเทพมหานคร พ.ศ. 2556 ซึ่งเป็นการดำเนินการตามพระราชบัญญัติการผังเมือง พ.ศ. 2518
+<br>
+<br>และต่อมาคณะกรรมการผังเมือง มีมติตามมาตรา 110 แห่งพระราชบัญญัติการผังเมือง พ.ศ. 2562  “ให้ผังเมืองรวม ที่กรมโยธาธิการและผังเมือง หรือองค์กรปกครองส่วนท้องถิ่นเป็นผู้วางและจัดทำ ซึ่งยังไม่ผ่านความเห็นชอบของคณะกรรมการผังเมือง (ชุดเดิม) ตามมาตรา 24 และมาตรา 26/1 วรรคสาม แห่งพระราชบัญญัติการผังเมือง พ.ศ. 2518 และที่แก้ไขเพิ่มเติม (ฉบับที่ 4) พ.ศ. 2558 ให้กรมโยธาธิการและผังเมืองพิจารณากำหนดแนวทางและดำเนินการให้เป็นไปตามที่พระราชบัญญัติการผังเมือง พ.ศ. 2562 กำหนดไว้ พร้อมทั้งแจ้งแนวทางการดำเนินการดังกล่าวให้แก่องค์กรปกครองส่วนท้องถิ่นเพื่อดำเนินการในส่วนที่เกี่ยวข้องต่อไป”
+ทำให้สำนักการวางผังและพัฒนาเมืองมีความจำเป็นต้องจัดทำร่างผังเมืองรวมกรุงเทพมหานครให้มีองค์ประกอบครบถ้วนตามที่กำหนดในมาตรา 22 โดยมีการดำเนินงานโดยสังเขปดังนี้
+<br><br>
+1) ทบทวนและปรับปรุงแผนผัง ประกอบด้วย (ก) แผนผังกำหนดการใช้ประโยชน์ที่ดินตามที่ได้จำแนกประเภท (ข) แผนผังแสดงที่โล่ง (ค) แผนผังแสดงโครงการการคมนาคมและการขนส่ง (ง) แผนผังแสดงโครงการกิจการสาธารณูปโภค สาธารณูปการ และบริการสาธารณะ จัดทำแผนผังเพิ่มเติม ประกอบด้วย (จ) แผนผังแสดงแหล่งทรัพยากรธรรมชาติและสิ่งแวดล้อม (ฉ) แผนผังแสดงผังน้ำ (ช) แผนผังอื่น ๆ ที่จำเป็น รวมถึงรายการประกอบแผนผังและข้อกำหนดการใช้ประโยชน์ที่ดินที่จะปฏิบัติหรือไม่ให้ปฏิบัติเพื่อให้เป็นไปตามวัตถุประสงค์ของผังเมืองรวมและแผนผังตาม (จ) (ฉ) และ (ช) 
+<br><br>2) ทบทวน ปรับปรุง และวิเคราะห์คาดการณ์ข้อมูลที่เกี่ยวข้องให้เป็นปัจจุบัน 
+<br><br>3) ดำเนินการขั้นตอนการจัดประชุมประชาชนและการสงวนสิทธิ์ในการยื่นคำร้องขอให้แก้ไข เปลี่ยนแปลง หรือยกเลิกข้อกำหนดของประชาชน
+								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-d4fc4d0" data-id="d4fc4d0" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;slideshow&quot;,&quot;background_slideshow_gallery&quot;:[{&quot;id&quot;:211,&quot;url&quot;:&quot;http:\/\/plan4bangkok.com\/wp-content\/uploads\/2023\/01\/Screen-Shot-2566-01-15-at-19.39.54-1.png&quot;}],&quot;background_slideshow_loop&quot;:&quot;yes&quot;,&quot;background_slideshow_slide_duration&quot;:5000,&quot;background_slideshow_slide_transition&quot;:&quot;fade&quot;,&quot;background_slideshow_transition_duration&quot;:500}">
+			<div class="elementor-widget-wrap">
+							</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-c9a1bad elementor-section-full_width elementor-section-stretched elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="c9a1bad" data-element_type="section" data-e-type="section" data-settings="{&quot;stretch_section&quot;:&quot;section-stretched&quot;,&quot;background_background&quot;:&quot;gradient&quot;,&quot;animation&quot;:&quot;fadeInDown&quot;}">
+						<div class="elementor-container elementor-column-gap-no">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-a25dcf7" data-id="a25dcf7" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;slideshow&quot;,&quot;background_slideshow_gallery&quot;:[{&quot;id&quot;:185,&quot;url&quot;:&quot;http:\/\/plan4bangkok.com\/wp-content\/uploads\/2023\/01\/Screen-Shot-2566-01-15-at-18.39.04.png&quot;}],&quot;background_slideshow_loop&quot;:&quot;yes&quot;,&quot;background_slideshow_slide_duration&quot;:5000,&quot;background_slideshow_slide_transition&quot;:&quot;fade&quot;,&quot;background_slideshow_transition_duration&quot;:500}">
+			<div class="elementor-widget-wrap">
+							</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-5c28ff5" data-id="5c28ff5" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-ff3c80d elementor-widget elementor-widget-heading" data-id="ff3c80d" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">วัตถุประสงค์โครงการ
+</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-e553b68 elementor-widget elementor-widget-text-editor" data-id="e553b68" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>• เพื่อทบทวนและปรับปรุงข้อมูลที่เกี่ยวข้องในการวางและจัดทำร่างผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4) ให้เป็นปัจจุบัน<br />• เพื่อทบทวนและปรับปรุงแผนผังกำหนดการใช้ประโยชน์ที่ดินตามที่ได้จำแนกประเภท แผนผังแสดงที่โล่ง แผนผังแสดงโครงการคมนาคมและขนส่ง และแผนผังแสดงโครงการกิจการสาธารณูปโภค ให้มีความสอดคล้องเป็นไปตามที่กฎหมายกำหนด<br />• เพื่อศึกษา รวบรวม วิเคราะห์ และจัดทำแผนผังแสดงแหล่งทรัพยากรธรรมชาติและสิ่งแวดล้อม แผนผังแสดงผังน้ำ รวมถึงแผนผังอื่น ๆ ที่จำเป็น (ถ้ามี) ของกรุงเทพมหานคร<br />• เพื่อส่งเสริมการมีส่วนร่วม และสร้างความเข้าใจของประชาชนตามขั้นตอนแห่งพระราชบัญญัติการผังเมือง พ.ศ. 2562</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-8f4bc61 elementor-section-full_width elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="8f4bc61" data-element_type="section" data-e-type="section" data-settings="{&quot;animation&quot;:&quot;fadeInRight&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-4ec4de0" data-id="4ec4de0" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-0460c78 elementor-widget elementor-widget-heading" data-id="0460c78" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">เป้าหมาย</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-a252d5d elementor-widget elementor-widget-text-editor" data-id="a252d5d" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>ร่างผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4) ที่มีองค์ประกอบตามที่กำหนดในมาตรา 22 แห่งพระราชบัญญัติการผังเมือง พ.ศ. 2562 มีความสอดคล้องกับสภาพข้อเท็จจริงด้านกายภาพ นโยบายของภาครัฐ วิสัยทัศน์การพัฒนาเมือง ความต้องการของประชาชนและเป็นไปตามหลักวิชาการด้านผังเมือง</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-a07fbe3 elementor-section-full_width elementor-section-stretched elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="a07fbe3" data-element_type="section" data-e-type="section" data-settings="{&quot;stretch_section&quot;:&quot;section-stretched&quot;,&quot;background_background&quot;:&quot;gradient&quot;,&quot;animation&quot;:&quot;fadeInLeft&quot;}">
+						<div class="elementor-container elementor-column-gap-no">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-873eae7" data-id="873eae7" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;slideshow&quot;,&quot;background_slideshow_gallery&quot;:[{&quot;id&quot;:193,&quot;url&quot;:&quot;http:\/\/plan4bangkok.com\/wp-content\/uploads\/2023\/01\/Screen-Shot-2566-01-15-at-18.51.23.png&quot;}],&quot;background_slideshow_loop&quot;:&quot;yes&quot;,&quot;background_slideshow_slide_duration&quot;:5000,&quot;background_slideshow_slide_transition&quot;:&quot;fade&quot;,&quot;background_slideshow_transition_duration&quot;:500}">
+			<div class="elementor-widget-wrap">
+							</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-18325e7" data-id="18325e7" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-f40612d elementor-widget elementor-widget-heading" data-id="f40612d" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">ขอบเขตการดำเนินงาน</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-0e8a2bc elementor-widget elementor-widget-heading" data-id="0e8a2bc" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">ขอบเขตพื้นที่ศึกษา</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-baa9688 elementor-widget elementor-widget-text-editor" data-id="baa9688" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									การวางและจัดทำผังเมืองรวมครอบคลุมพื้นที่เขตการปกครองของกรุงเทพมหานคร
+<br>
+<b>ทิศเหนือ </b>      จดแนวเขตจังหวัดนนทบุรี และจังหวัดปทุมธานี
+<br>
+<b>ทิศตะวันออก</b>   จดแนวเขตจังหวัดฉะเชิงเทรา
+<br>
+<b>ทิศใต้ </b> จดแนวเขตจังหวัดสมุทรปราการ และอ่าวไทย
+<br>
+<b>ทิศตะวันตก</b>จดแนวเขตจังหวัดสมุทรสาคร และจังหวัดนครปฐม
+<br>
+การศึกษาและวิเคราะห์ควรครอบคลุมพื้นที่ต่อเนื่อง ได้แก่ จังหวัดนนทบุรี จังหวัดปทุมธานี จังหวัดสมุทรปราการ จังหวัดสมุทรสาคร จังหวัดนครปฐม จังหวัดนครนายกและจังหวัดฉะเชิงเทรา ตามความจำเป็นของการศึกษาวิเคราะห์ในแต่ละด้าน								</div>
+				</div>
+				<div class="elementor-element elementor-element-0d24177 elementor-widget elementor-widget-image" data-id="0d24177" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="768" height="543" src="http://plan4bangkok.com/wp-content/uploads/2023/01/b_001-768x543.jpg" class="attachment-medium_large size-medium_large wp-image-191" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/b_001-768x543.jpg 768w, http://plan4bangkok.com/wp-content/uploads/2023/01/b_001-300x212.jpg 300w, http://plan4bangkok.com/wp-content/uploads/2023/01/b_001-1024x724.jpg 1024w, http://plan4bangkok.com/wp-content/uploads/2023/01/b_001-1536x1086.jpg 1536w, http://plan4bangkok.com/wp-content/uploads/2023/01/b_001.jpg 2048w" sizes="(max-width: 768px) 100vw, 768px" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-47d789e elementor-widget elementor-widget-spacer" data-id="47d789e" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="spacer.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-spacer">
+			<div class="elementor-spacer-inner"></div>
+		</div>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-944017b elementor-widget elementor-widget-image" data-id="944017b" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="768" height="543" src="http://plan4bangkok.com/wp-content/uploads/2023/01/b_002-768x543.jpg" class="attachment-medium_large size-medium_large wp-image-192" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/b_002-768x543.jpg 768w, http://plan4bangkok.com/wp-content/uploads/2023/01/b_002-300x212.jpg 300w, http://plan4bangkok.com/wp-content/uploads/2023/01/b_002-1024x724.jpg 1024w, http://plan4bangkok.com/wp-content/uploads/2023/01/b_002-1536x1086.jpg 1536w, http://plan4bangkok.com/wp-content/uploads/2023/01/b_002.jpg 2048w" sizes="(max-width: 768px) 100vw, 768px" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-de89981 elementor-widget elementor-widget-spacer" data-id="de89981" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="spacer.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-spacer">
+			<div class="elementor-spacer-inner"></div>
+		</div>
+						</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-7bfd42c elementor-section-full_width elementor-section-stretched elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="7bfd42c" data-element_type="section" data-e-type="section" data-settings="{&quot;stretch_section&quot;:&quot;section-stretched&quot;,&quot;background_background&quot;:&quot;gradient&quot;,&quot;animation&quot;:&quot;fadeIn&quot;}">
+						<div class="elementor-container elementor-column-gap-no">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-bfe5520" data-id="bfe5520" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-f7f9386 elementor-widget elementor-widget-heading" data-id="f7f9386" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">ขอบเขตการดำเนินงาน </h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-3de8dee elementor-widget elementor-widget-text-editor" data-id="3de8dee" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<ol><li>งานรวบรวม ศึกษา วิเคราะห์ และประมวลผลข้อมูลประกอบการวางและจัดทำผังเมืองรวมกรุงเทพมหานคร<br />(1) งานปรับปรุงฐานข้อมูลให้เป็นปัจจุบัน<br />ข้อมูลด้านประชากร<br />ข้อมูลด้านเศรษฐกิจ การจ้างงาน และการท่องเที่ยว<br />ข้อมูลด้านผังเมืองและการใช้ประโยชน์ที่ดิน<br />ข้อมูลด้านคมนาคมและขนส่ง<br />ข้อมูลด้านสิ่งแวดล้อมและภัยพิบัติ<br />ข้อมูลด้านสาธารณูปโภค<br />ข้อมูลด้านสังคมและสาธารณูปการ<br />ข้อมูลด้านอุตสาหกรรม<br />ข้อมูลด้านยุทธศาสตร์ความมั่นคง<br />ข้อมูลด้านการวางผังชุมชนและภูมิทัศน์เมือง<br />ข้อมูลด้านกฎหมายและมาตรการทางผังเมือง<br />(2) งานรวบรวม ศึกษา และวิเคราะห์ข้อมูลเพิ่มเติม<br />การศึกษาด้านทรัพยากรธรรมชาติและสิ่งแวดล้อม<br />การศึกษาด้านระบบทางน้ำ</li><li>งานจัดทำร่างผังเมืองรวมกรุงเทพมหานคร<br />(1) ทบทวนและปรับปรุงการวางและจัดทำแผนผังโครงสร้าง (Structure Plan) การพัฒนากรุงเทพมหานคร<br />(2) ทบทวนและปรับปรุงแผนผังของกรุงเทพมหานครในอนาคต พ.ศ. 2580 และการกำหนดลำดับการพัฒนา (Development Phasing)<br />(3) จัดทำร่างกฎกระทรวงให้ใช้บังคับผังเมืองรวมกรุงเทพมหานคร ให้มีองค์ประกอบครบถ้วนตามที่กำหนดในมาตรา 22 แห่ง พระราชบัญญัติการผังเมือง พ.ศ. 2562<br />(4) ทบทวนและปรับปรุงการกำหนดลำดับการพัฒนาโครงการต่างๆ ในระยะ 5 ปี<br />(5) ปรับแก้ไขร่างผังเมืองรวมกรุงเทพมหานคร หลังการประชุมประชาชน</li><li>งานสารสนเทศภูมิศาสตร์<br />สนับสนุนการสำรวจและจัดเก็บข้อมูล และประยุกต์ใช้เทคโนโลยีสารสนเทศภูมิศาสตร์เพื่อจัดทำฐานข้อมูล แผนที่ แผนผังและแผนภูมิ เพื่อประกอบการศึกษาวิเคราะห์เชิงพื้นที่ และการวางและจัดทผังเมืองเมืองรวมกรุงเทพมหานคร</li><li>งานด้านการประชาสัมพันธ์และการมีส่วนร่วมของประชาชน<br />(1) ขั้นตอนการจัดทำร่างผังเมืองรวมกรุงเทพมหานคร<br />• การจัดประชุมกลุ่มจังหวัดที่มีอาณาเขตติดต่อกับกรุงเทพฯ ผ่านสื่ออิเล็กทรอนิกส์ (On Line) ร่วมกับการประชุมในสถานที่เอกชน (On Site) จำนวนไม่น้อยกว่า 1 ครั้ง ครั้งละไม่น้อยกว่า 100 คน<br />• การจัดประชุมหารือแนวทางวิธีการดำเนินการ ผ่านสื่ออิเล็กทรอนิกส์ (On Line) ร่วมกับการประชุมในสถานที่เอกชน (On Site) จำนวนไม่น้อยกว่า 3 ครั้ง ครั้งละไม่น้อยกว่า 60 คน<br />(2) ขั้นตอนการปิดประกาศเชิญชวนประชาชนเพื่อตรวจดูร่างแผนผังและเข้าร่วมประชุมรับฟังความคิดเห็นฯ (ตามมาตรา 9)<br />• จัดประชุมรับฟังความคิดเห็นของประชาชน ผ่านสื่ออิเล็กทรอนิกส์ (On Line) ร่วมกับการประชุมในสถานที่ราชการหรือเอกชน (On Site) จำนวนไม่น้อยกว่า 1 ครั้ง ครั้งละไม่น้อยกว่า 1,000 คน<br />• จัดประชุมประชาชนสัญจรระดับกลุ่มเขต ผ่านสื่ออิเล็กทรอนิกส์ (On Line) ร่วมกับการประชุมในสถานที่ราชการ (On Site) จำนวนไม่น้อยกว่า 6 ครั้ง ครั้งละไม่น้อยกว่า 250 คน<br />• จัดประชุมปรึกษาหารือผู้ทรงคุณวุฒิ ผ่านสื่ออิเล็กทรอนิกส์ (On Line) ร่วมกับการประชุมในสถานที่เอกชน (On Site) จำนวนไม่น้อยกว่า 1 ครั้ง ครั้งละไม่น้อยกว่า 500 คน</li><li>ดูแลและปรับปรุง web site: Plan4bangkok.com</li></ol>								</div>
+				</div>
+				<div class="elementor-element elementor-element-8874e08 elementor-widget elementor-widget-image" data-id="8874e08" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="768" height="584" src="http://plan4bangkok.com/wp-content/uploads/2023/01/รูปภาพขอบเขตการดำเนินงาน-768x584.jpg" class="attachment-medium_large size-medium_large wp-image-194" alt="" srcset="http://plan4bangkok.com/wp-content/uploads/2023/01/รูปภาพขอบเขตการดำเนินงาน-768x584.jpg 768w, http://plan4bangkok.com/wp-content/uploads/2023/01/รูปภาพขอบเขตการดำเนินงาน-300x228.jpg 300w, http://plan4bangkok.com/wp-content/uploads/2023/01/รูปภาพขอบเขตการดำเนินงาน-1024x779.jpg 1024w, http://plan4bangkok.com/wp-content/uploads/2023/01/รูปภาพขอบเขตการดำเนินงาน-1536x1168.jpg 1536w, http://plan4bangkok.com/wp-content/uploads/2023/01/รูปภาพขอบเขตการดำเนินงาน-2048x1557.jpg 2048w" sizes="(max-width: 768px) 100vw, 768px" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-421eebe elementor-widget elementor-widget-spacer" data-id="421eebe" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="spacer.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-spacer">
+			<div class="elementor-spacer-inner"></div>
+		</div>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-ade48cc elementor-widget elementor-widget-spacer" data-id="ade48cc" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="spacer.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-spacer">
+			<div class="elementor-spacer-inner"></div>
+		</div>
+						</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-14aaa2c elementor-section-full_width elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="14aaa2c" data-element_type="section" data-e-type="section" data-settings="{&quot;animation&quot;:&quot;fadeInRight&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-16a1bdb" data-id="16a1bdb" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-3b108a7 elementor-widget elementor-widget-heading" data-id="3b108a7" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">แผนดำเนินงานโครงการ</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-edaaed8 elementor-widget elementor-widget-text-editor" data-id="edaaed8" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p><b></b><b>1. ระยะเวลาดำเนินการ</b></p><p>ระยะเวลาในการดำเนินการโครงการวางและจัดทำผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4) ตามขอบเขตและเงื่อนไขในการดำเนินการเป็นระยะเวลา 540 วัน นับถัดจากวันลงนามในสัญญา หรือตั้งแต่วันที่ 23 กันยายน 2565 เสร็จสิ้น 15 มีนาคม 2567</p><p><b></b><b>2. แผนการดำเนินการและการส่งมอบงาน</b></p><ul><li>รายงานเบื้องต้น (Inception Report) ภายใน 30 วัน นับถัดจากวันลงนามในสัญญา</li><li>รายงานความก้าวหน้า (Progress Report) ภายใน 180 วัน นับถัดจากวันลงนามในสัญญา</li><li>รายงานการศึกษาขั้นกลาง (Interim Report) ภายใน 360 วัน นับถัดจากวันลงนามในสัญญา</li><li>รายงานฉบับสมบูรณ์ (Final Report) และรายงานสรุปผู้บริหาร (Executive Summary Report) ภายใน 540 วัน นับถัดจากวันลงนามในสัญญา</li></ul><p><br /><b>3. ความก้าวหน้าโครงการ<br /></b>การดำเนินโครงการปัจจุบัน ณ เดือนตุลาคม 2565 อยู่ขั้นตอนที่ 1 การสำรวจ วิเคราะห์ข้อมูลพื้นฐานที่เกี่ยวข้อง และการปรับร่างผังเมืองรวมให้มีแผนผังครบถ้วน ตามมาตรา 22 ของพระราชบัญญัติผังเมือง พ.ศ. 2562</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-5804719 elementor-widget elementor-widget-heading" data-id="5804719" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">คณะกรรมการที่เกี่ยวข้องกับการผังเมือง</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-c6523ac elementor-widget elementor-widget-text-editor" data-id="c6523ac" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<ul><li><a href="http://plan4bangkok.com/wp-content/uploads/2026/04/คณะกรรมการที่ปรึกษาผังเมืองรวมกรุงเทพมหานคร-scaled.jpg">คณะกรรมการที่ปรึกษาผังเมืองรวมกรุงเทพมหานคร</a></li><li><a href="http://plan4bangkok.com/wp-content/uploads/2026/04/คณะกรรมการผังเมืองจังหวัด-กรุงเทพมหานคร-1-scaled.jpg">คณะกรรมการผังเมืองจังหวัด กรุงเทพมหานคร</a></li></ul>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-cda1d99 elementor-section-full_width elementor-section-height-default elementor-section-height-default" data-id="cda1d99" data-element_type="section" data-e-type="section">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-f07b47b" data-id="f07b47b" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-0611d46 elementor-widget elementor-widget-heading" data-id="0611d46" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">ประมวลภาพ</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-9435431 elementor-arrows-position-inside elementor-pagination-position-outside elementor-widget elementor-widget-image-carousel" data-id="9435431" data-element_type="widget" data-e-type="widget" data-settings="{&quot;slides_to_show&quot;:&quot;5&quot;,&quot;navigation&quot;:&quot;both&quot;,&quot;autoplay&quot;:&quot;yes&quot;,&quot;pause_on_hover&quot;:&quot;yes&quot;,&quot;pause_on_interaction&quot;:&quot;yes&quot;,&quot;autoplay_speed&quot;:5000,&quot;infinite&quot;:&quot;yes&quot;,&quot;speed&quot;:500,&quot;image_spacing_custom&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:20,&quot;sizes&quot;:[]},&quot;image_spacing_custom_tablet&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]},&quot;image_spacing_custom_mobile&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]},&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image-carousel.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-image-carousel-wrapper swiper" role="region" aria-roledescription="carousel" aria-label="Image Carousel" dir="ltr">
+			<div class="elementor-image-carousel swiper-wrapper swiper-image-stretch" aria-live="off">
+								<div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="1 of 8"><a data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="9435431" data-elementor-lightbox-title="gallery-cover-01" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6MjE1NCwidXJsIjoiaHR0cDpcL1wvcGxhbjRiYW5na29rLmNvbVwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNFwvMDFcL2dhbGxlcnktY292ZXItMDEuanBnIiwic2xpZGVzaG93IjoiOTQzNTQzMSJ9" href="http://plan4bangkok.com/photo/"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2024/01/gallery-cover-01.jpg" alt="gallery-cover-01" /></figure></a></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="2 of 8"><a data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="9435431" data-elementor-lightbox-title="gallery-cover-02" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6MjE1NSwidXJsIjoiaHR0cDpcL1wvcGxhbjRiYW5na29rLmNvbVwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNFwvMDFcL2dhbGxlcnktY292ZXItMDIuanBnIiwic2xpZGVzaG93IjoiOTQzNTQzMSJ9" href="http://plan4bangkok.com/photo/"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2024/01/gallery-cover-02.jpg" alt="gallery-cover-02" /></figure></a></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="3 of 8"><a data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="9435431" data-elementor-lightbox-title="gallery-cover-03" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6MjE1NiwidXJsIjoiaHR0cDpcL1wvcGxhbjRiYW5na29rLmNvbVwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNFwvMDFcL2dhbGxlcnktY292ZXItMDMuanBnIiwic2xpZGVzaG93IjoiOTQzNTQzMSJ9" href="http://plan4bangkok.com/photo/"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2024/01/gallery-cover-03.jpg" alt="gallery-cover-03" /></figure></a></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="4 of 8"><a data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="9435431" data-elementor-lightbox-title="gallery-cover-04" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6MjE1NywidXJsIjoiaHR0cDpcL1wvcGxhbjRiYW5na29rLmNvbVwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNFwvMDFcL2dhbGxlcnktY292ZXItMDQuanBnIiwic2xpZGVzaG93IjoiOTQzNTQzMSJ9" href="http://plan4bangkok.com/photo/"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2024/01/gallery-cover-04.jpg" alt="gallery-cover-04" /></figure></a></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="5 of 8"><a data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="9435431" data-elementor-lightbox-title="gallery-cover-05" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6MjE1OCwidXJsIjoiaHR0cDpcL1wvcGxhbjRiYW5na29rLmNvbVwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNFwvMDFcL2dhbGxlcnktY292ZXItMDUuanBnIiwic2xpZGVzaG93IjoiOTQzNTQzMSJ9" href="http://plan4bangkok.com/photo/"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2024/01/gallery-cover-05.jpg" alt="gallery-cover-05" /></figure></a></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="6 of 8"><a data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="9435431" data-elementor-lightbox-title="gallery-cover-06" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6MjY5NCwidXJsIjoiaHR0cDpcL1wvcGxhbjRiYW5na29rLmNvbVwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNVwvMTFcL2dhbGxlcnktY292ZXItMDYuanBnIiwic2xpZGVzaG93IjoiOTQzNTQzMSJ9" href="http://plan4bangkok.com/photo/"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2025/11/gallery-cover-06.jpg" alt="gallery-cover-06" /></figure></a></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="7 of 8"><a data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="9435431" data-elementor-lightbox-title="gallery-cover-07" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6Mjg1OSwidXJsIjoiaHR0cDpcL1wvcGxhbjRiYW5na29rLmNvbVwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMDRcL2dhbGxlcnktY292ZXItMDcuanBnIiwic2xpZGVzaG93IjoiOTQzNTQzMSJ9" href="http://plan4bangkok.com/photo/"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2026/04/gallery-cover-07.jpg" alt="gallery-cover-07" /></figure></a></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="8 of 8"><a data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="9435431" data-elementor-lightbox-title="gallery-cover-08" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6Mjg2MCwidXJsIjoiaHR0cDpcL1wvcGxhbjRiYW5na29rLmNvbVwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMDRcL2dhbGxlcnktY292ZXItMDguanBnIiwic2xpZGVzaG93IjoiOTQzNTQzMSJ9" href="http://plan4bangkok.com/photo/"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2026/04/gallery-cover-08.jpg" alt="gallery-cover-08" /></figure></a></div>			</div>
+												<div class="elementor-swiper-button elementor-swiper-button-prev" role="button" tabindex="0">
+						<i aria-hidden="true" class="eicon-chevron-left"></i>					</div>
+					<div class="elementor-swiper-button elementor-swiper-button-next" role="button" tabindex="0">
+						<i aria-hidden="true" class="eicon-chevron-right"></i>					</div>
+				
+									<div class="swiper-pagination"></div>
+									</div>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-9882d9b elementor-align-center elementor-widget elementor-widget-button" data-id="9882d9b" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="button.default">
+				<div class="elementor-widget-container">
+									<div class="elementor-button-wrapper">
+					<a class="elementor-button elementor-button-link elementor-size-md" href="http://plan4bangkok.com/photo/" target="_blank">
+						<span class="elementor-button-content-wrapper">
+						<span class="elementor-button-icon">
+				<i aria-hidden="true" class="fas fa-images"></i>			</span>
+									<span class="elementor-button-text">VIEW ALL</span>
+					</span>
+					</a>
+				</div>
+								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-ef50aaf elementor-section-full_width elementor-section-height-default elementor-section-height-default" data-id="ef50aaf" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;gradient&quot;,&quot;shape_divider_top&quot;:&quot;opacity-tilt&quot;}">
+					<div class="elementor-shape elementor-shape-top" aria-hidden="true" data-negative="false">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2600 131.1" preserveAspectRatio="none">
+	<path class="elementor-shape-fill" d="M0 0L2600 0 2600 69.1 0 0z"/>
+	<path class="elementor-shape-fill" style="opacity:0.5" d="M0 0L2600 0 2600 69.1 0 69.1z"/>
+	<path class="elementor-shape-fill" style="opacity:0.25" d="M2600 0L0 0 0 130.1 2600 69.1z"/>
+</svg>		</div>
+					<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-9467384" data-id="9467384" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-de5392e elementor-widget elementor-widget-heading" data-id="de5392e" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">ผู้รับผิดชอบโครงการ</h2>				</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-029f78f elementor-section-full_width elementor-section-height-default elementor-section-height-default" data-id="029f78f" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;gradient&quot;,&quot;shape_divider_bottom&quot;:&quot;opacity-tilt&quot;}">
+					<div class="elementor-shape elementor-shape-bottom" aria-hidden="true" data-negative="false">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2600 131.1" preserveAspectRatio="none">
+	<path class="elementor-shape-fill" d="M0 0L2600 0 2600 69.1 0 0z"/>
+	<path class="elementor-shape-fill" style="opacity:0.5" d="M0 0L2600 0 2600 69.1 0 69.1z"/>
+	<path class="elementor-shape-fill" style="opacity:0.25" d="M2600 0L0 0 0 130.1 2600 69.1z"/>
+</svg>		</div>
+					<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-baf4abc elementor-invisible" data-id="baf4abc" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;classic&quot;,&quot;animation&quot;:&quot;fadeInUp&quot;}">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-d3624c9 elementor-widget elementor-widget-image" data-id="d3624c9" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="150" height="100" src="http://plan4bangkok.com/wp-content/uploads/2023/01/team_1-150x100.png" class="attachment-thumbnail size-thumbnail wp-image-98" alt="" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-1ef656f elementor-widget elementor-widget-text-editor" data-id="1ef656f" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									กรุงเทพมหานคร								</div>
+				</div>
+				<div class="elementor-element elementor-element-d9c6241 elementor-widget elementor-widget-text-editor" data-id="d9c6241" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>173 ถนนดินสอ เสาชิงช้า พระนคร <br />กรุงเทพฯ 10200<br />โทรศัพท์ : 0-2221-2141-69</p>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-457513f elementor-invisible" data-id="457513f" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;classic&quot;,&quot;animation&quot;:&quot;fadeInUp&quot;}">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-6f4d5de elementor-widget elementor-widget-image" data-id="6f4d5de" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img decoding="async" src="http://plan4bangkok.com/wp-content/uploads/elementor/thumbs/โลโก้-สำนักการวางผังและพัฒนาเมือง-q0p8d5gjyd58ekufj2qomkc08q2k841xk0l4a662gw-q0q4lard7zas49o0320smb072dupnara27mp1w08ow.png" title="โลโก้-สำนักการวางผังและพัฒนาเมือง-q0p8d5gjyd58ekufj2qomkc08q2k841xk0l4a662gw" alt="โลโก้-สำนักการวางผังและพัฒนาเมือง-q0p8d5gjyd58ekufj2qomkc08q2k841xk0l4a662gw" loading="lazy" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-28aa3d2 elementor-widget elementor-widget-text-editor" data-id="28aa3d2" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>สำนักการวางผังและพัฒนาเมือง<br />กรุงเทพมหานคร</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-22c6757 elementor-widget elementor-widget-text-editor" data-id="22c6757" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									44 ถนนวิภาวดีรังสิต ดินแดง กรุงเทพฯ 10400<br>
+โทรศัพท์ : 0-2354-1275-7<br>
+โทรสาร : 0-2354-1274-77								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-b210117 animated-slow elementor-invisible" data-id="b210117" data-element_type="column" data-e-type="column" data-settings="{&quot;background_background&quot;:&quot;classic&quot;,&quot;animation&quot;:&quot;fadeInUp&quot;}">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-d28e318 elementor-widget elementor-widget-image" data-id="d28e318" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="150" height="100" src="http://plan4bangkok.com/wp-content/uploads/2023/01/team_3-150x100.png" class="attachment-thumbnail size-thumbnail wp-image-100" alt="" />															</div>
+				</div>
+				<div class="elementor-element elementor-element-b60700d elementor-widget elementor-widget-text-editor" data-id="b60700d" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>บริษัท โชติจินดา คอนซัลแตนท์ จำกัด</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-2dc882b elementor-widget elementor-widget-text-editor" data-id="2dc882b" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									1473/4 อาคารโชติจินดา
+ซอยพัฒนาการ 31/1 ถนนพัฒนาการ
+แขวงสวนหลวง เขตสวนหลวง กรุงเทพฯ 10250<br>
+โทรศัพท์ : 0-2318-7235 ต่อ 450<br>
+โทรสาร : 0-2318-7236								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-e440c58 elementor-section-full_width elementor-section-height-default elementor-section-height-default" data-id="e440c58" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;,&quot;shape_divider_top&quot;:&quot;opacity-tilt&quot;}">
+					<div class="elementor-shape elementor-shape-top" aria-hidden="true" data-negative="false">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2600 131.1" preserveAspectRatio="none">
+	<path class="elementor-shape-fill" d="M0 0L2600 0 2600 69.1 0 0z"/>
+	<path class="elementor-shape-fill" style="opacity:0.5" d="M0 0L2600 0 2600 69.1 0 69.1z"/>
+	<path class="elementor-shape-fill" style="opacity:0.25" d="M2600 0L0 0 0 130.1 2600 69.1z"/>
+</svg>		</div>
+					<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-e3f589d" data-id="e3f589d" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-c7b3834 elementor-widget elementor-widget-heading" data-id="c7b3834" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">หน่วยงานที่เกี่ยวข้อง</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-d101a72 elementor-arrows-position-inside elementor-pagination-position-outside elementor-widget elementor-widget-image-carousel" data-id="d101a72" data-element_type="widget" data-e-type="widget" data-settings="{&quot;slides_to_show&quot;:&quot;5&quot;,&quot;autoplay_speed&quot;:3000,&quot;navigation&quot;:&quot;both&quot;,&quot;autoplay&quot;:&quot;yes&quot;,&quot;pause_on_hover&quot;:&quot;yes&quot;,&quot;pause_on_interaction&quot;:&quot;yes&quot;,&quot;infinite&quot;:&quot;yes&quot;,&quot;speed&quot;:500,&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="image-carousel.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-image-carousel-wrapper swiper" role="region" aria-roledescription="carousel" aria-label="Image Carousel" dir="ltr">
+			<div class="elementor-image-carousel swiper-wrapper" aria-live="off">
+								<div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="1 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_01.png" alt="กรุงเทพมหานคร" /><figcaption class="elementor-image-carousel-caption">กรุงเทพมหานคร</figcaption></figure></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="2 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_cpud.png" alt="สำนักการวางผังและพัฒนาเมือง กรุงเทพมหานคร" /><figcaption class="elementor-image-carousel-caption">สำนักการวางผังและพัฒนาเมือง กรุงเทพมหานคร</figcaption></figure></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="3 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_01111.png" alt="สำนักยุทธศาสตร์ และประเมินผล" /><figcaption class="elementor-image-carousel-caption">สำนักยุทธศาสตร์ และประเมินผล</figcaption></figure></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="4 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_011.png" alt="สำนักการโยธา กรุงเทพมหานคร" /><figcaption class="elementor-image-carousel-caption">สำนักการโยธา กรุงเทพมหานคร</figcaption></figure></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="5 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_011111.png" alt="สํานักการจราจรและขนส่ง กรุงเทพมหานคร" /><figcaption class="elementor-image-carousel-caption">สํานักการจราจรและขนส่ง กรุงเทพมหานคร</figcaption></figure></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="6 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_0111.png" alt="logo_0111" /></figure></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="7 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_03.png" alt="กรุงเทพมหานครสํานักสิ่งแวดล้อม กรุงเทพมหานคร" /><figcaption class="elementor-image-carousel-caption">กรุงเทพมหานครสํานักสิ่งแวดล้อม กรุงเทพมหานคร</figcaption></figure></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="8 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_04.png" alt="สำนักการระบายน้ำ กรุงเทพมหานคร" /><figcaption class="elementor-image-carousel-caption">สำนักการระบายน้ำ กรุงเทพมหานคร</figcaption></figure></div><div class="swiper-slide" role="group" aria-roledescription="slide" aria-label="9 of 9"><figure class="swiper-slide-inner"><img decoding="async" class="swiper-slide-image" src="http://plan4bangkok.com/wp-content/uploads/2023/01/logo_05.png" alt="กรมโยธาธิการและผังเมือง" /><figcaption class="elementor-image-carousel-caption">กรมโยธาธิการและผังเมือง</figcaption></figure></div>			</div>
+												<div class="elementor-swiper-button elementor-swiper-button-prev" role="button" tabindex="0">
+						<i aria-hidden="true" class="eicon-chevron-left"></i>					</div>
+					<div class="elementor-swiper-button elementor-swiper-button-next" role="button" tabindex="0">
+						<i aria-hidden="true" class="eicon-chevron-right"></i>					</div>
+				
+									<div class="swiper-pagination"></div>
+									</div>
+						</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-abcc050 elementor-section-full_width elementor-section-height-default elementor-section-height-default" data-id="abcc050" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-be745d1" data-id="be745d1" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-9680794 elementor-widget elementor-widget-heading" data-id="9680794" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">ติดต่อเรา</h2>				</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-484f537 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="484f537" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-ae32aaf" data-id="ae32aaf" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-bfcacad elementor-widget elementor-widget-text-editor" data-id="bfcacad" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									สำนักงานโครงการ
+สำนักการวางผังและพัฒนาเมือง								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-9e1fab1" data-id="9e1fab1" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-b01bc91 elementor-widget elementor-widget-text-editor" data-id="b01bc91" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>ที่อยู่ : ชั้น 3 สำนักการวางผังและพัฒนาเมือง เลขที่ 45 ถนนมิตรไมตรี แขวงดินแดง เขตดินแดง กรุงเทพฯ 10400 <br />โทรศัพท์ : 0-2000-5312</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-8a0c22a elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="8a0c22a" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-9dda066" data-id="9dda066" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-d92265d elementor-widget elementor-widget-text-editor" data-id="d92265d" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>บริษัท โชติจินดา คอนซัลแตนท์ จำกัด</p>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-06f9b39" data-id="06f9b39" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-d11cc01 elementor-widget elementor-widget-text-editor" data-id="d11cc01" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>1473/4 อาคารโชติจินดา (สำนักงานใหญ่)<br />ซอยพัฒนาการ 31/1 ถนนพัฒนาการ แขวงสวนหลวง กรุงเทพฯ 10250<br />โทรศัพท์ : 0-2318-7235 ต่อ 450<br />โทรสาร : 0-2318-7236<br />E-mail : bma4urban.information@gmail.com</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-d50800a elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="d50800a" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-3118f32" data-id="3118f32" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-8fb7a31 elementor-widget elementor-widget-text-editor" data-id="8fb7a31" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									สำนักงานวางผังเมือง สำนักการวางผังและพัฒนาเมือง								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-13e47d0" data-id="13e47d0" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-fb22042 elementor-widget elementor-widget-text-editor" data-id="fb22042" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>ที่อยู่ : เลขที่ 45 ถนนมิตรไมตรี แขวงดินแดง เขตดินแดง กรุงเทพฯ 10400<br />โทรศัพท์ : 0-2354-1275-7</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-b889865 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="b889865" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-a8ee8e3" data-id="a8ee8e3" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-1d694f6 elementor-widget elementor-widget-text-editor" data-id="1d694f6" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									FACEBOOK FANPAGE 								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-7fc8837" data-id="7fc8837" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-15b1035 elementor-widget elementor-widget-text-editor" data-id="15b1035" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p><a href="https://www.facebook.com/BMAPLAN4.0" target="_blank" rel="noopener">โครงการวางและจัดทำผังเมืองรวมกรุงเทพมหานคร-ปรับปรุงครั้งที่ 4</a></p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-035bf6f elementor-widget elementor-widget-spacer" data-id="035bf6f" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="spacer.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-spacer">
+			<div class="elementor-spacer-inner"></div>
+		</div>
+						</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-658de49 elementor-section-full_width elementor-section-content-bottom elementor-section-height-default elementor-section-height-default" data-id="658de49" data-element_type="section" data-e-type="section">
+						<div class="elementor-container elementor-column-gap-no">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-ba656a1" data-id="ba656a1" data-element_type="column" data-e-type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-e4648fd elementor-widget elementor-widget-google_maps" data-id="e4648fd" data-element_type="widget" data-e-type="widget" data-settings="{&quot;ekit_we_effect_on&quot;:&quot;none&quot;}" data-widget_type="google_maps.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-custom-embed">
+			<iframe loading="lazy"
+					src="https://maps.google.com/maps?q=%E0%B8%9A%E0%B8%88%E0%B8%81%20%E0%B9%82%E0%B8%8A%E0%B8%95%E0%B8%B4%E0%B8%88%E0%B8%B4%E0%B8%99%E0%B8%94%E0%B8%B2&#038;t=m&#038;z=13&#038;output=embed&#038;iwloc=near"
+					title="บจก โชติจินดา"
+					aria-label="บจก โชติจินดา"
+			></iframe>
+		</div>
+						</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				</div>
+		<div class="post-views content-post post-17 entry-meta load-static" data-pvc-type="post" data-pvc-id="17">
+				<span class="post-views-icon dashicons dashicons-chart-bar"></span> <span class="post-views-label">Visitor :</span> <span class="post-views-count">240,838</span>
+			</div>
+<footer id="tw-footer" class="tw-footer footer-classic">
+	
+    <div class="copyright">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+					<span>Copyright 2024, All Right Reserved Chotichinda Consultants Co., Ltd.</span>
+                </div>
+                <!-- End Col -->
+                <div class="col-md-6">
+					
+                </div>
+                <!-- End col -->
+            </div>
+            <!-- End Row -->
+        </div>
+        <!-- End Copyright Container -->
+    </div>
+    <!-- End Copyright -->
+
+    <!-- Back to top -->
+				<div id="back-to-top" class="back-to-top">
+				<button class="btn btn-dark" title="Back to Top">
+					<i class="fa fa-angle-up"></i>
+				</button>
+			</div>
+			    <!-- End Back to top -->
+</footer>
+</div>
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/geobin/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+			<script>
+				( () => {
+					const lazyloadRunObserver = () => {
+						const lazyloadBackgrounds = document.querySelectorAll( `.e-con.e-parent:not(.e-lazyloaded)` );
+						const lazyloadBackgroundObserver = new IntersectionObserver( ( entries ) => {
+							entries.forEach( ( entry ) => {
+								if ( entry.isIntersecting ) {
+									let lazyloadBackground = entry.target;
+									if( lazyloadBackground ) {
+										lazyloadBackground.classList.add( 'e-lazyloaded' );
+									}
+									lazyloadBackgroundObserver.unobserve( entry.target );
+								}
+							});
+						}, { rootMargin: '200px 0px 200px 0px' } );
+						lazyloadBackgrounds.forEach( ( lazyloadBackground ) => {
+							lazyloadBackgroundObserver.observe( lazyloadBackground );
+						} );
+					};
+					const events = [
+						'DOMContentLoaded',
+						'elementor/lazyload/observe',
+					];
+					events.forEach( ( event ) => {
+						document.addEventListener( event, lazyloadRunObserver );
+					} );
+				} )();
+			</script>
+			<script id="elementor-webpack-runtime-js" src="https://plan4bangkok.com/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.2.2"></script>
+<script id="elementor-frontend-modules-js" src="https://plan4bangkok.com/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.2"></script>
+<script id="jquery-ui-core-js-before">
+jQuery.uiBackCompat = true;
+//# sourceURL=jquery-ui-core-js-before
+</script>
+<script id="jquery-ui-core-js" src="https://plan4bangkok.com/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2"></script>
+<script id="elementor-frontend-js-before">
+var elementorFrontendConfig = {"environmentMode":{"edit":false,"wpPreview":false,"isScriptDebug":false},"i18n":{"shareOnFacebook":"Share on Facebook","shareOnX":"Share on X","pinIt":"Pin it","download":"Download","downloadImage":"Download image","fullscreen":"Fullscreen","zoom":"Zoom","share":"Share","playVideo":"Play Video","previous":"Previous","next":"Next","close":"Close","a11yCarouselPrevSlideMessage":"Previous slide","a11yCarouselNextSlideMessage":"Next slide","a11yCarouselFirstSlideMessage":"This is the first slide","a11yCarouselLastSlideMessage":"This is the last slide","a11yCarouselPaginationBulletMessage":"Go to slide"},"is_rtl":false,"breakpoints":{"xs":0,"sm":480,"md":768,"lg":1025,"xl":1440,"xxl":1600},"responsive":{"breakpoints":{"mobile":{"label":"Mobile Portrait","value":767,"default_value":767,"direction":"max","is_enabled":true},"mobile_extra":{"label":"Mobile Landscape","value":880,"default_value":880,"direction":"max","is_enabled":false},"tablet":{"label":"Tablet Portrait","value":1024,"default_value":1024,"direction":"max","is_enabled":true},"tablet_extra":{"label":"Tablet Landscape","value":1200,"default_value":1200,"direction":"max","is_enabled":false},"laptop":{"label":"Laptop","value":1366,"default_value":1366,"direction":"max","is_enabled":false},"widescreen":{"label":"Widescreen","value":2400,"default_value":2400,"direction":"min","is_enabled":false}},"hasCustomBreakpoints":false},"version":"4.2.2","is_static":false,"experimentalFeatures":{"additional_custom_breakpoints":true,"e_panel_promotions":true,"landing-pages":true,"global_classes_should_enforce_capabilities":true,"e_variables":true,"e_opt_in_v4_page":true,"e_components":true,"e_interactions":true,"e_widget_creation":true,"import-export-customization":true},"urls":{"assets":"https:\/\/plan4bangkok.com\/wp-content\/plugins\/elementor\/assets\/","ajaxurl":"https:\/\/plan4bangkok.com\/wp-admin\/admin-ajax.php","uploadUrl":"http:\/\/plan4bangkok.com\/wp-content\/uploads"},"nonces":{"floatingButtonsClickTracking":"fe38ff1bb0","atomicFormsSendForm":"5f84864d52"},"swiperClass":"swiper","settings":{"page":[],"editorPreferences":[]},"kit":{"active_breakpoints":["viewport_mobile","viewport_tablet"],"global_image_lightbox":"yes","lightbox_enable_counter":"yes","lightbox_enable_fullscreen":"yes","lightbox_enable_zoom":"yes","lightbox_enable_share":"yes","lightbox_title_src":"title","lightbox_description_src":"description"},"post":{"id":17,"title":"PLAN4BANGKOK","excerpt":"","featuredImage":"https:\/\/plan4bangkok.com\/wp-content\/uploads\/2023\/01\/plan4bangkok_banner.png"}};
+//# sourceURL=elementor-frontend-js-before
+</script>
+<script id="elementor-frontend-js" src="https://plan4bangkok.com/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.2"></script>
+<script id="elementor-frontend-js-after">
+var jkit_ajax_url = "https://plan4bangkok.com/?jkit-ajax-request=jkit_elements", jkit_nonce = "f3b9a0f1b1";
+//# sourceURL=elementor-frontend-js-after
+</script>
+<script id="swiper-js" src="https://plan4bangkok.com/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5"></script>
+<script id="tweenmax-js" src="https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/js/TweenMax.min.js?ver=2.7.3"></script>
+<script id="jquery-easing-js" src="https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/js/jquery.easing.1.3.js?ver=2.7.3"></script>
+<script id="tilt-js" src="https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/js/tilt.jquery.min.js?ver=2.7.3"></script>
+<script id="animejs-js" src="https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/js/anime.js?ver=2.7.3"></script>
+<script id="magicianjs-js" src="https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/js/magician.js?ver=2.7.3"></script>
+<script id="bootstrap-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/bootstrap.min.js?ver=2.7.3"></script>
+<script id="easy-pie-chart-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/easy-pie-chart.js?ver=2.7.3"></script>
+<script id="popper-min-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/popper.min.js?ver=2.7.3"></script>
+<script id="owl-carousel-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/owl.carousel.min.js?ver=2.7.3"></script>
+<script id="waypoints-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/waypoints.min.js?ver=2.7.3"></script>
+<script id="jquery-counterup-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/jquery.counterup.min.js?ver=2.7.3"></script>
+<script id="jquery-magnific-popup-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/jquery.magnific.popup.js?ver=2.7.3"></script>
+<script id="geobin-main-js-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/main.js?ver=2.7.3"></script>
+<script id="xs-main-elementor-js" src="https://plan4bangkok.com/wp-content/themes/geobin/assets/js/elementor.js?ver=2.7.3"></script>
+<script id="elementskit-parallax-widget-init-js" src="https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/js/widget-init.js?ver=2.7.3"></script>
+<script id="elementskit-parallax-section-init-js" src="https://plan4bangkok.com/wp-content/themes/geobin/inc/parallax/assets/js/section-init.js?ver=2.7.3"></script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://plan4bangkok.com/wp-includes/js/wp-emoji-release.min.js?ver=7.1.5"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const r=JSON.parse(t.text),s=(window._wpemojiSettings=r,"wpEmojiSettingsSupports"),o=["flag","emoji"];function i(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function c(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function p(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\u1fac8")}return!1}function f(e,t,n,r){let a;const s=(a="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0}),o=(s.textBaseline="top",s.font="600 32px Arial",{});return e.forEach(e=>{o[e]=t(s,e,n,r)}),o}function a(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}r.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{let n=function(){try{var e=JSON.parse(sessionStorage.getItem(s));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(o),u.toString(),c.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{i(n=e.data),a.terminate(),t(n)})}catch(e){}i(n=f(o,u,c,p))}t(n)}).then(e=>{for(const n in e)r.supports[n]=e[n],r.supports.everything=r.supports.everything&&r.supports[n],"flag"!==n&&(r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&r.supports[n]);var t;r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&!r.supports.flag,r.supports.everything||((t=r.source||{}).concatemoji?a(t.concatemoji):t.wpemoji&&t.twemoji&&(a(t.twemoji),a(t.wpemoji)))});
+//# sourceURL=https://plan4bangkok.com/wp-includes/js/wp-emoji-loader.min.js
+</script>
+</body>
+</html>
+
+<!-- Page supported by LiteSpeed Cache 7.9 on 2026-12-08 08:33:14 -->

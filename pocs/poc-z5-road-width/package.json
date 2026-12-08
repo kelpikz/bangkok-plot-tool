@@ -1,0 +1,10 @@
+{
+  "name": "poc-z5-road-width",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@turf/turf": "7.5.1",
+    "rbush": "3.0.1"
+  }
+}

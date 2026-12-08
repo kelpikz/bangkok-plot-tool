@@ -1,0 +1,14 @@
+HTTP/1.1 200 OK
+Cache-Control: must-revalidate,max-age=0,public
+Content-Length: 26600
+Content-Type: image/png
+ETag: "0iwv8k5y5CgfgGSe_fabda2bb"
+Vary: Origin
+Server: Microsoft-IIS/10.0
+X-Content-Type-Options: nosniff
+Access-Control-Allow-Origin: https://example.com
+Access-Control-Allow-Credentials: true
+X-Powered-By: ASP.NET
+Date: Tue, 08 Dec 2026 01:40:56 GMT
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+

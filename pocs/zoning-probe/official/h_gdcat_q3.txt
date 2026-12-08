@@ -1,0 +1,18 @@
+HTTP/1.1 200 OK
+Date: Tue, 08 Dec 2026 01:36:55 GMT
+Content-Type: application/json;charset=utf-8
+Content-Length: 31341
+Connection: keep-alive
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: POST, PUT, GET, DELETE, OPTIONS
+Access-Control-Allow-Headers: X-CKAN-API-KEY, Authorization, Content-Type
+Cache-Control: public, must-revalidate, max-age=0
+allow: GET, POST, HEAD
+X-Served-By: gdcatalog.go.th
+X-Frame-Options: ALLOW-FROM gdcatalog.go.th
+Content-Security-Policy: frame-ancestors 'self' *.gdcatalog.go.th gdcatalog.go.th data.bangkok.go.th opend-playground.gdcatalog.go.th playground-service.gdcatalog.go.th data.hii.or.th catalog.excise.go.th *.opend.cloud dataforthai.in.th catalog.dra.go.th www.citydata.in.th datagov.mot.go.th data-bangkok-demo.opend.cloud catalog.dpim.go.th *.dataforthai.in.th;
+Strict-Transport-Security: max-age=31536099 ; includeSubDomains
+x-Content-Type-Options: nosniff
+Cache-Control: no-store,private
+Set-Cookie: cookiesession1=678B771090D3DAEB8376D2D45E05FCB9;Expires=Wed, 08 Dec 2027 01:36:55 GMT;Path=/;HttpOnly
+

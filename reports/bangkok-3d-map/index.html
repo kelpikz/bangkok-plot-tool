@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bangkok 3D map research</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-muted: #f1f3f5;
+      --text: #1b1f23;
+      --text-muted: #495057;
+      --border: #d0d7de;
+      --accent: #0b5c46;
+      --accent-soft: #e6f4ef;
+      --warn-soft: #fff4e5;
+      --warn-border: #b35c00;
+      --link: #0969da;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-muted: #1f2630;
+        --text: #e6edf3;
+        --text-muted: #9da7b3;
+        --border: #30363d;
+        --accent: #3fb984;
+        --accent-soft: #132a22;
+        --warn-soft: #2b1d0e;
+        --warn-border: #f0883e;
+        --link: #58a6ff;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 70ch;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    h2 {
+      margin: 32px 0 12px;
+      font-size: 1.3rem;
+      line-height: 1.3;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 1.05rem;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    a {
+      color: var(--link);
+      overflow-wrap: anywhere;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background-color: var(--surface-muted);
+      padding: 1px 4px;
+      border-radius: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .callout {
+      background-color: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+    }
+
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 14px 0 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: var(--surface-muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background-color: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .badge-in {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    figure {
+      margin: 0 0 20px;
+      padding: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    ul.sources {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
+
+    ul.sources li {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bangkok 3D map research</h1>
+      <p class="subtitle">Data probe, proof-of-concept tests, and stack recommendation as of 8 December 2026</p>
+    </header>
+
+    <section aria-labelledby="short-answer">
+      <h2 id="short-answer">Short answer</h2>
+      <div class="callout">
+        <p><strong>Recommended stack.</strong> Build the Bangkok 3D map with MapLibre GL JS 6.21.0 at US$0 software cost. Use OpenFreeMap or a self-hosted 43.10 MB Protomaps PMTiles basemap. Extrude Overture Maps and OpenStreetMap buildings with a five-step height waterfall. Run local search from a prebuilt static index with browser <code>Intl.Segmenter</code> Thai word splitting, and draw plots with terra-draw or Turf.js.</p>
+        <p><strong>Main risk.</strong> Open heights are scarce outside central Bangkok, and satellite height models saturate below 100 m on skyscrapers. Search finds landmarks, stations and streets, but it has no house-number addresses. Official Bangkok parcel, zoning, and road-width datasets also lack bulk open downloads.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="what-we-tested">
+      <h2 id="what-we-tested">What we tested</h2>
+      <p>Five research notes cover basemaps and search, 3D rendering stacks, 3D building data, similar projects, and the Minecraft world project. Then we ran these tests in Bangkok:</p>
+      <ul>
+        <li>Data probe. We downloaded Overture, OpenStreetMap and Protomaps data for the BMA and BMR areas, and counted the buildings, places and roads.</li>
+        <li>POC A. We built a MapLibre map with OpenFreeMap, Overture buildings, Thai labels, local search and plot drawing.</li>
+        <li>POC B. We loaded Google Photorealistic 3D Tiles at 11 places and Cesium OSM Buildings at 3 places in CesiumJS, and cut a plot into the tiles.</li>
+        <li>GISTDA check. We tried the GISTDA 3D service and looked for its licence.</li>
+        <li>Building heights. We compared 9 open height datasets in Silom and Bang Na, and against 13 towers with known heights.</li>
+        <li>POC A2. We rebuilt the search index with ranked places and tested 20 queries in Thai and English.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="shortlist">
+      <h2 id="shortlist">Shortlist comparison</h2>
+      <p>Measured Bangkok proofs of concept keep Option A first, Option B second as a non-commercial fallback, Option C third pending testing, and four alternatives rejected.</p>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>What it is</th>
+              <th>POC measurement</th>
+              <th>Cost and licence</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>A</strong></td>
+              <td>MapLibre 6.21.0, OpenFreeMap or Protomaps PMTiles, Overture and OSM height waterfall, prebuilt search index with <code>Intl.Segmenter</code>, terra-draw or Turf</td>
+              <td>Native Thai labels, search top-1 18 of 20, 8 Silom buildings hidden on drag, 8.18 fps software GL lower bound, 0 console errors</td>
+              <td>US$0, BSD/MIT, ODbL 1.0, CC BY 4.0</td>
+              <td><span class="badge badge-in">Primary</span></td>
+            </tr>
+            <tr>
+              <td><strong>B</strong></td>
+              <td>CesiumJS 1.148.1 and Cesium OSM Buildings asset 96188</td>
+              <td>Good Silom skyline with 9 of 15 heights, sparse Bang Na and Min Buri, plot cut removes ground imagery, 2.0 ms JS and 111.4 ms to render</td>
+              <td>Free non-commercial only, US$149/mo Commercial</td>
+              <td><span class="badge">Fallback</span></td>
+            </tr>
+            <tr>
+              <td><strong>C</strong></td>
+              <td>Mapbox Standard, <code>mapbox-gl</code> 3.36.x, with <code>clip</code> layer</td>
+              <td>Not tested in a POC, Bangkok building heights and clip compositing unverified</td>
+              <td>50,000 free loads/mo with card and token, then US$5.00/1k</td>
+              <td><span class="badge">Backup</span></td>
+            </tr>
+            <tr>
+              <td><strong>Google 3D Tiles</strong></td>
+              <td>Google Photorealistic 3D Tiles</td>
+              <td>Flat aerial imagery at 10 of 11 Bangkok sites, partial warped relief at Siam Paragon, full mesh in San Francisco control</td>
+              <td>US$6.00/1k roots after 1k free, no cache or extract</td>
+              <td><span class="badge">Rejected</span></td>
+            </tr>
+            <tr>
+              <td><strong>GISTDA 3D</strong></td>
+              <td>Thai government OGC 3D Tiles at <code>3d.gistda.or.th</code></td>
+              <td>Blocked by API key requirement with HTTP 407 and 401, heights unverified</td>
+              <td>Unspecified licence, draft cookie terms only</td>
+              <td><span class="badge">Rejected</span></td>
+            </tr>
+            <tr>
+              <td><strong>Headway</strong></td>
+              <td>Self-hosted Planetiler, Pelias, Valhalla, and MapLibre stack</td>
+              <td>Not tested, 2D only, needs 8 GB RAM and 50 to 100 GB disk on Linux or macOS</td>
+              <td>Apache-2.0, self-hosted server cost</td>
+              <td><span class="badge">Rejected</span></td>
+            </tr>
+            <tr>
+              <td><strong>WorldCraft</strong></td>
+              <td>Earth-in-Minecraft server at <code>worldcraft.gg</code></td>
+              <td>Not testable as web stack, detail data vendors undisclosed</td>
+              <td>Closed source, proprietary</td>
+              <td><span class="badge">Rejected</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Option C could move ahead of Option B for a commercial demo under 50,000 monthly loads only if a live test confirms Bangkok building heights, <code>clip</code> layer compositing, and token terms. On current evidence, validated Option B stays ahead of untested Option C.</p>
+    </section>
+
+    <section aria-labelledby="data-sources">
+      <h2 id="data-sources">Data sources for Bangkok</h2>
+
+      <h3>Basemap tiles and Thai labels</h3>
+      <p>OpenFreeMap provides unlimited commercial OpenMapTiles vector tiles with no API key or account. Extracting Protomaps Basemap 4.15.2 for zooms 0 through 15 gives a 43.10 MB archive of 3,376 tiles for BMA. The BMR extract measures 71.48 MB across 12,994 tiles under ODbL Produced Work terms.</p>
+      <p>Small-asset probes confirmed HTTP <code>206</code> byte-range support for static PMTiles on Cloudflare R2, GitHub Pages, Netlify, and Vercel within host limits. Cloudflare Pages documents <code>200</code> responses for range requests and caps single files at 25 MiB, which excludes the 41.1 MiB BMA archive.</p>
+      <p>MapLibre GL JS 6.21.0 includes Thai word wrapping added in 6.7.0 and 6.8.0 and mixed-font glyph fixes added in 6.15.0. Mapping the Thai Unicode range to Noto Sans Thai 5.3.1 via <code>font-faces</code> rendered stacked Thai tone marks and vowels cleanly in Edge without extra plugins.</p>
+
+      <h3>Building footprints</h3>
+      <p>Overture Maps release <code>2026-11-18.0</code> in schema v2.0.0 holds 3,019,555 building footprints in BMA and 5,314,317 in BMR, plus 1,298 <code>building_part</code> records in BMA. Its BMA footprints merge Google Open Buildings at 67.62%, Microsoft Global ML at 17.57%, and OpenStreetMap at 14.81%. The BMA GeoParquet export takes 239.09 MB. The published Overture buildings PMTiles extract for BMA takes 210.21 MB across zooms 8 through 14 after a header min-zoom fix.</p>
+      <p>OpenStreetMap holds 472,669 buildings in BMA under ODbL 1.0, leaving major gaps outside central districts. In suburban Bang Na, Overture holds 3,085 buildings while Overpass OSM holds 542. Overture merges Google Open Buildings v3 and Microsoft Global ML, which totals 224.65 MB in two Bangkok quadkeys, into one ODbL layer. Overture is therefore the single best footprint base.</p>
+
+      <h3>Places, addresses, and local search</h3>
+      <p>Overture's <code>addresses</code> theme holds 0 records in BMA and wider Thailand. Overture <code>places</code> holds 524,062 points of interest in BMA under CDLA-Permissive-2.0 and Apache 2.0. Thai script appears in 63.31% of primary names, and 81.33% have a freeform address. Only 0.46%, or 2,390 rows, carry a tagged English variant. Overpass OSM holds 26,831 named points of interest in BMA with <code>name:en</code> on 36.53%, and Protomaps BMA provides 29,863 named street entries.</p>
+      <p>Public Nominatim allows one request per second without autocomplete and scored 4 of 6 on a Bangkok probe. Public Photon scored 3 of 6, failed on Thai <code>สยามพารากอน</code>, and returned empty results in a disk CORS probe. Google Places API New bars caching attributes beyond <code>place_id</code> and bans plotting pins on non-Google maps. After free caps, Google Text Search charges US$32.00 per 1,000 requests. A search index in the browser with <code>Intl.Segmenter('th', { granularity: 'word' })</code> runs locally at US$0.</p>
+
+      <!-- A2-START -->
+        <h3>Search test, POC A2</h3>
+        <p>POC A used a random sample of 50,000 Overture places and got only 3 of 10 test queries right. The sample dropped major landmarks, and shops ranked at the same level as the landmarks near them.</p>
+        <p>POC A2 rebuilt the index from ranked sources. It uses named Protomaps and OSM places with Thai and English names and Wikidata IDs, 25,414 street names, 234 BTS, MRT, Airport Rail Link and SRT station records, 50 khet, 180 khwaeng and all 524,055 Overture places. Exact names rank first. Then the category, Wikidata ID, map zoom level and building area set the order. A build script packs the index, so the browser does not build it and does not need MiniSearch.</p>
+        <div class="table-wrap" tabindex="0">
+          <table>
+            <thead>
+              <tr><th>Index</th><th>Top 1</th><th>Top 3</th><th>Median query</th><th>Size with gzip</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>POC A, random sample</td><td>3 of 20</td><td>5 of 20</td><td>0.40 ms</td><td>2.19 MB</td></tr>
+              <tr><td>POC A2 core (30,368 entries)</td><td rowspan="2">18 of 20</td><td rowspan="2">20 of 20</td><td rowspan="2">0.10 ms</td><td>2.36 MB, ready in 121 ms</td></tr>
+              <tr><td>POC A2 lazy places (545,851 entries)</td><td>32.1 MB, loads on the first search in about 1.09 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The 20 queries are in Thai and English. The two misses were Silom and สีลม, where the MRT station ranked above the road. The set is a regression set, because two small OSM downloads target known gaps (Siam Paragon and MahaNakhon). The index has no house numbers, opening hours or entrances.</p>
+<!-- A2-END -->
+
+      <h3>3D mesh and commercial services</h3>
+      <p>POC B tested Google Photorealistic 3D Tiles across 11 sites in Bangkok and adjacent provinces from north and south headings. Ten sites showed flat aerial imagery with painted ground shadows, and Siam Paragon showed only partial warped relief amid flat surroundings. A San Francisco control view rendered full 3D facades. Google grants 1,000 free root requests per month then charges US$6.00 per 1,000 roots, and bars caching, extraction, and ML training.</p>
+      <p>Cesium OSM Buildings, asset 96188, renders good central Silom detail including MahaNakhon, with sparse coverage in Bang Na and Min Buri. Cesium ion's free Community tier gives 1,000 Google roots and 15 GB streaming per month for non-commercial use only. Paid Commercial plans start at US$149 per month. GISTDA 3D documents 41 million national features, but its endpoints require an API key and return HTTP 407 and 401 errors. Its catalog states "License not specified", and its terms page shows only a draft cookie policy. Mapbox says that Mapbox Standard has Bangkok landmark models and a <code>clip</code> layer. No POC tested it. It grants 50,000 free loads per month under proprietary terms with a card and token, then costs US$5.00 per 1,000 loads.</p>
+    </section>
+
+    <section aria-labelledby="building-heights">
+      <h2 id="building-heights">Building-height findings</h2>
+      <p>Raw Overture footprints carry <code>height</code> on only 0.040% of BMA buildings, or 1,210 of 3,019,555, and <code>num_floors</code> on 0.797%, or 24,064. Parent <code>type=building</code> rows matched 0 of 13 reference skyscrapers because OSM stores tower heights on <code>building_part</code> polygons. Joining <code>building_part</code> recovers 11 of 13 skyscraper heights at 0.24 m MAE and 0.00 m MedAE.</p>
+      <p>For untagged low and mid-rise buildings, Google Open Buildings 2.5D Temporal using positive-pixel medians, <code>pos_med</code>, is the best open commercial source. It covers 97.65% of buildings in Silom and 94.55% in Bang Na at 3.64 m MAE on 1 to 4 floors. All satellite models saturate below 100 m on skyscrapers, and coarse grids smear tall averages onto houses. Microsoft Global ML has zero heights in Bangkok, BKK_BHE caps at 45 m with no licence, and GlobalBuildingAtlas restricts heights to CC BY-NC 4.0.</p>
+
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Dataset</th>
+              <th>Silom coverage</th>
+              <th>Bang Na coverage</th>
+              <th>Landmarks MAE</th>
+              <th>Silom 1 to 4F MAE</th>
+              <th>Licence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Overture <code>building</code> + <code>building_part</code></td>
+              <td>1.40% height, 28.73% either</td>
+              <td>0.13% height, 0.32% either</td>
+              <td>0.24 m, 11 of 13</td>
+              <td>Reference baseline</td>
+              <td>ODbL 1.0</td>
+            </tr>
+            <tr>
+              <td>OSM direct via Overpass</td>
+              <td>0.58% height, 39.21% either</td>
+              <td>0.74% height, 1.66% either</td>
+              <td>0.24 m, 11 of 13</td>
+              <td>Reference at 4.00 m/floor</td>
+              <td>ODbL 1.0</td>
+            </tr>
+            <tr>
+              <td>Google 2.5D Temporal, <code>pos_med</code></td>
+              <td>97.65%</td>
+              <td>94.55%</td>
+              <td>156.3 m, 13 of 13</td>
+              <td>3.64 m, -0.38 m bias</td>
+              <td>CC BY 4.0 or ODbL 1.0</td>
+            </tr>
+            <tr>
+              <td>GHS-OBAT R2024A</td>
+              <td>0.00% ID, 96.85% spatial</td>
+              <td>0.00% ID, 93.10% spatial</td>
+              <td>185.1 m, 13 of 13</td>
+              <td>18.37 m, +18.37 m bias</td>
+              <td>CC BY 4.0</td>
+            </tr>
+            <tr>
+              <td>Microsoft Global ML, 2026-11-12</td>
+              <td>0.00%, 0 heights</td>
+              <td>0.00%, 0 heights</td>
+              <td>N/A, 0 of 13</td>
+              <td>N/A</td>
+              <td>CDLA-Permissive-2.0</td>
+            </tr>
+            <tr>
+              <td>GlobalBuildingAtlas LoD1</td>
+              <td>97.49%</td>
+              <td>95.98%</td>
+              <td>160.8 m, 13 of 13</td>
+              <td>4.49 m</td>
+              <td>ODbL / CC BY-NC 4.0</td>
+            </tr>
+            <tr>
+              <td>3D-GloBFP</td>
+              <td>79.62%</td>
+              <td>69.17%</td>
+              <td>163.6 m, 11 of 13</td>
+              <td>30.18 m, +30.17 m bias</td>
+              <td>CC BY 4.0</td>
+            </tr>
+            <tr>
+              <td>BKK_BHE, Chula and EIT 2024</td>
+              <td>79.62%</td>
+              <td>65.67%</td>
+              <td>187.6 m, 11 of 13</td>
+              <td>4.77 m, 45 m cap</td>
+              <td>Unlicensed</td>
+            </tr>
+            <tr>
+              <td>WSF3D V02, 90 m grid</td>
+              <td>99.90%</td>
+              <td>89.69%</td>
+              <td>149.9 m, 13 of 13</td>
+              <td>12.60 m, +11.42 m bias</td>
+              <td>CC BY 4.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Recommended waterfall order on Overture footprints.</strong> Step 1 takes Overture or OSM <code>height</code> from buildings or <code>building_part</code>, guarded against height-per-floor tags outside 1.8 to 8.0 m. Step 2 uses <code>num_floors * 3.2 m</code>. Step 3 samples Google 2.5D Temporal where <code>pos_med &gt; 0 m</code>. Step 4 falls back to GHS-OBAT R2024A spatial centroid joins. Step 5 assigns footprint-area defaults from 4.5 m to 20.0 m. Steps 1 through 4 reach 99.94% real-data fill in Silom and 99.97% in Bang Na. The waterfall covers all 13 skyscrapers at 0.10 m MedAE and 15.58 m MAE.</p>
+    </section>
+
+    <section aria-labelledby="similar-projects">
+      <h2 id="similar-projects">Similar projects</h2>
+      <p>No open-source repository offers a turnkey 3D city map with plot editing. <code>StrandedKitty/streets-gl</code>, MIT licence with 1,132 stars and inactive since August 2025, builds OSM roofs in WebGL2 workers but relies on a custom tile server. <code>headwaymaps/headway</code>, Apache-2.0 with 3,021 stars, bundles Planetiler, Pelias, and Valhalla for BBBike Bangkok extracts. However, Headway is 2D only and needs heavy Linux or macOS infrastructure. Older viewers <code>OSMBuildings</code> and <code>vizicities</code> are inactive, and <code>cartesapp/cartes</code> moved to Codeberg.</p>
+      <p>Reusable building blocks come from <code>onthegomap/planetiler</code>, <code>protomaps/basemaps</code> with <code>Buildings.java</code> height fallback rules, <code>protomaps/PMTiles</code>, and <code>OvertureMaps/overture-tiles</code> for tile pipelines. For plot geometry, <code>AngusJohnson/Clipper2</code> via <code>js-angusj-clipper</code> or <code>Clipper2-WASM</code> and <code>StrandedKitty/straight-skeleton</code> handle inward setbacks and per-edge shapes, while <code>YusufEminoglu/planx_urban_procedural_3d</code> shows a Three.js compliance interface.</p>
+      <p>Whole-world Minecraft projects confirm Bangkok's photogrammetry gap. <code>WorldCraft</code> at <code>worldcraft.gg</code> launched in November 2026, stays closed source, and does not disclose its overhead 3D capture vendor. Open-source <code>louis-e/arnis</code> and <code>BuildTheEarth/terraplusplus</code> render Bangkok from terrain and OSM block footprints only. Google-3D-Tiles tools <code>ryanhlewis/VoxelEarth</code> and <code>Teddy563/realworldmc</code> stream tiles on user API keys without caching.</p>
+    </section>
+
+    <section aria-labelledby="screenshots">
+      <h2 id="screenshots">Proof-of-concept screenshots</h2>
+
+      <figure>
+        <img src="img/a-bangkok-overview.jpg" alt="MapLibre basemap showing the whole Bangkok area, river, major roads, and the Bangkok plot explorer control panel.">
+        <figcaption>POC A, whole Bangkok on the MapLibre basemap</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/a-silom-buildings.jpg" alt="Tilted 3D view of Silom in MapLibre with extruded Overture buildings colored green for explicit height and grey for estimated height.">
+        <figcaption>POC A, Silom in 3D with Overture buildings (green = explicit height, grey = estimated height)</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/a-thai-labels.jpg" alt="Close-up map view of Silom and Rama IV Road with Thai street and transit labels rendered along the roads.">
+        <figcaption>POC A, Thai road labels</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/a-search.jpg" alt="MapLibre 3D view centered on Sukhumvit Soi 11 with a red marker and Thai search query in the input box.">
+        <figcaption>POC A, a search for Sukhumvit Soi 11</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/a-plot-proposal.jpg" alt="MapLibre 3D view of Silom showing a drawn four-corner plot with a 6 m setback, masked existing buildings, and a 60 m orange test massing.">
+        <figcaption>POC A, a drawn plot with a setback and a test massing</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/b-google-silom.jpg" alt="CesiumJS view of Google Photorealistic 3D Tiles over Silom showing flat aerial imagery with painted shadows and no standing building mesh.">
+        <figcaption>POC B, Google Photorealistic 3D Tiles over Silom, flat imagery with no building mesh</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/b-google-sf-control.jpg" alt="CesiumJS control view of Google Photorealistic 3D Tiles in San Francisco showing textured 3D skyscrapers and street canyons.">
+        <figcaption>POC B, the same view in San Francisco, with a full mesh</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/b-osm-silom.jpg" alt="CesiumJS view of Cesium OSM Buildings over Silom showing untextured grey 3D blocks including the stepped MahaNakhon tower.">
+        <figcaption>POC B, Cesium OSM Buildings over Silom</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/b-plot-after-move.jpg" alt="CesiumJS view over Silom after moving a plot corner, showing a translucent cyan 60 m massing inside a bare ground cutout.">
+        <figcaption>POC B, a plot cut into the tiles after one corner moves</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="gaps">
+      <h2 id="gaps">Gaps and next steps</h2>
+      <p>First, run the five-step height waterfall across all 3,019,555 BMA Overture buildings, apply the 1.8 to 8.0 m floor-height sanity guard, flag estimated heights in the UI, and add manual or OSM heights for post-2023 towers such as Park Silom.</p>
+      <p>Second, search needs house-number addresses, newer business data and better ranking for names with more than one meaning, such as Silom. House numbers inside residential <em>soi</em> are rare, because Overture has 0 addresses in Thailand.</p>
+      <p>Third, pack height-joined BMA buildings into a zoom-15 PMTiles archive with deterministic <code>promoteId</code> keys for plot masking. Host static PMTiles on a range-capable store such as Cloudflare R2, and test frame rates on real laptop GPUs above POC A's 8.18 fps SwiftShader lower bound.</p>
+      <p>Fourth, DOL LandsMaps parcels, BMA Comprehensive Plan 4th Revision zoning, and legal street widths lack open bulk downloads or open CORS APIs. Let users draw plots with <code>terra-draw</code>, compute setbacks with <code>clipper2-js</code>, and open coordinate links to official Thai portals.</p>
+    </section>
+
+    <section aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <ul class="sources">
+        <li><a href="https://github.com/maplibre/maplibre-gl-js/releases/tag/v6.21.0">MapLibre GL JS 6.21.0 release</a> and <a href="https://github.com/maplibre/maplibre-gl-js/releases/tag/v6.15.0">6.15.0 Thai glyph fix</a></li>
+        <li><a href="https://openfreemap.org/quick_start/">OpenFreeMap quick start</a> and <a href="https://github.com/hyperknot/openfreemap">OpenFreeMap repository</a></li>
+        <li><a href="https://maps.protomaps.com/builds/">Protomaps daily builds</a>, <a href="https://docs.protomaps.com/pmtiles/cli">PMTiles CLI</a>, and <a href="https://docs.protomaps.com/pmtiles/cloud-storage#cloudflare-r2">Cloudflare R2 guide</a></li>
+        <li><a href="https://developers.cloudflare.com/pages/platform/limits/#file-size">Cloudflare Pages file size limit</a> and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">GitHub Pages limits</a></li>
+        <li><a href="https://docs.overturemaps.org/blog/2026/11/18/release-notes/">Overture Maps 2026-11-18.0 release notes</a>, <a href="https://docs.overturemaps.org/guides/buildings/">buildings guide</a>, <a href="https://docs.overturemaps.org/guides/places/">places guide</a>, and <a href="https://docs.overturemaps.org/examples/overture-tiles/">Overture tiles</a></li>
+        <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap copyright</a>, <a href="https://download.geofabrik.de/asia/thailand.html">Geofabrik Thailand</a>, and <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim usage policy</a></li>
+        <li><a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1">Google Open Buildings 2.5D Temporal</a> and <a href="https://sites.research.google/gr/open-buildings/">Google Open Buildings v3</a></li>
+        <li><a href="https://data.jrc.ec.europa.eu/dataset/f41a22f1-5741-4c41-86eb-6384654f6927">GHS-OBAT R2024A dataset card</a>, <a href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft Global ML Buildings</a>, <a href="https://data.source.coop/tge-labs/globalbuildingatlas-lod1/e100_n15_e105_n10.parquet">GlobalBuildingAtlas LoD1</a>, and <a href="https://github.com/lookmeebbear/BKK_BHE">BKK_BHE</a></li>
+        <li><a href="https://developers.google.com/maps/coverage.md.txt">Google Maps coverage table</a>, <a href="https://developers.google.com/maps/billing-and-pricing/pricing#maps-3d-tiles">3D Tiles pricing</a>, and <a href="https://developers.google.com/maps/documentation/tile/policies#photorealistic_3d_tiles">Map Tiles policies</a></li>
+        <li><a href="https://cesium.com/platform/cesium-ion/content/cesium-osm-buildings/">Cesium OSM Buildings</a>, <a href="https://cesium.com/platform/cesium-ion/pricing/">Cesium ion pricing</a>, and <a href="https://cesium.com/learn/cesiumjs-learn/cesiumjs-clipping-polygons/">Cesium clipping polygons</a></li>
+        <li><a href="https://opendata.gistda.or.th/en/dataset/gistda-3d-tiles">GISTDA 3D catalog</a>, <a href="https://3d.gistda.or.th/services">GISTDA API docs</a>, and <a href="https://speakerdeck.com/prasong/from-thousands-to-seamless-the-power-of-virtual-tilesets-in-thailands-3d-landscape">FOSS4G 2025 GISTDA slides</a></li>
+        <li><a href="https://mapbox.com/blog/global-cities-3d-landmarks">Mapbox global 3D landmarks</a>, <a href="https://docs.mapbox.com/map-styles/standard/guides/">Mapbox Standard guide</a>, and <a href="https://www.mapbox.com/pricing">Mapbox pricing</a></li>
+        <li><a href="https://landsmaps.dol.go.th">DOL LandsMaps portal</a> and <a href="https://plan4bangkok.com">BMA 4th Revision planning portal</a></li>
+        <li><a href="https://github.com/onthegomap/planetiler">Planetiler</a>, <a href="https://github.com/StrandedKitty/streets-gl">streets-gl</a>, <a href="https://github.com/headwaymaps/headway">Headway</a>, <a href="https://github.com/AngusJohnson/Clipper2">Clipper2</a>, <a href="https://github.com/StrandedKitty/straight-skeleton">straight-skeleton</a>, and <a href="https://github.com/louis-e/arnis">Arnis</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

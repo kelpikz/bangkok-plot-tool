@@ -1,0 +1,14 @@
+HTTP/1.1 200 OK
+Cache-Control: must-revalidate,max-age=0,public
+Transfer-Encoding: chunked
+Content-Type: application/json; charset=UTF-8
+ETag: "e1f92b35"
+Vary: Origin
+Server: Microsoft-IIS/10.0
+X-Content-Type-Options: nosniff
+Access-Control-Allow-Origin: https://example.com
+Access-Control-Allow-Credentials: true
+X-Powered-By: ASP.NET
+Date: Tue, 08 Dec 2026 01:37:55 GMT
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+

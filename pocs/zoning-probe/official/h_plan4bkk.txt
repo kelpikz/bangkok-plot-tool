@@ -1,0 +1,15 @@
+HTTP/1.1 200 OK
+Date: Tue, 08 Dec 2026 01:33:12 GMT
+Server: Apache/2
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Link: <https://plan4bangkok.com/wp-json/>; rel="https://api.w.org/", <https://plan4bangkok.com/wp-json/wp/v2/pages/17>; rel="alternate"; title="JSON"; type="application/json", <https://plan4bangkok.com/>; rel=shortlink
+Set-Cookie: PHPSESSID=vfpft8d6jro78s30js11m6pueg; path=/
+Set-Cookie: pvc_visits[0]=%7B%22version%22%3A1%2C%22session_id%22%3A%22e61d8032-f15b-46c8-bf57-86682d7241c8%22%2C%22started_at%22%3A1796693593%2C%22expires_at%22%3A1796779993%2C%22visited%22%3A%7B%22post%22%3A%5B17%5D%7D%7D; expires=Wed, 09 Dec 2026 01:33:13 GMT; Max-Age=86400; path=/; secure; SameSite=LAX
+Upgrade: h2,h2c
+Connection: Upgrade
+Vary: Accept-Encoding,User-Agent
+Transfer-Encoding: chunked
+Content-Type: text/html; charset=UTF-8
+

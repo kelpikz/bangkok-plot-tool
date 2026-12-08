@@ -1,0 +1,508 @@
+<title>Plot to Envelope</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, like a good site sheet
+   IDEA an architect's site sheet for one plot: a plan and a section, under a band in Bangkok zoning-map brown
+   PICTURE live plan + section of a five-sided plot; each rule cuts the allowed space as the controls move
+   COLOUR white ground, near-black ink, zoning brown leads, blueprint blue = allowed space, red = limit lines and fails
+   TYPE Barlow Condensed 700 display + IBM Plex Sans (Plex Sans Thai for Thai terms)
+   LAYOUT laptop: brown title band, plan | section, then controls | checklist; phone: title, plan, section, controls, checklist */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#17140f,#eee9e2);--mute:light-dark(#5f574d,#aaa298);--line:light-dark(#dcd5cb,#38332d);--soft:light-dark(#f7f3ee,#1b1916);--zone:light-dark(#8a4626,#d3925f);--zonet:light-dark(#f3e6dc,#2a1d15);--band:light-dark(#7a3d21,#3f2213);--env:light-dark(#1d5fae,#80b3f2);--red:light-dark(#c8281c,#ff7d6f);--ok:light-dark(#23794a,#74d49c);--road:light-dark(#d6d1c9,#3b3732)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem);padding-bottom:1.8rem}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(36px,5vw,52px);max-width:20ch}
+h2{font-size:clamp(27px,3vw,34px);margin-bottom:.45em}
+h3{font-size:17px;margin:1.3em 0 .3em}
+p{margin:.6em 0}
+.lede{font-size:17px;max-width:64ch;margin:.8em 0 0;color:#f6ece4}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:350px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:12px;top:8px;font-size:13px;font-weight:600;color:var(--mute);z-index:1}
+.panel{border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--soft)}
+.ctl{display:grid;gap:12px;align-content:start}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--zone);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--zone);height:30px;margin:0}
+select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.pass{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.fail{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.na{background:color-mix(in srgb,var(--mute) 14%,transparent);color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.step{display:grid;gap:12px 40px;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line);padding-block:28px}
+@media(min-width:900px){.step{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.step .num{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--zone);font-size:20px}
+.mini{width:100%;height:auto;display:block}
+.law{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.law{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.card b{display:block;font-size:17px}
+.flow{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.flow li{border-left:4px solid var(--zone);padding:6px 12px;background:var(--soft)}
+.warn{border-left:4px solid var(--red);padding:8px 14px;background:color-mix(in srgb,var(--red) 7%,var(--bg))}
+details{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+.th{font-family:"IBM Plex Sans Thai",sans-serif}
+.tag{font-size:12px;font-weight:600;padding:0 6px;border-radius:3px;white-space:nowrap}
+.v{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.s{background:color-mix(in srgb,var(--zone) 15%,transparent);color:var(--zone)}
+.c{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+a{color:var(--env)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>What can you build on a Bangkok plot?</h1>
+    <p class="lede">The law sets a 3D limit above each plot. Each rule removes part of the space above the plot outline. A design must stay inside the limit, and its total floor area must not be more than the zone allows. This page explains the rules in order, from the land up.</p>
+  </div>
+</header>
+
+<section class="band" style="padding-top:20px">
+  <div class="wrap">
+    <div class="lab">
+      <div class="fig" id="planbox"><span class="cap">Plan (seen from above)</span><svg id="plan" aria-label="Plan of the example plot"></svg></div>
+      <div class="fig" id="secbox"><span class="cap">Section A (cut through the plot)</span><svg id="sec" aria-label="Section through the example plot"></svg></div>
+      <div class="panel ctl">
+        <div><label for="zone">Zone <output id="zo"></output></label><select id="zone"></select></div>
+        <div><label for="road">Width of the road in front <output id="ro"></output></label><input type="range" id="road" min="4" max="40" step="1" value="12"></div>
+        <div><label for="floors">Number of floors <output id="fo"></output></label><input type="range" id="floors" min="1" max="45" step="1" value="7"></div>
+        <div><label for="cov">Footprint, as % of the buildable area <output id="co"></output></label><input type="range" id="cov" min="20" max="100" step="1" value="70"></div>
+        <div class="legend"><span><i style="background:var(--zonet);border-color:var(--zone)"></i>Plot</span><span><i style="background:repeating-linear-gradient(45deg,var(--zone) 0 1px,transparent 1px 4px)"></i>Setback strip</span><span><i style="border:2px dashed var(--env)"></i>Allowed space</span><span><i style="background:var(--zone)"></i>Building</span><span><i style="border-top:2px dashed var(--red);border-width:2px 0 0;height:2px"></i>Height limit</span></div>
+        <p class="note" style="margin:0">Try it. Change the floors from 7 to 8. The building becomes taller than 23 m, and the setbacks change to 6 m. Then set the road to 6 m. This is a teaching model with a sample plot and 3.0 m floors.</p>
+      </div>
+      <div class="panel">
+        <div class="scroll"><table id="out"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+
+<div class="step">
+  <div>
+    <span class="num">1 · The land</span>
+    <h2>A plot is a polygon with a legal boundary</h2>
+    <p>A <b>plot</b> (also "parcel" or "lot") is a piece of land with a fixed boundary. The Department of Lands records the boundary on the title deed. The strongest deed is the <b>Chanote</b> <span class="th">(โฉนดที่ดิน)</span>. Its boundary comes from a survey, so you can trust the shape.</p>
+    <p>The boundary is a closed line that joins the corner points. This shape is a <b>polygon</b>. Real plots are seldom rectangles. The sample plot above has five corners and no right angles.</p>
+    <p>One edge of the plot touches a public road. That edge is the <b>frontage</b>. A small side street in Bangkok is a <b>soi</b> <span class="th">(ซอย)</span>. The width of this road controls many rules, because the road brings cars, fire trucks, pipes and daylight to the plot.</p>
+  </div>
+  <div>
+    <h3>Thai land units</h3>
+    <div class="scroll"><table>
+      <tr><th>Unit</th><th>Thai</th><th class="n">Size</th></tr>
+      <tr><td>Square wah</td><td class="th">ตารางวา</td><td class="n">4 m²</td></tr>
+      <tr><td>Ngan</td><td class="th">งาน</td><td class="n">100 sq wah = 400 m²</td></tr>
+      <tr><td>Rai</td><td class="th">ไร่</td><td class="n">4 ngan = 1,600 m²</td></tr>
+    </table></div>
+    <p class="note">Sellers write land size as rai-ngan-wah. "1-0-92" means 1 rai, 0 ngan, 92 square wah = 1,968 m². That is the sample plot.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">2 · The reason</span>
+    <h2>Each rule protects one shared thing</h2>
+    <p>Think about a street with no rules. Each owner builds the largest building that the plot can hold. The street gets no sun. Fire jumps from building to building. Fire trucks cannot get in. Too many people use the same road, water pipes and drains, and all of them overload.</p>
+    <p>Building rules prevent this. Each rule limits one thing, to protect one shared thing. When you know what a rule protects, you can guess how it works.</p>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Rule</th><th>It limits</th><th>It protects</th></tr>
+    <tr><td>Floor area ratio (FAR)</td><td>Total floor area</td><td>Roads, water and drains, from too many people</td></tr>
+    <tr><td>Open space ratio (OSR)</td><td>Ground under the building</td><td>Air, rain soak-in, trees</td></tr>
+    <tr><td>Setbacks</td><td>How near the edges you build</td><td>Light, privacy, fire spread, road widening</td></tr>
+    <tr><td>Height from the road</td><td>Height near the street</td><td>Daylight in the street</td></tr>
+    <tr><td>High-rise rules</td><td>Tall buildings</td><td>Fire fighting and escape</td></tr>
+    <tr><td>Zone use rules</td><td>Building type and size</td><td>Homes, from factories and heavy traffic</td></tr>
+  </table></div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">3 · Quantity</span>
+    <h2>FAR sets a budget of floor area</h2>
+    <p>The <b>footprint</b> is the ground area under the building. Each floor has a floor area. Add the floor areas of all floors and you get the <b>gross floor area (GFA)</b>.</p>
+    <p><b>Floor area ratio (FAR)</b> = total floor area ÷ plot area. The Thai term is <span class="th">อัตราส่วนพื้นที่อาคารรวมต่อพื้นที่ดิน</span>.</p>
+    <p>Example: the sample plot is 1,968 m². If the zone FAR is 7, the maximum total floor area is 7 × 1,968 = 13,776 m². You can use this budget as 8 floors of 1,722 m², or as 28 floors of 492 m². FAR allows both. The other rules set the shape.</p>
+    <p><b>Bonus.</b> The plan gives up to 20% more FAR for low-cost housing, a public park, public parking near some stations, rain-water storage on the plot, or a certified green building. At FAR 7 the maximum is 8.4.</p>
+    <p><b>What counts.</b> The Bangkok plan counts the floor area of every storey of every building on the plot. Indoor parking floors count, so a podium of parking also uses the FAR budget. Parking on open ground is not floor area. The plan does not say how to count balconies. The building law (MR 33) counts them, so an early check should count them too.</p>
+  </div>
+  <div>
+    <svg class="mini" viewBox="0 0 480 220" aria-label="Three buildings with the same floor area">
+      <line x1="10" y1="200" x2="470" y2="200" stroke="currentColor" stroke-width="2"/>
+      <rect x="30" y="140" width="140" height="60" fill="var(--zone)"/>
+      <rect x="220" y="80" width="70" height="120" fill="var(--zone)"/>
+      <rect x="350" y="20" width="35" height="180" fill="var(--zone)"/>
+      <g stroke="var(--bg)" stroke-width="1.5">
+        <line x1="30" y1="170" x2="170" y2="170"/>
+        <line x1="220" y1="110" x2="290" y2="110"/><line x1="220" y1="140" x2="290" y2="140"/><line x1="220" y1="170" x2="290" y2="170"/>
+        <line x1="350" y1="50" x2="385" y2="50"/><line x1="350" y1="80" x2="385" y2="80"/><line x1="350" y1="110" x2="385" y2="110"/><line x1="350" y1="140" x2="385" y2="140"/><line x1="350" y1="170" x2="385" y2="170"/>
+      </g>
+    </svg>
+    <p class="note">Three buildings with the same total floor area. They have 2 wide floors, 4 medium floors and 6 narrow floors. FAR allows all three.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">4 · Open ground</span>
+    <h2>In Bangkok, open space grows with floor area</h2>
+    <p><b>Open space</b> is ground with no building on it. The Bangkok city plan sets an <b>open space ratio (OSR)</b> <span class="th">(อัตราส่วนของที่ว่างต่อพื้นที่อาคารรวม)</span>. OSR = open space ÷ total floor area.</p>
+    <p>Many cities set open space as a part of the <em>plot</em>. Bangkok sets it as a part of the <em>floor area</em>. So each new floor needs more open ground. If you add floors, the footprint must get smaller.</p>
+    <p>Example: the total floor area is 13,776 m² and OSR is 4.5%. The plot must then have at least 620 m² of open ground. The sample plot is 1,968 m², so the footprint can be at most 1,348 m². At least half of this open ground must be soil where water can soak in and trees can grow.</p>
+    <p>The building law adds a second open-space rule with a different base. For a residential building, at least <b>30% of the land</b> must stay open (Bangkok ordinance cl. 52; MR 33 cl. 6 for high-rises). For the sample plot, that is 590 m². A design must pass both rules. The larger requirement controls.</p>
+    <p>To find the rule that controls, compare the two amounts. OSR needs OSR × floor area. The 30% rule needs 0.3 × plot area. With OSR 4.5%, OSR controls only when the FAR you use is more than 0.3 ÷ 0.045 ≈ 6.7. Below that, the 30% rule controls. Set the footprint to 100% above and see it fail.</p>
+  </div>
+  <div>
+    <svg class="mini" viewBox="0 0 480 200" aria-label="Footprint shrinks as floors increase">
+      <rect x="20" y="20" width="200" height="160" fill="var(--zonet)" stroke="var(--zone)" stroke-width="2"/>
+      <rect x="45" y="40" width="150" height="120" fill="var(--zone)"/>
+      <rect x="260" y="20" width="200" height="160" fill="var(--zonet)" stroke="var(--zone)" stroke-width="2"/>
+      <rect x="300" y="55" width="120" height="90" fill="var(--zone)"/>
+    </svg>
+    <p class="note">Both drawings show the same plot. On the left, the building has few floors and a big footprint. On the right, the building has more floors. It needs more open ground, so its footprint is smaller.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">5 · Shape: edges</span>
+    <h2>Setbacks move each edge of the plot inward</h2>
+    <p>A <b>setback</b> <span class="th">(ระยะร่น)</span> is a minimum distance between the building and a line: the road, the side boundary or the rear boundary. Move each edge of the plot inward by its setback. The smaller polygon that remains is the <b>buildable area</b>.</p>
+    <p>Each edge can have a different distance. The road edge uses rules based on road width. The other edges use rules based on building height and on windows. In the plan above, change the road width or the floors. The hatched strip changes.</p>
+    <p>For a polygon this is an <b>inward offset</b>, edge by edge. On a plot with an inward corner (a concave plot), the simple method on this page gives wrong shapes. A real tool needs a polygon-offset library that handles concave plots.</p>
+  </div>
+  <div class="scroll"><table id="sbt"></table></div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">6 · Shape: height</span>
+    <h2>The road sets a sloped height limit</h2>
+    <p>Stand on the far side of the road. Draw a line that rises 2 m for each 1 m it goes across. No point of the building can go above that line. The law says that the height at any point must not be more than 2 × the horizontal distance from that point to the far side of the nearest public road.</p>
+    <p>A wide road starts the line farther away, so the front of the building can go higher. To go higher on a narrow road, move the upper floors back from the road. This is why the upper floors of many towers are farther back than the lower floors.</p>
+    <p>A second limit is a threshold, not a slope. At <b>23 m</b>, measured from the ground to the roof deck, a building becomes a <b>high-rise</b> <span class="th">(อาคารสูง)</span>. Then it needs: 6 m clear from every boundary and road, a 6 m fire-truck road around it, at least 12 m of frontage, and a public road at least 10 m wide (18 m above 30,000 m²). On a small plot, these rules can use most of the land.</p>
+    <p>This is why many Bangkok condos have 8 floors of about 2.8 m. That keeps the roof deck just under 23 m.</p>
+  </div>
+  <div>
+    <svg class="mini" viewBox="0 0 480 260" aria-label="Section: the 2 to 1 height line from the far side of the road, and a building that steps back under it">
+      <rect x="20" y="230" width="60" height="9" fill="var(--road)"/>
+      <line x1="10" y1="230" x2="470" y2="230" stroke="currentColor" stroke-width="2"/>
+      <rect x="86" y="110" width="214" height="120" fill="var(--zone)"/>
+      <rect x="120" y="40" width="140" height="70" fill="var(--zone)"/>
+      <g stroke="var(--bg)" stroke-width="1.5">
+        <line x1="86" y1="200" x2="300" y2="200"/><line x1="86" y1="170" x2="300" y2="170"/><line x1="86" y1="140" x2="300" y2="140"/>
+        <line x1="120" y1="75" x2="260" y2="75"/>
+      </g>
+      <line x1="20" y1="230" x2="130" y2="10" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5"/>
+      <text x="136" y="22" font-size="14" fill="var(--red)">2 : 1 limit</text>
+      <text x="268" y="62" font-size="13" fill="var(--mute)">upper floors step back</text>
+      <text x="50" y="255" font-size="13" text-anchor="middle" fill="var(--mute)">road 10 m</text>    </svg>
+    <p class="note">The drawing uses the same scale up and across. The red line starts at the far side of the road and rises 2 m for each 1 m. The upper floors step back to stay under it.</p>
+    <p class="note">In the section above, the red dashed line is this 2 : 1 limit. The grey dashed line is the 23 m threshold. Set 12 floors on a 6 m road and see the checklist fail.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">7 · Building type</span>
+    <h2>The building type changes the rules</h2>
+    <p>A <b>condominium</b> <span class="th">(อาคารชุด)</span> is a building with units, and each unit has its own owner. The law sorts buildings by use and by size. Each size step adds rules. The zone also bans some types, or allows them only on a wide road.</p>
+    <p>So the tool must know the building type before it can show the rules. A condo of 9,000 m² and a condo of 11,000 m² on the same plot can have different road-width rules.</p>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Threshold</th><th>Value</th><th>Effect</th></tr>
+    <tr><td>Large building</td><td class="n">&gt; 2,000 m²</td><td>Road setback rules, parking per 120 m² (also ≥ 15 m tall and &gt; 1,000 m²)</td></tr>
+    <tr><td>EIA report</td><td class="n">80 units or 4,000 m²</td><td>Environmental study before the permit. It adds time and cost.</td></tr>
+    <tr><td>High-rise</td><td class="n">≥ 23 m</td><td>6 m clearances, fire road, 12 m frontage, road ≥ 10 m</td></tr>
+    <tr><td>Extra-large building</td><td class="n">≥ 10,000 m²</td><td>The high-rise rules, at any height</td></tr>
+    <tr><td>Very large</td><td class="n">&gt; 30,000 m²</td><td>Road ≥ 18 m wide</td></tr>
+  </table></div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">8 · Two layers of law</span>
+    <h2>Two sets of rules apply, and you use the stricter one</h2>
+    <div class="law">
+      <div class="card"><b>Town planning</b><span class="th">ผังเมือง</span><p>The Bangkok Comprehensive Plan (2013) divides the city map into coloured zones. It decides <em>what</em> you may build and <em>how much</em>: allowed types, FAR, OSR and road-width conditions.</p></div>
+      <div class="card"><b>Building control</b><span class="th">ควบคุมอาคาร</span><p>The Building Control Act (1979), its ministerial regulations (No. 33, No. 55) and the Bangkok ordinance (2001) decide <em>shape and safety</em>: setbacks, heights, windows, fire access, parking.</p></div>
+    </div>
+    <p>When two rules limit the same thing, use the stricter one.</p>
+  </div>
+  <div>
+    <p class="warn"><b>A decision to write down.</b> A new (4th) Bangkok plan is in draft. Its public display closed on 9 November 2026 with about 5,000 petitions. The Nation (10 November 2026) expects it to come into force in late 2027. The 2013 plan is still the law today. A March 2026 amendment changed only factory and medical uses. The tool should use the 2013 plan and say so.</p>
+    <h3>The zone ladder (2013 plan)</h3>
+    <p class="note" style="margin-top:0">The colour on the city map gives the zone. Denser zones allow more floor area and need less open space per m² of floor.</p>
+    <div class="scroll"><table>
+      <tr><th>Zone</th><th>Map colour</th><th class="n">FAR</th><th class="n">OSR</th></tr>
+      <tr><td>ย.1–ย.4 low-density housing</td><td>Yellow</td><td class="n">1 – 3</td><td class="n">40% – 10%</td></tr>
+      <tr><td>ย.5–ย.7 medium-density housing</td><td>Orange</td><td class="n">4 – 5</td><td class="n">7.5% – 6%</td></tr>
+      <tr><td>ย.8 / ย.9 / ย.10 high-density housing</td><td>Brown</td><td class="n">6 / 7 / 8</td><td class="n">5 / 4.5 / 4%</td></tr>
+      <tr><td>พ.1–พ.5 commercial</td><td>Red</td><td class="n">5 – 10</td><td class="n">6% – 3%</td></tr>
+    </table></div>
+  </div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">9 · Designs</span>
+    <h2>A design is a choice inside the allowed space</h2>
+    <p>The <b>allowed space</b> (also "building envelope") is the largest shape the rules permit. It usually holds much more floor area than FAR allows. So a design is one shape inside the envelope. A good design uses most of the FAR budget and keeps the open space that the rules need.</p>
+    <p>An early design is a <b>massing</b>. A massing is a set of simple blocks that show size and shape, with no details. Common condo forms are a slab (a long bar), a tower on a podium (a low base under a slim tower), an L-shape and two towers.</p>
+    <p>A good massing follows these limits:</p>
+    <ul>
+      <li><b>Floor height.</b> A residential floor in a Bangkok tower is about 3.0 m. In a low-rise condo it is about 2.8 m. The lobby floor is taller.</li>
+      <li><b>Depth.</b> A residential wing about 12–18 m deep lets daylight and air reach each room.</li>
+      <li><b>Sellable area.</b> Only about 55–67% of the total floor area is sellable units. The rest is corridors, lifts, walls and parking.</li>
+      <li><b>Parking.</b> In Bangkok, each unit of 60 m² or more needs 1 space. A large building also needs at least 1 space per 120 m² of floor area. Indoor parking counts toward FAR.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>A pass/fail checklist</h3>
+    <p>For each design, the tool measures a value and compares it with the limit. Example: the sample plot on a 6 m soi, a 1,300 m² footprint, 7 floors of 3.0 m. The building is taller than 8 m, so its front must be 6 m from the road centre. That is 3 m from the road edge.</p>
+    <div class="scroll"><table>
+      <tr><th>Check</th><th class="n">Design</th><th class="n">Limit</th><th></th></tr>
+      <tr><td>Total floor area</td><td class="n">9,100 m²</td><td class="n">≤ 13,776 m²</td><td><span class="chip pass">Pass</span></td></tr>
+      <tr><td>Open ground (OSR 4.5%)</td><td class="n">668 m²</td><td class="n">≥ 410 m²</td><td><span class="chip pass">Pass</span></td></tr>
+      <tr><td>Open ground (30% of land)</td><td class="n">668 m²</td><td class="n">≥ 590 m²</td><td><span class="chip pass">Pass</span></td></tr>
+      <tr><td>Height at front (2 : 1)</td><td class="n">21.0 m</td><td class="n">≤ 18.0 m</td><td><span class="chip fail">Fail</span></td></tr>
+    </table></div>
+    <p class="note">On a narrow soi, even a low building can fail the road slope. To fix it, remove the top floor or move it back from the road.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">10 · The tool</span>
+    <h2>What a good solution must do</h2>
+    <ol class="flow">
+      <li><b>Input.</b> Draw the plot on a map. Mark the edge that faces the road. Give the road width and the building type.</li>
+      <li><b>Rules.</b> Look up the zone rules. Show each value with its source clause.</li>
+      <li><b>Allowed space.</b> Move each edge inward by its setback. Then cut the shape with the road slope and the height limits. Show each rule as its own layer.</li>
+      <li><b>Designs.</b> Make at least two massings inside the space. Use most of the FAR budget and keep the required open space.</li>
+      <li><b>Numbers.</b> List the area of each floor. The floors must add up to the total, and the total must pass FAR and OSR.</li>
+      <li><b>Site.</b> Show the plot in 3D among the real buildings and roads.</li>
+      <li><b>Live.</b> Each change updates everything at once, with no reload.</li>
+    </ol>
+  </div>
+  <div>
+    <h3>How the reviewers may try to break it</h3>
+    <ul>
+      <li>A plot with an inward corner, or a very thin plot.</li>
+      <li>A plot too small for any building after setbacks.</li>
+      <li>A road too narrow for a condo or a high-rise.</li>
+      <li>A corner plot with two roads.</li>
+      <li>An outline that crosses itself.</li>
+      <li>More floors than the road slope allows.</li>
+      <li>A total floor area in the table that does not match the 3D model.</li>
+    </ul>
+    <h3>Where this page's model is too simple</h3>
+    <ul>
+      <li>It offsets convex plots only.</li>
+      <li>It has one road edge and flat ground.</li>
+      <li>It uses one floor height and no parking floors.</li>
+      <li>It has the พ.3 road rule, but not the rail-station exception or the FAR bonuses.</li>
+      <li>It does not check frontage length, the fire road loop, parking or the corner and two-road cases.</li>
+      <li>It does not use the plan's green overlay map. Some plots must keep a planting strip along a listed road or a waterway, or keep land for flood water.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="step">
+  <div>
+    <span class="num">Check yourself</span>
+    <h2>Predict, then open the answer</h2>
+    <p>Plot: 1,600 m² (1 rai). Zone: FAR 7, OSR 4.5%. Design: 800 m² footprint, 14 floors of 3.0 m each. The road is 12 m wide. The building front is 6 m back from the road edge. Which checks pass, and which fail?</p>
+    <details><summary>Answer</summary>
+      <p><b>FAR.</b> The total floor area is 800 × 14 = 11,200 m². The limit is 7 × 1,600 = 11,200 m². Pass, with no spare floor area.</p>
+      <p><b>OSR.</b> The open ground is 1,600 − 800 = 800 m². The rule needs 4.5% × 11,200 = 504 m². Pass.</p>
+      <p><b>30% of land.</b> The rule needs 30% × 1,600 = 480 m². The plot has 800 m² open. Pass.</p>
+      <p><b>High-rise.</b> The height is 14 × 3.0 = 42 m. This is 23 m or more, so the building is a high-rise. The road is 12 m wide, which is at least 10 m. The front is 6 m back. Pass, if the sides also have 6 m clear.</p>
+      <p><b>Road slope.</b> The limit at the front is 2 × (12 + 6) = 36 m. The building is 42 m tall. Fail.</p>
+      <p>The total floor area can pass while the shape fails. To fix it, move the top floors farther back from the road, or use fewer floors on a larger footprint.</p>
+    </details>
+  </div>
+  <div>
+    <details open><summary>Glossary</summary>
+      <table>
+        <tr><td><b>Plot / parcel</b></td><td>Land inside one legal boundary.</td></tr>
+        <tr><td><b>Frontage</b></td><td>The plot edge on a road.</td></tr>
+        <tr><td><b>Setback</b> <span class="th">ระยะร่น</span></td><td>Minimum gap from a road or a boundary.</td></tr>
+        <tr><td><b>Buildable area</b></td><td>The plot after setbacks.</td></tr>
+        <tr><td><b>Footprint</b></td><td>Ground area under the building.</td></tr>
+        <tr><td><b>GFA</b></td><td>Total area of all floors.</td></tr>
+        <tr><td><b>NSA</b></td><td>The sellable part of the GFA.</td></tr>
+        <tr><td><b>FAR</b></td><td>GFA ÷ plot area.</td></tr>
+        <tr><td><b>OSR</b></td><td>Open ground ÷ GFA (Bangkok).</td></tr>
+        <tr><td><b>Envelope</b></td><td>The largest 3D shape the rules allow.</td></tr>
+        <tr><td><b>Massing</b></td><td>A simple block model of a design.</td></tr>
+        <tr><td><b>Podium</b></td><td>A low, wide base under a tower.</td></tr>
+        <tr><td><b>High-rise</b> <span class="th">อาคารสูง</span></td><td>A building 23 m or taller.</td></tr>
+      </table>
+    </details>
+  </div>
+</div>
+
+<div class="step" id="sources">
+  <div>
+    <span class="num">Sources</span>
+    <h2>Where the facts come from</h2>
+    <p class="note">Tags: <span class="tag v">primary</span> read in the law text · <span class="tag s">secondary</span> from news or firms · <span class="tag c">conflict</span> sources disagree.</p>
+    <ul id="src"></ul>
+  </div>
+  <div></div>
+</div>
+
+</div>
+</main>
+
+<script>
+{
+const P=[[0,0],[46,0],[50,30],[30,44],[-4,36]];
+const FTF=3.0;
+const ZONES={
+  y8:{n:'ย.8 high-density residential (brown)',far:6,osr:.05},
+  y9:{n:'ย.9 high-density residential (brown)',far:7,osr:.045},
+  y10:{n:'ย.10 high-density residential (brown)',far:8,osr:.04},
+  p3:{n:'พ.3 city commercial centre (red)',far:7,osr:.045,road:G=>G>10000?30:G>5000?16:0}
+};
+const front=(W,H)=>{let s=0;const big=H>8;if(W<10&&big)s=6-W/2;else if(W<6)s=3-W/2;else if(big)s=W<=20?W/10:2;if(H>=23)s=Math.max(s,6);return Math.max(s,0)};
+const side=H=>H>=23?6:H>9?3:2;
+const SOURCES=[
+  ['Bangkok Comprehensive Plan B.E. 2556 (Royal Gazette): FAR and OSR definitions cl. 4, zone limits cl. 8–32, พ.3 condo road rule cl. 20, FAR bonuses cl. 51–57','https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf','v'],
+  ['Partial amendment of the 2013 plan, 13 March 2026 (factories and medical uses only)','https://download.asa.or.th/03media/04law/cpa/bb69-bma.pdf','v'],
+  ['4th plan revision: about 5,000 petitions, in force forecast late 2027 (Nation, 10 Nov 2026)','https://www.nationthailand.com/business/property/40073336','c'],
+  ['Ministerial Regulation No. 55 (consolidated): road setbacks cl. 41, 2 : 1 road rule cl. 44, side gaps cl. 50, open space cl. 33','https://download.asa.or.th/03media/04law/cba/mr/mr43-55-upd68.pdf','v'],
+  ['Ministerial Regulation No. 33 (consolidated): high-rise 23 m, extra-large 10,000 m², fire road, 6 m clearance','https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf','v'],
+  ['Ministerial Regulation No. 50: high-rise frontage 12 m, road 10 m or 18 m, open space 30% of site','https://www.baanwan.go.th/www/file/law/file7.52.pdf','v'],
+  ['Bangkok Building Control Ordinance B.E. 2544: road setbacks cl. 50, open space cl. 52, parking cl. 83–85','https://webportal.bangkok.go.th/public/user_files_editor/76/law/y07.pdf','v'],
+  ['EIA thresholds for condominiums (ONEP legal compilation)','https://www.onep.go.th/wp-content/uploads/2024/11/eiathailand2567.pdf','v'],
+  ['Thai land units (National Statistical Office field manual)','https://pathumthani.nso.go.th/images/ITA/A.pdf#page=67','v'],
+  ['Floor heights and areas of a Bangkok tower (EIA filing, Life Phahon-Ladprao)','https://eia.onep.go.th/services/web//doc/download-eia-file?id=26316#page=153','s'],
+  ['Public display of the draft 4th plan, 10 Aug – 9 Nov 2026 (BMA)','https://plan4bangkok.com/process/','v']
+];
+const $=id=>document.getElementById(id);
+const st={zone:'y9',road:12,floors:7,cov:70};
+const area=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+const centroid=p=>{let x=0,y=0,a=0;for(let i=0;i<p.length;i++){const u=p[i],v=p[(i+1)%p.length],c=u[0]*v[1]-v[0]*u[1];a+=c;x+=(u[0]+v[0])*c;y+=(u[1]+v[1])*c}return[x/(3*a),y/(3*a)]};
+const clip=(poly,n,k)=>{const o=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=n[0]*a[0]+n[1]*a[1]-k,db=n[0]*b[0]+n[1]*b[1]-k;if(da>=0)o.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);o.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}return o};
+const inset=(p,d)=>{let q=p.slice();for(let i=0;i<p.length&&q.length>2;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),n=[-dy/L,dx/L];q=clip(q,n,n[0]*a[0]+n[1]*a[1]+d[i])}return q.length>2&&area(q)>1?q:[]};
+const span=(p,x)=>{const ys=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])ys.push(a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0]))}return ys.length?[Math.min(...ys),Math.max(...ys)]:null};
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+const rng=a=>{const w=Math.round(a/4),r=Math.floor(w/400),g=Math.floor(w%400/100);return r+'-'+g+'-'+(w%100)};
+const XC=centroid(P)[0];
+let M;
+function model(){
+  const z=ZONES[st.zone],H=st.floors*FTF,W=st.road,fr=front(W,H),sd=side(H);
+  const bu=inset(P,P.map((_,i)=>i===0?fr:sd)),A=area(P);
+  let fp=[];
+  if(bu.length){const c=centroid(bu),f=Math.sqrt(st.cov/100);fp=bu.map(v=>[c[0]+(v[0]-c[0])*f,c[1]+(v[1]-c[1])*f])}
+  const Af=fp.length?area(fp):0,G=Af*st.floors,gap=fp.length?Math.min(...fp.map(v=>v[1])):0;
+  return{z,H,W,fr,sd,bu,fp,A,Ab:bu.length?area(bu):0,Af,G,gap,lim:2*(W+gap)};
+}
+function checks(m){
+  const hr=m.H>=23;
+  return[
+    ['Fits inside the setbacks',m.fp.length?'yes':'no space','',m.fp.length>0],
+    ['Total floor area (FAR '+m.z.far+')',fmt(m.G)+' m²','≤ '+fmt(m.z.far*m.A)+' m²',m.G<=m.z.far*m.A],
+    ['Open ground, city plan (OSR '+(m.z.osr*100).toFixed(1)+'% of floor area)',fmt(m.A-m.Af)+' m²','≥ '+fmt(m.z.osr*m.G)+' m²',m.A-m.Af>=m.z.osr*m.G],
+    ['Open ground, building law (30% of land)',fmt(m.A-m.Af)+' m²','≥ '+fmt(.3*m.A)+' m²',m.A-m.Af>=.3*m.A],
+    ['Height under the road slope (2 : 1)',m.H.toFixed(1)+' m','≤ '+m.lim.toFixed(1)+' m',m.H<=m.lim],
+    ['High-rise road width',hr?m.W+' m road':'below 23 m',hr?'≥ '+(m.G>30000?18:10)+' m':'',hr?m.W>=(m.G>30000?18:10):null],
+    (()=>{const z=m.z;if(!z.road)return['Zone road rule for a condo','none in this zone','',null];const r=z.road(m.G);return['Zone road rule for a condo',r?m.W+' m road':'5,000 m² or less',r?'≥ '+r+' m, or rail ≤ 500 m':'',r?m.W>=r:null]})()
+  ];
+}
+function table(m){
+  const rows=[
+    ['Plot area',fmt(m.A)+' m² ('+rng(m.A)+')'],['Road setback',m.fr.toFixed(1)+' m'],['Side and rear setback',m.sd+' m'],
+    ['Buildable area',fmt(m.Ab)+' m²'],['Footprint',fmt(m.Af)+' m²'],['Height',m.H.toFixed(1)+' m'],['Total floor area',fmt(m.G)+' m²'],['FAR used',(m.G/m.A).toFixed(2)+' of '+m.z.far]
+  ];
+  let h='<tr><th colspan="2">Numbers</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>').join('');
+  h+='<tr><th colspan="2">Checklist</th></tr>'+checks(m).map(c=>{const k=c[3]===null?'na':c[3]?'pass':'fail',t=c[3]===null?'N/A':c[3]?'Pass':'Fail';return'<tr><td>'+c[0]+(c[2]?' <span class="note">'+c[2]+'</span>':'')+'</td><td class="n">'+c[1]+' <span class="chip '+k+'">'+t+'</span></td></tr>'}).join('');
+  $('out').innerHTML=h;
+}
+const NS='http://www.w3.org/2000/svg';
+function drawPlan(m){
+  const s=$('plan'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs)-6,x1=Math.max(...xs)+6,y0=-m.W-3,y1=Math.max(...ys)+4,pad=34;
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0)),ox=(W-k*(x1-x0))/2,oy=(H-k*(y1-y0))/2+8;
+  const X=x=>(ox+(x-x0)*k).toFixed(1),Y=y=>(H-oy-(y-y0)*k+8).toFixed(1);
+  const d=p=>p.length?'M'+p.map(v=>X(v[0])+' '+Y(v[1])).join('L')+'Z':'';
+  const sp=span(P,XC);
+  s.innerHTML='<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--zone)" stroke-width="1.2"/></pattern></defs>'
+  +'<rect x="'+X(x0)+'" y="'+Y(0)+'" width="'+(k*(x1-x0)).toFixed(1)+'" height="'+(k*m.W).toFixed(1)+'" fill="var(--road)"/>'
+  +'<line x1="'+X(x0)+'" x2="'+X(x1)+'" y1="'+Y(-m.W/2)+'" y2="'+Y(-m.W/2)+'" stroke="var(--bg)" stroke-width="2" stroke-dasharray="10 8"/>'
+  +'<text x="'+X(x0+2)+'" y="'+(+Y(-m.W/2)+5)+'" font-size="14" fill="var(--ink)">Road, '+m.W+' m</text>'
+  +'<path d="'+d(P)+'" fill="var(--zonet)" stroke="var(--zone)" stroke-width="2"/>'
+  +(m.bu.length?'<path d="'+d(P)+d(m.bu)+'" fill="url(#hat)" fill-rule="evenodd" opacity=".55"/><path d="'+d(m.bu)+'" fill="none" stroke="var(--env)" stroke-width="2" stroke-dasharray="6 4"/>':'<path d="'+d(P)+'" fill="url(#hat)" opacity=".55"/>')
+  +(m.fp.length?'<path d="'+d(m.fp)+'" fill="var(--zone)"/>':'')
+  +(sp?'<line x1="'+X(XC)+'" x2="'+X(XC)+'" y1="'+Y(sp[0]-m.W-1)+'" y2="'+Y(sp[1]+2)+'" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 4"/><text x="'+(+X(XC)+6)+'" y="'+(+Y(sp[1]+2)+4)+'" font-size="13" fill="var(--mute)">A</text>':'')
+  +(m.fp.length?'':'<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" font-size="15" font-weight="600" fill="var(--red)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">No buildable area left</text>');
+}
+function drawSec(m){
+  const s=$('sec'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const pl=span(P,XC),bu=m.bu.length?span(m.bu,XC):null,fp=m.fp.length?span(m.fp,XC):null;
+  const u1=m.W+pl[1]+3,top=Math.max(m.H*1.2,30),L=40,R=14,T=34,B=36;
+  const k=Math.min((W-L-R)/u1,(H-T-B)/top),ox=L+((W-L-R)-k*u1)/2,gy=H-B-((H-T-B)-k*top)/2;
+  const X=u=>(ox+u*k).toFixed(1),Y=h=>(gy-h*k).toFixed(1);
+  let g='';
+  for(let h=0;h<=top;h+=(top>80?20:10))g+='<line x1="'+X(0)+'" x2="'+X(u1)+'" y1="'+Y(h)+'" y2="'+Y(h)+'" stroke="var(--line)"/><text x="'+(+X(0)-6)+'" y="'+(+Y(h)+4)+'" text-anchor="end" font-size="13" fill="var(--mute)">'+h+'</text>';
+  g+='<rect x="'+X(0)+'" y="'+gy+'" width="'+(k*m.W).toFixed(1)+'" height="7" fill="var(--road)"/><text x="'+X(m.W/2)+'" y="'+(gy+24)+'" text-anchor="middle" font-size="13" fill="var(--mute)">road</text>';
+  g+='<line x1="'+X(m.W)+'" x2="'+X(m.W+pl[1])+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--zone)" stroke-width="5"/><text x="'+X(m.W+pl[1]/2)+'" y="'+(gy+24)+'" text-anchor="middle" font-size="13" fill="var(--mute)">plot</text>';
+  if(bu){const a=m.W+bu[0],b=m.W+bu[1],pts=[[a,0],[a,Math.min(2*a,top)]];if(2*a<top){if(top/2<b)pts.push([top/2,top],[b,top]);else pts.push([b,2*b])}else pts.push([b,top]);pts.push([b,0]);
+    g+='<path d="M'+pts.map(p=>X(p[0])+' '+Y(p[1])).join('L')+'Z" fill="color-mix(in srgb,var(--env) 12%,transparent)" stroke="var(--env)" stroke-width="2" stroke-dasharray="6 4"/>'}
+  if(23<top){const r=+X(u1),out=W-r>150;g+='<line x1="'+X(0)+'" x2="'+X(u1)+'" y1="'+Y(23)+'" y2="'+Y(23)+'" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="8 5"/><text x="'+(out?r+6:r)+'" y="'+(out?+Y(23)+4:+Y(23)-6)+'" text-anchor="'+(out?'start':'end')+'" font-size="13" fill="var(--mute)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">23 m high-rise line</text>'}
+  if(fp){const bad=m.H>m.lim;g+='<rect x="'+X(m.W+fp[0])+'" y="'+Y(m.H)+'" width="'+(k*(fp[1]-fp[0])).toFixed(1)+'" height="'+(k*m.H).toFixed(1)+'" fill="var(--zone)" stroke="'+(bad?'var(--red)':'none')+'" stroke-width="2"/>';
+    if(k*FTF>4)for(let f=1;f<st.floors;f++)g+='<line x1="'+X(m.W+fp[0])+'" x2="'+X(m.W+fp[1])+'" y1="'+Y(f*FTF)+'" y2="'+Y(f*FTF)+'" stroke="var(--bg)" stroke-width="1" opacity=".6"/>';
+    g+='<text x="'+X(m.W+(fp[0]+fp[1])/2)+'" y="'+(+Y(m.H)-8)+'" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">'+m.H.toFixed(1)+' m</text>'}
+  {const xe=Math.min(top/2,u1),ex=+X(xe),fit=ex+90<W;g+='<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(xe)+'" y2="'+Y(2*xe)+'" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5"/><text x="'+(fit?ex+6:ex-6)+'" y="'+(+Y(2*xe)+14)+'" text-anchor="'+(fit?'start':'end')+'" font-size="13" fill="var(--red)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">2 : 1 limit</text>'}
+  g+='<line x1="'+X(0)+'" x2="'+X(u1)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-width="1.5"/>';
+  s.innerHTML=g;
+}
+function setb(){
+  $('sbt').innerHTML='<tr><th>Case</th><th>Minimum distance</th><th>Clause</th></tr>'+[
+    ['Road under 6 m, any building','3 m from road centre','MR 55 cl. 41'],
+    ['Road under 10 m, building over 2 floors or 8 m, or large','6 m from road centre','MR 55 cl. 41, BKK cl. 50'],
+    ['Road 10–20 m, same buildings','1/10 of road width, from road edge','MR 55 cl. 41'],
+    ['Road over 20 m, same buildings','2 m from road edge','MR 55 cl. 41'],
+    ['Windows or balconies, building up to 9 m','2 m from boundary','MR 55 cl. 50'],
+    ['Windows or balconies, 9–23 m','3 m from boundary','MR 55 cl. 50'],
+    ['High-rise, or 10,000 m² or more','6 m from boundaries and roads, plus a 6 m fire road around','MR 33 cl. 3–4']
+  ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="note">'+r[2]+'</td></tr>').join('');
+}
+function render(){
+  M=model();
+  $('zo').textContent=M.z.n.split(' ')[0];$('ro').textContent=st.road+' m';$('fo').textContent=st.floors+' ('+M.H.toFixed(1)+' m)';$('co').textContent=st.cov+'%';
+  table(M);drawPlan(M);drawSec(M);
+}
+$('zone').innerHTML=Object.entries(ZONES).map(([k,z])=>'<option value="'+k+'">'+z.n+' (FAR '+z.far+', OSR '+(z.osr*100)+'%)</option>').join('');
+$('zone').value=st.zone;
+$('zone').addEventListener('change',e=>{st.zone=e.target.value;render()});
+['road','floors','cov'].forEach(id=>$(id).addEventListener('input',e=>{st[id]=+e.target.value;render()}));
+$('src').innerHTML=SOURCES.map(s=>'<li><a href="'+s[1]+'">'+s[0]+'</a> <span class="tag '+s[2]+'">'+({v:'primary',s:'secondary',c:'conflict'})[s[2]]+'</span></li>').join('');
+setb();
+const ro=new ResizeObserver(()=>{if(M){drawPlan(M);drawSec(M)}});
+ro.observe($('planbox'));ro.observe($('secbox'));
+render();
+}
+</script>

@@ -1,0 +1,5 @@
+duckdb==2.0.1
+ezdxf==1.4.5
+Pillow==12.3.0
+pyproj==3.8.0
+shapely==2.2.0

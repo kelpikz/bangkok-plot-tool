@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bangkok zoning data and overlay</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-muted: #f1f3f5;
+      --text: #1b1f23;
+      --text-muted: #495057;
+      --border: #d0d7de;
+      --accent: #0b5c46;
+      --accent-soft: #e6f4ef;
+      --warn-soft: #fff4e5;
+      --warn-border: #b35c00;
+      --link: #0969da;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-muted: #1f2630;
+        --text: #e6edf3;
+        --text-muted: #9da7b3;
+        --border: #30363d;
+        --accent: #3fb984;
+        --accent-soft: #132a22;
+        --warn-soft: #2b1d0e;
+        --warn-border: #f0883e;
+        --link: #58a6ff;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 70ch;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    h2 {
+      margin: 32px 0 12px;
+      font-size: 1.3rem;
+      line-height: 1.3;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 1.05rem;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    a {
+      color: var(--link);
+      overflow-wrap: anywhere;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background-color: var(--surface-muted);
+      padding: 1px 4px;
+      border-radius: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .callout {
+      background-color: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .callout-warn {
+      background-color: var(--warn-soft);
+      border-left-color: var(--warn-border);
+      margin-top: 14px;
+    }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 14px 0 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: var(--surface-muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      background-color: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .badge-in {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-check {
+      background-color: var(--warn-soft);
+      color: var(--warn-border);
+    }
+
+    figure {
+      margin: 0 0 20px;
+      padding: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    footer p {
+      margin: 0 0 6px;
+    }
+
+    footer p:last-child {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bangkok zoning data and overlay</h1>
+      <p class="subtitle">This report covers source audits, proof-of-concept tests, and the 3D overlay pipeline as of 8 December 2026.</p>
+    </header>
+
+    <section aria-labelledby="short-answer">
+      <h2 id="short-answer">Short answer</h2>
+      <div class="callout">
+        <p>Use the official Bangkok Metropolitan Administration, BMA, ArcGIS server at <code>cpudgiapp.bangkok.go.th</code> as the single zoning source. Bake a static copy of those files for the browser. The server needs no login. It gives 607 polygons for the 2013 in-force plan and 4,653 records for the 4th-revision draft. Those two layers cover 99.30% and 99.63% of the BMA area. Zone edges match the printed draft PDF within a 4.13 m median. No service states a licence, so the app must credit BMA, mark the data as reference only, and get written reuse terms before release.</p>
+        <p>Supporting layers need user confirmation because BMA road widths change the rule class on 30.0% of tested roads. Height-control polygons hold no numeric limits, and Bangkok has no open parcel dataset. The offline pipeline repairs invalid polygons and simplifies shared edges at 2 m for display. It splits full geometry into spatial shards for RBush and Turf lookups. On the map, zone fills draw under the 3D building layer and labels sit above buildings. In POC Z4, both plans drew below 479 Silom buildings with 0 errors. Cold load took 3,053.6 ms for 2013 and 3,777.7 ms for the draft. Warm plot lookups took 116.5 ms. In POC Z6, Thai and English search on the citywide 3D map ranked 29 of 30 queries first, put 30 of 30 in the top five, and rendered 3D views in all 50 districts.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="shortlist">
+      <h2 id="shortlist">Shortlist of sources</h2>
+      <p>Four source groups pass the proof-of-concept checks. The printed PDF works as a check only. Four other routes fail or add no data.</p>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Owner</th>
+              <th>What it gives</th>
+              <th>Measured quality</th>
+              <th>Licence</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>BMA 2013 plan, <code>BMAGI_Planing</code> layers 1, 4, 5, 7, 8</td>
+              <td>Government, BMA</td>
+              <td>In-force land use, open space, and planned roads</td>
+              <td>It holds 607 valid polygons. They cover 99.30% of BMA. Of 500 checked ratios, 496 match the law.</td>
+              <td>None stated, reference only</td>
+              <td><span class="badge badge-in">In</span></td>
+            </tr>
+            <tr>
+              <td>BMA 4th revision draft, <code>Plan4BKK</code> 90-day display service</td>
+              <td>Government, BMA</td>
+              <td>Draft land use, open space, and planned-road areas</td>
+              <td>It holds 4,653 records with 4,624 valid polygons. They cover 99.63% of BMA. Of 139 interior points, 138 match the PDF.</td>
+              <td>None stated, reference only</td>
+              <td><span class="badge badge-in">In</span></td>
+            </tr>
+            <tr>
+              <td>BMA <code>ROAD_BMA</code> layers 0 and 1, DOL <code>BMA_Property2566</code> layer 7</td>
+              <td>Government, BMA and Department of Lands</td>
+              <td>Recorded road widths and 12,399 public-way polygons</td>
+              <td>It shows a 0.80 m median gap on 40 roads. Of those 40 roads, 30.0% cross rule thresholds.</td>
+              <td>None stated, reference only</td>
+              <td><span class="badge badge-in">In</span></td>
+            </tr>
+            <tr>
+              <td>BMA <code>BMAGI_Planing</code> layer 2, BMA stations and boundaries, OpenStreetMap stations</td>
+              <td>Government BMA, community OpenStreetMap</td>
+              <td>Height-control flags, 180 subdistricts in 50 districts, and rail station platforms</td>
+              <td>BMA gives 147 ordinance polygons and 211 stations. OpenStreetMap adds 149 stations and 143 platforms.</td>
+              <td>BMA unstated, OpenStreetMap ODbL 1.0</td>
+              <td><span class="badge badge-in">In</span></td>
+            </tr>
+            <tr>
+              <td>Official 90-day draft PDF map</td>
+              <td>Government, BMA</td>
+              <td>A1 raster land-use map at 400 pixels per inch and 1:75,000 legend scale</td>
+              <td>A grid fit measures 4.04 m 2D root-mean-square error. Direct edges match vectors within 4.13 m. The PDF has no georeference.</td>
+              <td>Public display</td>
+              <td><span class="badge badge-check">Check only</span></td>
+            </tr>
+            <tr>
+              <td><code>data.go.th</code> and <code>gdcatalog.go.th</code></td>
+              <td>Government, national portals</td>
+              <td>Catalog links for <code>BDCTL_POLYGON</code> and provincial lists</td>
+              <td>The links point back to the same BMA server. They add no new Bangkok polygons.</td>
+              <td>Portals blocked automated licence reads</td>
+              <td><span class="badge">Out</span></td>
+            </tr>
+            <tr>
+              <td>ArcGIS Online Bangkok zoning JPEGs</td>
+              <td>Non-government, community upload</td>
+              <td>Two georeferenced sheet pictures with legend</td>
+              <td>Resolution is about 16 m per pixel. Colour mixing loses sub-zone floor area ratio and open space ratio.</td>
+              <td>Uploader labelled them information only</td>
+              <td><span class="badge">Out</span></td>
+            </tr>
+            <tr>
+              <td>Real-estate portals, HDX, Kaggle, Open Development Mekong, theses</td>
+              <td>Non-government, public and academic</td>
+              <td>Public sites checked for independent Bangkok zoning vectors</td>
+              <td>We found zero Bangkok zoning polygons.</td>
+              <td>Not applicable</td>
+              <td><span class="badge">Out</span></td>
+            </tr>
+            <tr>
+              <td>OpenStreetMap <code>width</code> and Overture <code>width_rules</code></td>
+              <td>Non-government, OpenStreetMap and Overture Maps</td>
+              <td>Crowd-mapped and open street width tags</td>
+              <td>OpenStreetMap tags cover 0.25% of drivable BMA ways. Overture width rules cover 0.34%.</td>
+              <td>ODbL 1.0</td>
+              <td><span class="badge">Out</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="zoning-data">
+      <h2 id="zoning-data">Zoning data</h2>
+
+      <h3>BMA ArcGIS server</h3>
+      <p>The BMA server at <a href="https://cpudgiapp.bangkok.go.th/arcgis/rest/services">cpudgiapp.bangkok.go.th</a> runs ArcGIS Server 11.5 across 25 folders. It needs no login. The server stores source layers in WGS 84 UTM 47N, EPSG:32647, and returns <code>/query</code> GeoJSON in EPSG:4326. In POC Z3, live browser fetches from <code>file://</code> and a local HTTP origin passed CORS checks with 0 errors. From <code>file://</code>, five <code>/query</code> calls returned 85 features, or 778,893 bytes, in a 307.0 ms median. All 40 <code>MapServer/export</code> raster tiles returned HTTP 200 in a 486.1 ms median. Over HTTP, those same calls took 273.7 ms and 453.3 ms.</p>
+      <p>Do not query BMA live in production. The server echoes any origin with <code>Access-Control-Allow-Credentials: true</code> and gives no uptime promise. BMA can tighten CORS rules without warning. ArcGIS <code>export</code> tiles also draw duplicate zone labels inside large blocks because each 256 by 256 pixel tile renders labels on its own. Two older BMA hosts, <code>bmagis.bangkok.go.th</code> and <code>data.bangkok.go.th</code>, reset connections from India. A test from a Thai IP address must check whether those hosts are down or geo-blocked. Across eight matching layers in <code>GI_Platform/BMAGI_Planing</code> and <code>GI_Platform/BMAGI_Planing_2024</code>, all 1,183 geometries and shared attributes match by <code>OBJECTID</code>. However, standard queries on the 2024 service return null geometry on six layers.</p>
+
+      <h3>2013 plan versus 2026 draft</h3>
+      <p>Layer 1 of the <a href="https://cpudgiapp.bangkok.go.th/arcgis/rest/services/GI_Platform/BMAGI_Planing/MapServer">2013 in-force service</a> stays law until the 4th revision takes effect. <a href="https://policywatch.thaipbs.or.th/article/agriculture-68">Thai Public Policy Watch</a> reports that the 4th revision should take effect in late 2027. BMA displayed the draft from 10 August to 9 November 2026 on <a href="https://plan4bangkok.com/process/">plan4bangkok.com</a> and in layer 7 of its 90-day <code>Plan4BKK</code> service dated 18 August 2026. POC Z2 fetched both snapshots on 8 December 2026.</p>
+      <p>The two plans use different zone schemes. The 2013 layer has 607 polygons across 28 zone values. Those values are <code>ก.1</code> to <code>ก.5</code>, <code>พ.1</code> to <code>พ.5</code>, <code>ย.1</code> to <code>ย.10</code>, <code>ศ.1</code> to <code>ศ.2</code>, <code>ส.</code>, <code>อ.1</code> to <code>อ.3</code>, <code>ทหาร</code>, and <code>ขาว</code>. The draft has 4,653 records across 37 values. Those values are <code>ก.1</code> to <code>ก.2</code>, <code>พ.1</code> to <code>พ.8</code>, <code>ย.1</code> to <code>ย.15</code>, <code>อ.1</code> to <code>อ.3</code>, <code>ส.</code>, <code>ทห.</code>, <code>ขก.</code>, <code>อก.</code>, <code>ถนน</code>, <code>ถนนเดิมขยาย</code>, <code>ถนนโครงการ</code>, <code>ทางรถไฟ</code>, and <code>น้ำ</code>. It cuts 3,844 road, rail, and water polygons out of the blocks. It also drops the <code>ศ.</code> prefix.</p>
+      <p>A zone code means nothing without its plan version. At five test points across Bangkok, the floor area ratio, FAR, stays the same in both plans. Meanwhile, the open space ratio, OSR, rises in the draft and zone codes shift upward. Every stored feature and rule lookup must carry both a plan version and a zone code.</p>
+
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Test point</th>
+              <th>Longitude, latitude</th>
+              <th>2013 zone, block, FAR, OSR</th>
+              <th>Draft zone, block, FAR, OSR</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Silom</td>
+              <td>100.52945, 13.72904</td>
+              <td><code>พ.5</code>, <code>พ.5-6</code>, 10, 3%</td>
+              <td><code>พ.8</code>, <code>พ.8-11</code>, 10, 3.5%</td>
+            </tr>
+            <tr>
+              <td>Sathorn</td>
+              <td>100.52570, 13.72259</td>
+              <td><code>พ.5</code>, <code>พ.5-6</code>, 10, 3%</td>
+              <td><code>พ.8</code>, <code>พ.8-11</code>, 10, 3.5%</td>
+            </tr>
+            <tr>
+              <td>Asok</td>
+              <td>100.55983, 13.73790</td>
+              <td><code>พ.5</code>, <code>พ.5-3</code>, 10, 3%</td>
+              <td><code>พ.8</code>, <code>พ.8-8</code>, 10, 3.5%</td>
+            </tr>
+            <tr>
+              <td>Bang Na</td>
+              <td>100.60870, 13.66935</td>
+              <td><code>พ.3</code>, <code>พ.3-41</code>, 7, 4.5%</td>
+              <td><code>พ.5</code>, <code>พ.5-48</code>, 7, 5.5%</td>
+            </tr>
+            <tr>
+              <td>Min Buri</td>
+              <td>100.72170, 13.81367</td>
+              <td><code>พ.3</code>, <code>พ.3-5</code>, 7, 4.5%</td>
+              <td><code>พ.5</code>, <code>พ.5-7</code>, 7, 5.5%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Coverage and geometry</h3>
+      <p>The BMA boundary from 180 subdistricts in 50 districts covers 1,576,545,610 m². Both zoning layers leave less than 1% of that area uncovered. All 607 source polygons in the 2013 plan pass GEOS validity checks and have 0 overlaps. The draft holds 38 invalid polygons. Shapely <code>make_valid</code> repaired 9 of them and kept 29 as null-geometry records where rings collapsed. Those 29 null records are 28 road polygons and 1 royal and military record. That repair leaves 4,624 valid mapped draft polygons. Across the full draft layer, 645 feature pairs overlap by 4.39 m² in 1,816 small pieces under 1 m² each. The draft outline layer covers 1,571,945,513 m² and differs from the administrative boundary by 7,152,160 m² across their combined area.</p>
+
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Measure</th>
+              <th>2013 in force</th>
+              <th>4th revision draft</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Source records</td>
+              <td>607</td>
+              <td>4,653, with 4,624 non-null valid</td>
+            </tr>
+            <tr>
+              <td>BMA area covered</td>
+              <td>1,565,494,055 m², or 99.30%</td>
+              <td>1,570,669,475 m², or 99.63%</td>
+            </tr>
+            <tr>
+              <td>Gaps inside BMA</td>
+              <td>11,051,555 m² in 651 pieces, 516 over 1 m²</td>
+              <td>5,876,135 m² in 2,295 pieces, 245 over 1 m²</td>
+            </tr>
+            <tr>
+              <td>Area outside BMA</td>
+              <td>324,648 m² in 651 pieces</td>
+              <td>1,276,032 m² in 546 pieces</td>
+            </tr>
+            <tr>
+              <td>Total overlap</td>
+              <td>0 m² in 0 pieces</td>
+              <td>4.39 m² in 1,816 pieces</td>
+            </tr>
+            <tr>
+              <td>Full GeoJSON bytes and gzip</td>
+              <td>7,318,838 raw, 2,648,303 gzip</td>
+              <td>33,277,827 raw, 11,231,652 gzip</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Road alignment</h3>
+      <p>POC Z2 measured zone edges within 50 m of five named <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> primary and trunk road centrelines sampled on 8 December 2026. Median edge distances range from 4.13 m to 8.27 m for 2013. For the draft, they range from 7.32 m to 10.30 m. Fitting a global shift of 1.97 m west and 0.15 m south changes the 2013 median from 6.43 m to 6.35 m. Fitting a global shift of 0.58 m west and 0.15 m north changes the draft median from 8.06 m to 7.96 m. Because a global shift removes almost none of the gap, those distances are road-edge widths rather than a datum offset.</p>
+
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Road</th>
+              <th>OpenStreetMap centrelines in BMA</th>
+              <th>2013 median and 90th percentile</th>
+              <th>Draft median and 90th percentile</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rama IV</td>
+              <td>24.08 km</td>
+              <td>4.35 m, 22.64 m</td>
+              <td>7.67 m, 25.65 m</td>
+            </tr>
+            <tr>
+              <td>Sukhumvit</td>
+              <td>25.08 km</td>
+              <td>7.71 m, 13.66 m</td>
+              <td>8.31 m, 19.64 m</td>
+            </tr>
+            <tr>
+              <td>Ratchadaphisek</td>
+              <td>50.90 km</td>
+              <td>8.27 m, 29.98 m</td>
+              <td>8.38 m, 35.28 m</td>
+            </tr>
+            <tr>
+              <td>Rama III</td>
+              <td>42.29 km</td>
+              <td>7.63 m, 27.66 m</td>
+              <td>10.30 m, 25.60 m</td>
+            </tr>
+            <tr>
+              <td>Charoen Krung</td>
+              <td>1.24 km</td>
+              <td>4.13 m, 15.08 m</td>
+              <td>7.32 m, 35.46 m</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>PDF cross-check</h3>
+      <p>POC Z3 checked the draft vectors against BMA's official A1 90-day draft PDF. The sheet prints datum WGS 84 UTM 47N and scale 1:75,000. On the A1 page, that scale measures about 1:106,100, or 6.74 m per pixel across 400 pixels-per-inch raster strips. Rasterising the PDF at 400 pixels per inch and fitting 16 printed 2 km grid ticks across a 6 km by 6 km central Bangkok window gave a 4.04 m two-dimensional root-mean-square error. An out-of-sample check on 25 grid ticks measured 4.12 m two-dimensional root-mean-square error.</p>
+      <p>Across 1,772 direct zone-to-zone edge points, vectors matched the printed PDF within a 4.13 m median and 16.18 m at the 90th percentile. Of those direct edge points, 80.0% lay within 10 m. Of 139 interior points at least 25 m inside a zone, 138 agreed on the zone class, or 99.3%. That agreement confirms zero misclassified blocks. Across all 200 random points, 167 agreed, or 83.5%. Across all coloured edges, the vectors showed a 23.76 m median offset. That larger gap happens because the 1:75,000 PDF widens major streets into 75 to 85 m white bands so labels fit inside. By contrast, the GIS vectors store true 25 to 40 m widths. Minor vector slivers still exist, such as <code>FID 882</code>, an 8,574 m² road sliver inside <code>พ.8-8</code> near Asok that does not appear on the PDF. The PDF carries no embedded georeference, so it works only as an independent check.</p>
+
+      <figure>
+        <img src="img/z3-overlay.jpg" alt="Georeferenced central Bangkok window of the 400 pixels-per-inch draft zoning PDF. Cyan outlines from BMA MapServer 7 polygons sit over red commercial, brown residential, and blue institutional blocks between Pathum Wan and Sathorn.">
+        <figcaption>In POC Z3, cyan outlines from the BMA online draft sit over the georeferenced 400 pixels-per-inch draft PDF in central Bangkok.</figcaption>
+      </figure>
+
+      <h3>FAR and OSR mismatches</h3>
+      <p>In the 2013 layer, 496 of 500 checked polygons match the statutory FAR and OSR table in the <a href="https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf">2013 Ministerial Regulation</a>. Four polygons hold wrong attribute values in the layer. The build script must read 2013 FAR and OSR from the legal rule table. It must keep <code>far_law</code> and <code>osr_law</code> null for the un-gazetted draft and warn when a polygon attribute differs from the law. We did not verify later post-2013 amendments in the layer.</p>
+
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>OBJECTID</th>
+              <th>Block</th>
+              <th>Layer FAR and OSR</th>
+              <th>Legal FAR and OSR</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>151</td>
+              <td><code>ศ.2</code></td>
+              <td>4, 75%</td>
+              <td>4, 7.5%</td>
+            </tr>
+            <tr>
+              <td>214</td>
+              <td><code>พ.3-16</code></td>
+              <td>8, 4%</td>
+              <td>7, 4.5%</td>
+            </tr>
+            <tr>
+              <td>234</td>
+              <td><code>พ.3-16</code></td>
+              <td>8, 4%</td>
+              <td>7, 4.5%</td>
+            </tr>
+            <tr>
+              <td>384</td>
+              <td><code>ย.9-4</code></td>
+              <td>6, 5%</td>
+              <td>7, 4.5%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Licence status</h3>
+      <p>Neither BMA service states a licence in its metadata, so <code>copyrightText</code> and descriptions are blank. On <code>data.go.th</code>, the related <code>BDCTL_POLYGON</code> entry lists no licence. That portal also blocked automated requests to read the Thai open-government licence page. Treat the BMA files as published for public display and reference only. Confirm redistribution terms with BMA before any public release of baked files. The app must credit the Bangkok Metropolitan Administration Department of City Planning and Urban Development. It must also name the plan version and state that the gazetted plan prevails. We did not verify the secondhand contact address <code>cpudgis@bangkok.go.th</code>.</p>
+    </section>
+
+    <section aria-labelledby="supporting-layers">
+      <h2 id="supporting-layers">Supporting layers</h2>
+      <p>Zoning density depends on street width, rail station distance, open-space strips, planned road widenings, and building-control ordinance areas. Most supporting geometry comes from BMA and the Department of Lands, DOL, while rail platforms come from OpenStreetMap.</p>
+
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Source</th>
+              <th>Inventory and quality</th>
+              <th>Use in app</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Road reserve width</td>
+              <td>BMA <code>ROAD/ROAD_BMA</code> layers 0 and 1</td>
+              <td>Layer 0 is 95.0% valid and layer 1 is 67.9% valid. The data has 75 invalid values and 33 border conflicts.</td>
+              <td>Editable default with source label and warning</td>
+            </tr>
+            <tr>
+              <td>Public-way polygons</td>
+              <td>DOL <code>BMA_Property2566</code> layer 7, <code>PBW_TYPE=1</code></td>
+              <td>It holds 12,399 public-way polygons. They show a 0.80 m median gap to BMA on 40 roads.</td>
+              <td>Cross-check width beside BMA value</td>
+            </tr>
+            <tr>
+              <td>Rail stations</td>
+              <td>OpenStreetMap Overpass and BMA <code>Basemap_2564_Public</code> layer 1</td>
+              <td>OpenStreetMap holds 149 stations and 143 platforms. BMA lists 211 stations, with 17 under construction.</td>
+              <td>OpenStreetMap for straight-line 500 m distance, BMA for status</td>
+            </tr>
+            <tr>
+              <td>Open space</td>
+              <td>2013 layers 7 and 8, draft layers 13, 14, 15</td>
+              <td>The 2013 plan has 129 areas and 79 lines. The draft has 365 parks, 101 roadside strips, and 47 waterfront areas.</td>
+              <td>Check <code>ล.2</code> roadside hits and warn user to check road annex</td>
+            </tr>
+            <tr>
+              <td>Planned roads</td>
+              <td>2013 layers 4 and 5, draft layer 24</td>
+              <td>The 2013 plan has 136 lines and 136 areas, and the draft has 96 areas. Widths range from 12 to 60 m.</td>
+              <td>Overlay planned right-of-way and ask the user to confirm</td>
+            </tr>
+            <tr>
+              <td>Height control</td>
+              <td>BMA <code>BMAGI_Planing</code> layer 2</td>
+              <td>It holds 147 polygons in 59 groups. All carry <code>UPDATE_YEAR</code> 2564 and no numeric limit field.</td>
+              <td>Flag 138 polygons, highlight 81 in types 1 and 2, and link to Gazette PDF</td>
+            </tr>
+            <tr>
+              <td>Parcels</td>
+              <td>None open</td>
+              <td>DOL GeoServer holds 5 layers. None contain plot boundaries.</td>
+              <td>User draws the plot</td>
+            </tr>
+            <tr>
+              <td>Boundaries and canals</td>
+              <td><code>Basemap_2564_Public</code> layer 19, <code>Thematic/Drainage</code> layer 6</td>
+              <td>Layer 19 has 180 subdistricts in 50 districts. Layer 6 has 3,496 canals with text-range widths.</td>
+              <td>Coverage checks, labels, and map context only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Road width</h3>
+      <p>Road width is the main failure risk in the zoning rules, so the user must confirm it. Open alternatives fail. OpenStreetMap <code>width</code> tags cover 0.25% of drivable BMA ways. Only 1 of 40 tested segments has a tag, Pramuan Road at a 4 m carriageway versus an 8.8 m BMA reserve. Overture Maps <code>width_rules</code> covers 0.34% of segments. OpenStreetMap <code>lanes</code> covers 52.5% of the 40-road sample, with 19 of 21 central roads tagged versus 2 of 19 outer roads. Lane counts cannot separate building-control classes because two-lane streets range from 7.0 m to 15.2 m.</p>
+      <p>BMA <code>ROAD/ROAD_BMA</code> holds 834 Public Works rows in layer 0. Layer 0 has 792 valid widths between 0 and 100 m, or 95.0%, plus 41 nulls and 1 invalid row at 1,625 m. Layer 1 holds 10,195 District Office rows. Layer 1 has 6,923 valid widths, or 67.9%, plus 3,198 nulls and 74 invalid rows. Seventy of those invalid rows are 0 m or below, and 4 exceed 100 m such as 300 m. Layer 0 also holds 98 duplicate rows on district borders. Nine pairs have one null width and one valid width. Thirty-three pairs conflict by more than 2 m, such as Ratchadaphisek at 40 m versus 100 m and Phahonyothin at 32 m versus 3.6 m. Filtering DOL <code>BMA_Property2566</code> layer 7 from 17,267 rows down to <code>PBW_TYPE=1</code> gives 12,399 public-way polygons. Those polygons cover 80.2% of valid layer 0 midpoints and 46.4% of valid layer 1 midpoints.</p>
+      <p>In POC Z5's 40-road benchmark, BMA <code>ROAD_WIDTH</code> and DOL three-transect medians had a 0.80 m median absolute difference. The mean difference was 3.55 m, the 90th percentile was 14.15 m, and the maximum was 28.78 m. Twenty-nine of 40 roads, or 72.5%, agreed within 2 m. However, 12 of 40 roads, or 30.0%, crossed a building-control threshold across 6, 10, 12, 16, 20, and 30 m. That share rises to 13 of 40, or 32.5%, under Ministerial Regulation 55 clause 41's strict greater-than-20 m bound. Four causes drove the disagreements. First, single carriageways conflicted with full corridors, such as Sathorn North at 17.5 m versus 46.28 m and Rama IV at 40.8 m versus 56.86 m. Second, BMA entries stored carriageway widths as right-of-way, such as Asok Montri at 13.5 m versus 21.74 m. Third, stale or planned BMA attributes differed from DOL sheets. Khlong 10-14 lists 12 m versus 30.23 m, and Khum Klao lists 30 m versus 20.30 m. Fourth, narrow Phra Nakhon lanes merged into wider DOL parcels.</p>
+      <p>Z5's client-side JavaScript and Turf lookup built an RBush index of 11,028 roads and 12,399 public-way polygons in 59.5 ms after a 556.0 ms load. Eight warm frontage lookups ran in 0.26 ms to 4.74 ms. The app must pre-fill <code>ROAD_WIDTH</code> as an editable default, show the DOL width beside it, and flag missing, invalid, conflicting, or mismatched values. The user must still confirm the legal width between land boundaries, the primary frontage, and the continuous access width.</p>
+
+      <h3>Stations, open space, and planned roads</h3>
+      <p>Clause 37 measures 500 m from the station platform boundary. POC Z4 used an OpenStreetMap Overpass snapshot of 149 station points and 143 platform points across 10 lines. Where OpenStreetMap lacks a mapped platform, the lookup uses the station or route stop point instead. Platform coverage varies across lines. BTS Sukhumvit has 36 of 37 platforms, BTS Silom has 10 of 14, BTS Gold has 3 of 3, Airport Rail Link has 5 of 7, MRT Blue has 16 of 38, MRT Purple has 1 of 3, MRT Pink has 1 of 20, SRT Light Red has 1 of 4, MRT Yellow has 0 of 18, and SRT Dark Red has 0 of 8. BMA <code>Basemap_2564_Public</code> layer 1 lists 211 stations and marks 17 Orange Line stations as under construction. Use OpenStreetMap for distance geometry, use BMA for construction status, and label the 500 m check as a straight-line distance. The comparison between the BMA and OpenStreetMap station layers remains open.</p>
+      <p>The 2013 open-space layers use <code>ล.1</code> to <code>ล.6</code> across 129 polygons in layer 7 and 79 lines in layer 8. The draft uses <code>ลน.</code>, <code>ลถ.</code>, and <code>ลม.</code> across 365 parks in layer 13, 101 roadside strips in layer 14, and 47 waterfront areas in layer 15. Z2 repaired one 2013 open-space polygon and one draft park. Z4 tests whether a plot crosses the mapped <code>ล.2</code> roadside line and draft roadside polygons. It also warns that nearby plots may still need a check against the 2013 Gazette road annex. Planned roads cover 136 lines with <code>TPL_WIDTH</code> and 136 areas with <code>TPP_WIDTH</code> in 2013, plus 96 areas with <code>RideofWay</code> in the draft. Those features store widths of 12, 16, 20, 30, 40, 50, and 60 m. Users must still confirm any adopted road-widening line under Ministerial Regulation 33 clause 3.</p>
+
+      <h3>Height-control areas, parcels, and boundaries</h3>
+      <p>BMA <code>BMAGI_Planing</code> layer 2 holds 147 ordinance polygons in 59 <code>BD_CODE</code> groups with <code>UPDATE_YEAR</code> 2564. The layer has no numeric height limit field. Every <code>BD_URL1</code> and <code>BD_URL2</code> link points to Royal Gazette PDFs on <code>ratchakitcha.soc.go.th</code>, which returned HTTP 403 behind a Cloudflare challenge that Z5 did not bypass. Research note <code>02-building-control.md</code> gave verified limits for only two of the five central Rattanakosin and riverside groups. Code <code>1.3</code>, Thonburi opposite Rattanakosin Area 2, caps qualifying dwellings at 16 m. Code <code>2.6</code> covers 45 m from both Chao Phraya banks. It caps height at 8 m from 3 to 15 m, and at 16 m from 15 to 45 m.</p>
+      <p>Do not alert on all 147 polygons. Nine polygons in <code>BD_TYPE</code> 7 cover 1,713.43 km². That includes <code>7.1</code> large retail across 1,575.90 km², which hits almost every plot in the city. Suppress <code>BD_TYPE</code> 7 unless the user picks large retail or signboards. Flag the remaining 138 polygons in types 1, 2, 3, 4, 5, 6, and 8. Highlight the 81 polygons in types 1 and 2, which cover 20.94 km² and 25.29 km², as primary height and conservation zones. Fix the <code>8.1</code> short-name label so it reads Lat Krabang and Prawet B.E. 2563 instead of signboard B.E. 2550, and link to the Gazette PDF for manual lookup. Airport obstacle surfaces are still a gap because Thai eAIP gives no GIS layer and Suvarnabhumi sits outside BMA.</p>
+      <p>No open parcel dataset exists for Bangkok. DOL GeoServer serves five layers and none contain plots, so the user draws the plot in the app. For administrative coverage and context, <code>Basemap_2564_Public</code> layer 19 gives 180 subdistricts in 50 districts. <code>Thematic/Drainage</code> layer 6 holds 3,496 canals with text-range widths and no legal water boundary.</p>
+    </section>
+
+    <section aria-labelledby="overlay-recipe">
+      <h2 id="overlay-recipe">Overlay on the 3D map</h2>
+
+      <h3>Pipeline steps</h3>
+      <ol>
+        <li><strong>Fetch once.</strong> Download both zoning plans and supporting layers from BMA with <code>/query?f=geojson&amp;outSR=4326</code> and save local snapshots. Run Shapely <code>make_valid</code> on invalid rings and keep collapsed draft slivers as null-geometry records.</li>
+        <li><strong>Normalise codes.</strong> Convert Thai digits to Arabic digits and store both the plan version and zone code on every polygon. Add a Latin style key beside the Thai label. Keep FAR and OSR values in a separate rule file using 2013 legal ratios with mismatch warnings.</li>
+        <li><strong>Reproject legacy files only.</strong> BMA planning layers come out in EPSG:4326 straight from WGS 84 UTM 47N. Apply a transform only to Indian 1975 files, EPSG:24047, with pinned operation <code>EPSG:1304</code>.</li>
+        <li><strong>Simplify for display.</strong> Simplify shared edges together in Mapshaper 0.8.21 at a 2 m tolerance, because per-feature simplification splits shared edges apart. Run Shapely repair after rounding. That step cuts the 2013 plan to 38,713 vertices and 244,389 gzip bytes. It cuts the draft from 11,231,652 gzip bytes to 189,952 vertices and 1,234,430 gzip bytes, with 0 invalid display polygons. Mapshaper flagged 82 draft edge intersections it could not repair.</li>
+        <li><strong>Shard for lookup.</strong> Never measure plots against simplified display polygons or clipped vector tiles. Keep all 5,231 valid full-detail lookup polygons, 607 for 2013 and 4,624 for the draft. Split them into 453 spatial shards, 202 for 2013 and 251 for the draft, and index the shards with RBush.</li>
+        <li><strong>Bake static.</strong> Ship versioned static GeoJSON and gzip files with the rule file, stations, road widths, and ordinance zones. At 244 KB and 1.23 MB gzipped, plain GeoJSON loads fast without PMTiles.</li>
+      </ol>
+
+      <h3>Draw order under buildings</h3>
+      <p>Insert zoning fills and outlines below the first 3D building extrusion layer, <code>building-3d</code>. Place Thai zone labels above buildings with Noto Sans Thai 5.3.1 so fills never paint over building walls and labels stay readable. Style fills from BMA's plan renderers and the 607 2013 <code>LUP_COLOUR</code> attributes. In POC Z4 on headless Edge 158.0.4370.61 at 1,440 by 900 pixels, both plans rendered under 479 Silom building features with 0 console, page, map, or request errors. The Silom orbit ran at 10.14 frames per second for 2013 and 10.29 frames per second for the draft under SwiftShader software rendering.</p>
+
+      <div class="callout callout-warn">
+        <p><strong>Datum warning.</strong> Pin <code>EPSG:1304</code>, not <code>EPSG:1812</code>. Indian 1975, EPSG:24047, sits about 450 m from WGS 84 in Bangkok. If a tool reads it as WGS 84, features shift about 330 m east and 300 m south. Leaving out <code>towgs84</code> shifted Silom by 585.08 m in Z1. At Silom coordinates 666040.789 E, 1517230.521 N, PROJ default onshore operation <code>EPSG:1812</code> gives a point 187.40 m away from <code>EPSG:1304</code>. That offset is 180.84 m east and 49.71 m south. By contrast, <code>EPSG:1304</code> and Thai community parameters agree within 1.08 m. BMA planning layers use native WGS 84 UTM 47N and need no shift. Z3 confirmed this with a 4.13 m match to the PDF. Apply pinned <code>EPSG:1304</code> only to Indian 1975 files such as the BMA map-sheet index, and check them against OpenStreetMap roads before use.</p>
+      </div>
+
+      <h3>Lookup method and timings</h3>
+      <p>When the user finishes or drags a plot, RBush finds overlapping shard boxes and fetches only matching shards. Turf then measures zone intersection areas, uncovered area, open-space hits, and straight-line distance to the nearest station platform or fallback point. In Z4, cold load to idle took 3,053.6 ms for 2013 and 3,777.7 ms for the draft. Plan load to idle took 1,009.0 ms for 2013 and 1,467.4 ms for the draft. Switching plans citywide took 755.2 ms.</p>
+      <p>The first lookup on a 3,348.20 m² Sathorn plot took 332.6 ms. It read 6 shards, 2 indexes, and the draft roadside layer, which held 583,543 gzip bytes. Under the 2013 plan, the plot split 82.45% in <code>พ.5-7</code> and 17.55% in <code>ย.10-11</code>. Under the draft, it split 82.45% in <code>พ.8-12</code> and 17.55% in <code>ย.15-11</code>, with 0.00 m² uncovered and Surasak BTS at 225.57 m. Warm lookups dropped to a 116.5 ms median, compared with 3.0 ms in Z1 on five local polygons. That gap shows shard fetching drives first-run delay.</p>
+
+      <figure>
+        <img src="img/z4-silom-pitch-60.jpg" alt="Tilted 60-degree MapLibre 3D view over Silom and Sathorn. Grey extruded buildings sit above red commercial and brown residential 2556 zoning fills, Thai road labels, and the explorer control panel.">
+        <figcaption>In POC Z4, 2556 zoning fills sit under 3D buildings in Silom at a 60-degree pitch.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/z4-whole-bma.jpg" alt="Citywide MapLibre view of Bangkok with all 607 mapped polygons of the 2556 in-force plan. Green rural, yellow low-density, orange medium-density, brown high-density, red commercial, and blue institutional zones appear with transit station dots.">
+        <figcaption>In POC Z4, the 2556 in-force plan shows all 607 mapped polygons across Bangkok.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/z4-plan-switch-draft.jpg" alt="Citywide MapLibre view of Bangkok after switching to the 2568 draft plan. It renders 4,624 mapped polygons with fine street, rail, and water corridors cut out across the city.">
+        <figcaption>In POC Z4, switching to the 2568 draft plan shows 4,624 mapped polygons across Bangkok.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/z4-straddling-plot.jpg" alt="MapLibre view in Sathorn of a drawn 3,348.2 square metre four-corner orange plot crossing red and brown zones. The side panel compares the 82.45% and 17.55% splits, FAR, OSR, and 225.57 m distance to Surasak BTS across both plans.">
+        <figcaption>In POC Z4, a 3,348.20 m² Sathorn plot crosses two zones and compares both plans.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="searchable-map">
+      <h2 id="searchable-map">Searchable 3D map of all Bangkok</h2>
+
+      <h3>POC Z6 search and citywide 3D checks</h3>
+      <p>POC Z6 adds Thai and English place search to the real-zoning 3D map for all of Bangkok. Choosing a result flies the camera to a pin and shows its zone in both the 2013 and draft plans. Over 30 test queries spread over BMA, Z6 ranked 29 of 30 first and 30 of 30 in the top five. Those 30 queries tested 10 landmarks, 10 streets, 5 stations, and 5 districts. Only Min Buri Market missed rank 1. It landed at rank 2 behind Min Buri Market MRT. All 30 selected pins returned a zone code in both plans.</p>
+      <p>Z6 merged official BMA names for 50 districts and 180 subdistricts into the A2 search core. It also added five sets of aliases and in-BMA points on Highway 34 and Charan Sanitwong Road. Both Thai queries and English queries returned 230 of 230 official divisions in the top five. At zoom 15.4 in an 800 by 600 pixel view per district, roads rendered in 50 of 50 districts. Labels rendered in 47 districts, and 3D buildings rendered in 47. Exact point lookup returned both a 2013 zone and a draft zone in all 50 districts. Six follow-up views at zoom 16.5 checked three district offices, Seacon Square in Prawet, Bang Kapi MRT, and Wongsakorn Market in Sai Mai. Together, roads, labels, and 3D buildings rendered in at least one view in 50 of 50 districts.</p>
+      <p>Headless Edge 158.0.4370.61 tested cold load at 1,440 by 900 pixels in a fresh browser context. Cold load ends when the map is idle and the search core is ready. For the 2013 plan, cold load took 3,562.0 ms and transferred 16,396,083 total bytes. That total includes 4,835,380 local bytes, 953,331 HTTPS bytes, and 10,607,372 replayed OpenFreeMap tile bytes. For the draft plan, cold load took 5,089.3 ms and transferred 17,937,066 total bytes. That total includes 6,375,837 local bytes, 953,857 HTTPS bytes, and 10,607,372 replayed tile bytes.</p>
+      <p>The first search, Grand Palace, showed core results in 144.1 ms. It finished in 1,579.3 ms while reading the 42,853,136-byte point-of-interest, POI, index file. The search engine spent 1.9 ms on that query, and the input waits 120 ms before querying. Across the other 29 queries, the median result time was 126.2 ms with the 120 ms debounce. Five-second orbits ran at a 60-degree pitch and zoom 16.6 under SwiftShader software rendering. Silom ran at 8.33 frames per second across 479 buildings, and Min Buri ran at 10.64 frames per second across 16 buildings. SwiftShader gives a lower bound for real hardware GPUs. All runs logged 0 console errors, 0 uncaught page errors, 0 map errors, 0 HTTP error responses, and 0 failed requests. The failed-request count excludes canceled requests.</p>
+      <p>Several search and basemap gaps stay open in Z6. The index still has no house-number search. Nearby duplicates, missing aliases, and wrong POI pins can still appear. Shared-name collisions such as Min Buri Market MRT ranking ahead of Min Buri Market also remain. OpenFreeMap extrudes mapped OpenStreetMap footprints and can show estimated heights, so missing footprints leave gaps outside central Bangkok.</p>
+
+      <figure>
+        <img src="img/z6-mahanakhon-search.jpg" alt="Tilted MapLibre 3D view over Silom and Sathorn in POC Z6. Grey extruded buildings stand above red commercial 2556 zoning fills. The left panel searches for King Power MahaNakhon in Thai, places a red pin, and compares zone พ.5-6 in 2556 with zone พ.8-11 in the 2568 draft.">
+        <figcaption>In POC Z6, searching for King Power MahaNakhon in Thai flies to its pin and compares both zoning plans.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="img/z6-min-buri-3d.jpg" alt="Tilted MapLibre 3D view over Min Buri in outer Bangkok in POC Z6. Grey 3D buildings including the Min Buri parking garage sit above red commercial and orange residential 2556 zoning fills. The left panel places a red pin at Min Buri MRT and compares zone พ.2-2 in 2556 with zone ส.-31 in the 2568 draft.">
+        <figcaption>In POC Z6, searching for Min Buri shows 3D buildings and both zoning plans in outer Bangkok.</figcaption>
+      </figure>
+
+      <h3>Earlier base-map choices</h3>
+      <p>The earlier base-map report picked MapLibre GL JS 6.21.0 at US$0 software cost. It used OpenFreeMap or a 43.10 MB Protomaps PMTiles basemap, plus Noto Sans Thai 5.3.1 for stacked Thai labels without extra plugins. Earlier tests rejected Google Photorealistic 3D Tiles because it showed flat aerial imagery across 10 of 11 Bangkok sites. Those tests also rejected GISTDA 3D because it blocked access behind an API key and gave no licence.</p>
+      <p>To fill missing building heights, the earlier report extruded 3,019,555 Overture Maps <code>2026-11-18.0</code> BMA footprints plus <code>building_part</code> records through a five-step height waterfall. That waterfall combines Overture Maps and OpenStreetMap tags, 3.2 m per floor, Google 2.5D Temporal positive-pixel medians, GHS-OBAT R2024A centroids, and area defaults. It reached 99.94% real-data fill in Silom and 99.97% in Bang Na, with 0.10 m median error across 13 towers. POC A2 built the earlier client-side search index with browser <code>Intl.Segmenter</code> Thai word splitting. That index held a 2.36 MB gzip core and 32.1 MB of lazy places. It scored 18 of 20 top-1 and 20 of 20 top-3 at a 0.10 ms median query time. Plot drawing and setbacks use <code>terra-draw</code> and <code>clipper2-js</code>.</p>
+    </section>
+
+    <section aria-labelledby="open-issues">
+      <h2 id="open-issues">Open issues and next steps</h2>
+      <ol>
+        <li>Ask the BMA Department of City Planning and Urban Development for written redistribution permission before publishing baked zoning files. Keep the "reference only" label in the user interface.</li>
+        <li>Probe <code>bmagis.bangkok.go.th</code> and <code>data.bangkok.go.th</code> from a Thai IP address to check whether they are offline or geo-blocked.</li>
+        <li>Compare the 211 stations in BMA <code>Basemap_2564_Public</code> layer 1 against the 149 OpenStreetMap stations. Map the missing platform polygons on the Yellow, Pink, and Red lines.</li>
+        <li>Extract numeric height and setback clauses from the Cloudflare-gated Royal Gazette PDFs through user links or manual review. Add airport obstacle surfaces if open GIS data becomes available. Keep the rule table separate from geometry so publishing the 4th revision in the Gazette updates one JSON file.</li>
+        <li>POC Z6 combined A2 search with the Z4 3D zoning map. Wire Z5's editable road-width lookup, DOL check, and 138-polygon ordinance alerts into the Z6 3D map user interface next. Verify the four 2013 FAR and OSR mismatches and any post-2013 Gazette amendments.</li>
+        <li>Add house-number search and tune ranking where stations outrank landmarks, such as Min Buri Market MRT ranking ahead of Min Buri Market. Fill missing 3D building footprints outside central Bangkok where OpenFreeMap lacks OpenStreetMap buildings.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="poc-index">
+      <h2 id="poc-index">POC index</h2>
+      <ul>
+        <li><strong>POC Z1.</strong> This test proved that MapLibre draws zoning polygons below 3D buildings with 3.0 ms RBush and Turf plot lookups. It also caught a 585.08 m shift if a transform leaves out <code>towgs84</code> on Indian 1975.</li>
+        <li><strong>POC Z2.</strong> This test fetched both full BMA plans and proved 99.30% and 99.63% BMA coverage with 4 to 10 m road-edge offsets. It also caught 38 invalid draft geometries and 4 legal FAR and OSR mismatches.</li>
+        <li><strong>POC Z3.</strong> This test checked draft vectors against the 400 pixels-per-inch A1 PDF to a 4.13 m direct edge median and 99.3% interior agreement. It also timed live browser CORS queries at 273.7 to 486.1 ms.</li>
+        <li><strong>POC Z4.</strong> This test drew both baked plans on the 3D Silom map under 479 buildings with 0 errors. It pinned <code>EPSG:1304</code> over <code>EPSG:1812</code> by 187.40 m and ran warm sharded lookups in 116.5 ms.</li>
+        <li><strong>POC Z5.</strong> This test compared BMA road width against DOL public-way polygons at a 0.80 m median gap with 30.0% rule-class flips. It also scoped height-control alerts to 138 of 147 polygons.</li>
+        <li><strong>POC Z6.</strong> This test added Thai and English search to the citywide 3D zoning map. It scored 29 of 30 top-1 and 30 of 30 top-5 across BMA, plus 230 of 230 official divisions. It checked streets, labels, and 3D buildings in all 50 districts with 0 errors. Under SwiftShader, Silom ran at 8.33 frames per second and Min Buri ran at 10.64 frames per second.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Bangkok Metropolitan Administration supplies the zoning data for reference only.</p>
+      <p>OpenStreetMap contributors, Protomaps, OpenFreeMap, and Overture Maps supply the map and search data.</p>
+    </footer>
+  </main>
+  <!-- Unslop pass: split 101 dense sentences and table cells into short one-idea sentences; rules applied most: Rule 28 (split dense sentences), Rule 29 (active voice), Rule 33 (whole sentences and spelled-out abbreviations), Rule 31 (plain words), Rule 14 (no mid-sentence colons), and Rule 13 (no dashes or parentheses). -->
+</body>
+</html>

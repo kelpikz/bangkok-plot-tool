@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plot gaps demo</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --muted-surface: #efede7;
+    --text: #1d1f21;
+    --muted: #5a5f66;
+    --border: #d9d6cc;
+    --accent: #0f6b52;
+    --accent-soft: #e3f1ec;
+    --focus: #1a73e8;
+    --road: #d5d8dc;
+    --gap: #eadbc6;
+    --allowed: #3a9a6a;
+    --red: #d62828;
+    --orange: #ee8a00;
+    --edge-road: #2f5d8a;
+    --edge-nb: #4a4f56;
+    --edge-c: #8a3fb0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121416;
+      --surface: #1b1e21;
+      --muted-surface: #24282c;
+      --text: #e8e6e1;
+      --muted: #a3a8ae;
+      --border: #33383d;
+      --accent: #4cc19a;
+      --accent-soft: #15302a;
+      --focus: #8ab4f8;
+      --road: #33383e;
+      --gap: #4a3b28;
+      --allowed: #3fae78;
+      --red: #ff5c5c;
+      --orange: #ffa94d;
+      --edge-road: #8bb8e8;
+      --edge-nb: #c3c7cc;
+      --edge-c: #d3a6f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  p { margin: 0 0 10px; }
+  ul { margin: 0 0 10px; padding-left: 22px; }
+  li { margin-bottom: 3px; }
+  a { color: var(--accent); }
+  .lead { color: var(--muted); max-width: 760px; }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+  @media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .canvas { padding: 8px; }
+  svg { display: block; width: 100%; height: auto; max-height: 76vh; touch-action: none; user-select: none; }
+  .road { fill: var(--road); }
+  .gap { fill: var(--gap); }
+  .allowed { fill: var(--allowed); fill-opacity: 0.75; }
+  .dot-red { fill: var(--red); }
+  .dot-orange { fill: var(--orange); }
+  .edge { stroke-width: 2.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .edge-road { stroke: var(--edge-road); }
+  .edge-nb { stroke: var(--edge-nb); }
+  .edge-c { stroke: var(--edge-c); stroke-dasharray: 4 3; }
+  .lbl { fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-linejoin: round; font-family: system-ui, sans-serif; }
+  .lbl-road { fill: var(--edge-road); font-weight: 600; }
+  .lbl-num { fill: var(--muted); }
+  .handle { fill: var(--surface); stroke: var(--text); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: grab; }
+  .handle:hover { fill: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); padding: 8px 8px 4px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--border); }
+  .field { margin-bottom: 14px; }
+  .field > .label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .scenarios { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scenarios button, .small-btn {
+    font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--muted-surface); color: var(--text);
+  }
+  .scenarios button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .methods label { display: block; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 6px; cursor: pointer; font-size: 0.9rem; }
+  .methods label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .methods .desc { display: block; color: var(--muted); font-size: 0.82rem; margin-left: 22px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="number"] { width: 80px; font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  .road-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9rem; }
+  .road-row span { flex: 1; }
+  .check { font-size: 0.9rem; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 0.92rem; margin: 0; }
+  .stats dt { color: var(--muted); }
+  .stats dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .stats .bad { color: var(--red); }
+  .stats .warn { color: var(--orange); }
+  .note { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 0.92rem; margin-top: 12px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #load-error { border-color: var(--red); }
+  #load-error[hidden] { display: none; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+</head>
+<body>
+<main>
+  <h1>Plot gaps demo</h1>
+  <p class="lead">A building must keep a gap from each side of its plot. Each side can need a different gap, and some gaps grow with height. This page tests three ways to calculate the floor that is left. Pick a plot shape, a way to calculate and a height. You can drag the corners of the plot. Write your notes in <a href="map-plan-discussion.html#s12">step 12 of the plan page</a>.</p>
+
+  <div class="box" id="load-error" hidden>
+    <p style="margin:0">The page could not load its geometry library from the internet. Connect to the internet and reload the page.</p>
+  </div>
+
+  <div class="layout">
+    <div class="box canvas">
+      <svg id="svg" role="img" aria-label="Plot drawing with the allowed floor area"><g id="scene"></g></svg>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--allowed)"></span>Floor allowed at this height</span>
+        <span><span class="sw" style="background:var(--gap)"></span>Gap (no building)</span>
+        <span><span class="sw" style="background:var(--road)"></span>Road</span>
+        <span><span class="sw" style="background:var(--red)"></span>Rule broken</span>
+        <span><span class="sw" style="background:var(--orange)"></span>Area lost</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="box">
+        <div class="field">
+          <span class="label">Plot shape</span>
+          <div class="scenarios" id="scenarios"></div>
+        </div>
+        <div class="field">
+          <span class="label">Way to calculate</span>
+          <div class="methods" role="radiogroup">
+            <label><input type="radio" name="method" value="single"> One gap everywhere
+              <span class="desc">Shrink the whole plot by the largest gap. Simple, but it wastes area.</span></label>
+            <label><input type="radio" name="method" value="sharp"> Own gap per side, sharp corners
+              <span class="desc">Move each side in by its own gap and join the lines. This is how an architect draws it.</span></label>
+            <label><input type="radio" name="method" value="exact" checked> Own gap per side, exact distance
+              <span class="desc">Remove every point that is too close to a side. This follows the words of the rules. Inner corners become round.</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="H">Building height: <span id="Hv"></span></label>
+          <input type="range" id="H" min="3" max="120" step="1">
+        </div>
+        <div class="field">
+          <label class="label" for="hf">Show the floor at height: <span id="hv"></span></label>
+          <input type="range" id="hf" min="0" max="120" step="0.5">
+        </div>
+        <div class="field">
+          <span class="label">Road widths</span>
+          <div id="roads"></div>
+        </div>
+        <div class="field" style="margin-bottom:0; display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+          <label class="check"><input type="checkbox" id="dots" checked> Show the check</label>
+          <button type="button" class="small-btn" id="reset">Reset the shape</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>Result</h2>
+        <dl class="stats" id="stats"></dl>
+        <div class="note" id="note"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Gap for each side</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Side</th><th>Type</th><th>Gap</th><th>Why</th></tr></thead>
+        <tbody id="gaps"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>How the check works</h2>
+    <p>The page tests a point every 0.5 m inside the plot. For each point it measures the distance to every side and compares it with that side's gap.</p>
+    <ul>
+      <li><span class="sw" style="background:var(--red)"></span>Red: the method allows building here, but the point is too close to a side. The method broke a rule.</li>
+      <li><span class="sw" style="background:var(--orange)"></span>Orange: the point is far enough from every side, so the rules allow building here, but the method removed it. The client loses this area.</li>
+    </ul>
+    <p style="margin:0">The check reads the rules literally: "at least this far from the side". If an officer reads a rule as "move the side line in", the round corners of the exact method are not allowed, and the sharp method is the right one.</p>
+  </div>
+
+  <div class="box">
+    <h2>The rules in this demo</h2>
+    <p>This is a simple version of the rules, to test the maths. The demo assumes a building over 2 storeys or 8 m.</p>
+    <ul>
+      <li>Road side, road under 10 m wide: at least 6 m from the road centre line. Road 10 to 20 m wide: one tenth of the road width. Road over 20 m wide: 2 m. (MR 55 cl. 41, Bangkok cl. 50)</li>
+      <li>Road slope: at any point, the height must be at most 2 times the distance to the far side of the road. So higher floors move back from the road. If two roads touch the plot, the demo uses the wider road. (MR 55 cl. 44 and cl. 46, Bangkok cl. 49)</li>
+      <li>Neighbour side with windows: 2 m if the building is 9 m or less, 3 m if it is taller. This uses the height of the whole building, not of the floor. (MR 55 cl. 50)</li>
+      <li>High-rise, 23 m or taller: 6 m from every neighbour side and road side. (MR 33 cl. 4)</li>
+      <li>Corner of two roads: a 4 m corner cut. The building may touch it, but not cross it. (MR 55 cl. 5, Bangkok cl. 51)</li>
+    </ul>
+    <p style="margin:0">Not in this demo: walls without windows, canals, the fire truck road, open space, floor area ratio, and Bangkok's own floor-by-floor reading of the 9 m rule (Bangkok cl. 54).</p>
+  </div>
+</main>
+
+<script>
+(() => {
+  const C = window.ClipperLib;
+  if (!C) { document.getElementById('load-error').hidden = false; return; }
+
+  const S = 1000; // Clipper works on integers: 1 unit = 1 mm
+  const $ = id => document.getElementById(id);
+  const fmt = v => (Math.round(v * 10) / 10).toLocaleString('en-US', {maximumFractionDigits: 1});
+  const fmtA = v => Math.round(v).toLocaleString('en-US');
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, k) => [a[0] * k, a[1] * k];
+  const len = a => Math.hypot(a[0], a[1]);
+  const toPath = pts => pts.map(([x, y]) => ({X: Math.round(x * S), Y: Math.round(y * S)}));
+  const signedArea = pts => pts.reduce((s, a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    return s + a[0] * b[1] - b[0] * a[1];
+  }, 0) / 2;
+  const areaOf = paths => Math.abs(paths.reduce((s, p) => s + C.Clipper.Area(p), 0)) / (S * S);
+
+  // Curved road side: 12 short sides on an arc
+  const arc = [];
+  {
+    const R = 42.5, cx = 18, cy = 38.5;
+    const a0 = Math.atan2(-cy, -cx), a1 = Math.atan2(-cy, 36 - cx);
+    for (let i = 0; i <= 12; i++) {
+      const a = a0 + (a1 - a0) * i / 12;
+      arc.push([+(cx + R * Math.cos(a)).toFixed(3), +(cy + R * Math.sin(a)).toFixed(3)]);
+    }
+  }
+
+  // Shapes in metres, corners in counter-clockwise order.
+  // edges: one letter per side. A or B = road, n = neighbour, c = corner cut.
+  const SCENARIOS = [
+    {id: 'rect', name: 'Rectangle', H: 60, h: 50, roads: {A: {name: 'Road A', width: 12}},
+      pts: [[0, 0], [24, 0], [24, 40], [0, 40]], edges: 'Annn',
+      note: 'The easy case. All three ways give almost the same floor. Move the floor height slider: above 36 m the road side moves back, because of the road slope rule.'},
+    {id: 'skew', name: 'Skewed', H: 15, h: 0, roads: {A: {name: 'Road A', width: 8}},
+      pts: [[0, 0], [30, 0], [36, 34], [4, 30]], edges: 'Annn',
+      note: 'No square corners. All corners point outward, so sharp corners and exact distance give the same floor.'},
+    {id: 'L', name: 'L-shape', H: 15, h: 0, roads: {A: {name: 'Road A', width: 16}},
+      pts: [[0, 0], [40, 0], [40, 18], [18, 18], [18, 40], [0, 40]], edges: 'Annnnn',
+      note: 'Look at the inner corner. Exact distance gives a round corner. Sharp corners cut a square there, so the client loses a little area (orange).'},
+    {id: 'narrow', name: 'Narrow', H: 12, h: 0, roads: {A: {name: 'Road A', width: 6}},
+      pts: [[0, 0], [8, 0], [8, 30], [0, 30]], edges: 'Annn',
+      note: 'A shophouse-type plot, 8 m wide. With a 3 m gap on each side, only 2 m is left. Make the building 9 m or lower: the gaps become 2 m. Make it 23 m or taller: nothing is left.'},
+    {id: 'tri', name: 'Triangle', H: 30, h: 0, roads: {A: {name: 'Road A', width: 20}},
+      pts: [[0, 0], [40, 0], [10, 35]], edges: 'Ann',
+      note: 'At a sharp corner the floor ends in a long thin point. The maths is correct, but no building can use that point.'},
+    {id: 'jog', name: 'Small step', H: 15, h: 0, roads: {A: {name: 'Road A', width: 10}},
+      pts: [[0, 0], [26, 0], [26, 18], [27.2, 18], [27.2, 40], [0, 40]], edges: 'Annnnn',
+      note: 'Real plots often have small steps from the land survey. Here one side has a 1.2 m step. Look at what each way does at the step.'},
+    {id: 'corner', name: 'Corner plot', H: 30, h: 0, roads: {A: {name: 'Road A', width: 30}, B: {name: 'Road B', width: 8}},
+      pts: [[0, 0], [27.17, 0], [30, 2.83], [30, 25], [0, 25]], edges: 'AcBnn',
+      note: 'Two roads. The 4 m corner cut is already in the shape. The slope rule uses only the wider road, so Road B never pushes the floor back. Go above 60 m to see the slope from Road A.'},
+    {id: 'curve', name: 'Curved road', H: 40, h: 40, roads: {A: {name: 'Road A', width: 12}},
+      pts: [...arc, [36, 30], [0, 30]], edges: 'A'.repeat(12) + 'nnn',
+      note: 'The road side is 12 short sides. The gap and the slope follow the curve. Sharp corners and exact distance agree, because the bends point outward.'},
+    {id: 'roadend', name: 'Road ends', H: 15, h: 0, roads: {A: {name: 'Road A', width: 16}},
+      pts: [[0, 0], [20, 0], [32, 0.3], [32, 30], [0, 30]], edges: 'Annnn',
+      note: 'The road stops part way along the front. The front line bends by only 1.4 degrees where the road side (1.6 m gap) meets a neighbour side (3 m gap). Try sharp corners here.'},
+  ];
+
+  function roadGap(W) {
+    if (W < 10) return Math.max(0, 6 - W / 2);
+    if (W <= 20) return W / 10;
+    return 2;
+  }
+
+  function gapsFor(st) {
+    const keys = Object.keys(st.roads);
+    const heightRoad = keys.reduce((a, b) => (st.roads[b].width > st.roads[a].width ? b : a), keys[0]);
+    return st.edges.split('').map(tag => {
+      if (tag === 'c') return {tag, kind: 'Corner cut', gap: 0, why: 'The building may touch the corner cut, but not cross it.'};
+      const options = [];
+      let kind;
+      if (tag === 'n') {
+        kind = 'Neighbour';
+        options.push(st.H <= 9
+          ? {gap: 2, why: 'Wall with windows, building 9 m or lower: 2 m'}
+          : {gap: 3, why: 'Wall with windows, building over 9 m: 3 m'});
+      } else {
+        const r = st.roads[tag], W = r.width;
+        kind = r.name;
+        options.push({gap: roadGap(W), why: W < 10
+          ? `Road under 10 m: 6 m from the road centre line`
+          : W <= 20 ? `Road 10 to 20 m: one tenth of the road width` : `Road over 20 m: 2 m`});
+        if (tag === heightRoad) options.push({gap: st.h / 2 - W, why: `Slope: at ${fmt(st.h)} m, at least ${fmt(st.h / 2)} m from the far side of the road`});
+      }
+      if (st.H >= 23) options.push({gap: 6, why: 'High-rise (23 m or taller): 6 m'});
+      const best = options.reduce((a, b) => (b.gap > a.gap ? b : a));
+      return {tag, kind, gap: best.gap, why: best.why};
+    });
+  }
+
+  function boolOp(type, subj, clip) {
+    const c = new C.Clipper();
+    c.AddPaths(subj, C.PolyType.ptSubject, true);
+    if (clip && clip.length) c.AddPaths(clip, C.PolyType.ptClip, true);
+    const out = new C.Paths();
+    c.Execute(type, out, C.PolyFillType.pftNonZero, C.PolyFillType.pftNonZero);
+    return out;
+  }
+  const union = paths => boolOp(C.ClipType.ctUnion, paths);
+  const minus = (a, b) => boolOp(C.ClipType.ctDifference, a, b);
+
+  // 1. One gap everywhere: shrink the plot by the largest gap
+  function singleAllowed(pts, g) {
+    const d = Math.max(...g);
+    const co = new C.ClipperOffset(100, 0.02 * S);
+    co.AddPaths(union([toPath(pts)]), C.JoinType.jtMiter, C.EndType.etClosedPolygon);
+    const sol = new C.Paths();
+    co.Execute(sol, -d * S);
+    return sol;
+  }
+
+  // 2. Own gap per side, sharp corners: each side cuts a strip whose ends
+  //    meet the neighbour sides' strips where the moved lines cross
+  function sharpAllowed(pts, g, sign) {
+    const n = pts.length;
+    const lines = pts.map((a, i) => {
+      const b = pts[(i + 1) % n], d = sub(b, a), L = len(d) || 1;
+      const N = mul([-d[1] / L, d[0] / L], sign);
+      return {p: add(a, mul(N, g[i])), d, N};
+    });
+    const W = pts.map((v, i) => {
+      const j = (i - 1 + n) % n, L1 = lines[j], L2 = lines[i];
+      const cr = L1.d[0] * L2.d[1] - L1.d[1] * L2.d[0];
+      if (Math.abs(cr) < 1e-3 * len(L1.d) * len(L2.d)) {
+        return add(v, mul(add(L1.N, L2.N), Math.max(g[i], g[j]) / 2));
+      }
+      const w = sub(L2.p, L1.p);
+      const t = (w[0] * L2.d[1] - w[1] * L2.d[0]) / cr;
+      return add(L1.p, mul(L1.d, t));
+    });
+    let cut = [];
+    for (let i = 0; i < n; i++) {
+      const strip = toPath([pts[i], pts[(i + 1) % n], W[(i + 1) % n], W[i]]);
+      cut.push(...union([strip]));
+    }
+    cut = union(cut);
+    return minus([toPath(pts)], cut);
+  }
+
+  // 3. Own gap per side, exact distance: remove everything within each side's gap
+  function exactAllowed(pts, g) {
+    const n = pts.length, cut = [];
+    for (let i = 0; i < n; i++) {
+      if (g[i] <= 1e-6) continue;
+      const co = new C.ClipperOffset(2, 0.02 * S);
+      co.AddPath(toPath([pts[i], pts[(i + 1) % n]]), C.JoinType.jtRound, C.EndType.etOpenRound);
+      const sol = new C.Paths();
+      co.Execute(sol, g[i] * S);
+      cut.push(...sol);
+    }
+    return minus([toPath(pts)], cut);
+  }
+
+  function distSeg(p, a, b) {
+    const d = sub(b, a), L2 = d[0] * d[0] + d[1] * d[1];
+    let t = L2 ? ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / L2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return len(sub(p, add(a, mul(d, t))));
+  }
+
+  function insideAll(paths, P) {
+    let w = 0;
+    for (const p of paths) {
+      if (C.Clipper.PointInPolygon(P, p) !== 0) w += C.Clipper.Area(p) > 0 ? 1 : -1;
+    }
+    return w > 0;
+  }
+
+  function check(pts, g, allowed) {
+    const n = pts.length, step = 0.5, tol = 0.15;
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const plot = toPath(pts);
+    const red = [], orange = [];
+    for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) {
+      for (let y = Math.min(...ys) + step / 2; y < Math.max(...ys); y += step) {
+        const P = {X: Math.round(x * S), Y: Math.round(y * S)};
+        if (C.Clipper.PointInPolygon(P, plot) !== 1) continue;
+        let tooClose = false, clear = true;
+        for (let i = 0; i < n; i++) {
+          const d = distSeg([x, y], pts[i], pts[(i + 1) % n]);
+          if (d < g[i] - tol) tooClose = true;
+          if (d < g[i] + tol) clear = false;
+        }
+        const inA = insideAll(allowed, P);
+        if (inA && tooClose) red.push([x, y]);
+        else if (!inA && clear) orange.push([x, y]);
+      }
+    }
+    return {red, orange, redArea: red.length * step * step, orangeArea: orange.length * step * step};
+  }
+
+  function compute(st) {
+    const sign = signedArea(st.pts) >= 0 ? 1 : -1;
+    const gaps = gapsFor(st);
+    const g = gaps.map(x => Math.max(0, x.gap));
+    let allowed;
+    if (st.method === 'single') allowed = singleAllowed(st.pts, g);
+    else if (st.method === 'sharp') allowed = sharpAllowed(st.pts, g, sign);
+    else allowed = exactAllowed(st.pts, g);
+    allowed = allowed.filter(p => Math.abs(C.Clipper.Area(p)) > 0.01 * S * S);
+    return {
+      gaps, g, allowed,
+      chk: check(st.pts, g, allowed),
+      plotArea: Math.abs(signedArea(st.pts)),
+      allowedArea: areaOf(allowed),
+      pieces: allowed.filter(p => C.Clipper.Area(p) > 0).length,
+      maxGap: Math.max(...g),
+    };
+  }
+
+  // ---------- page state and drawing ----------
+  const svg = $('svg'), scene = $('scene');
+  let state = null, view = null, dragI = -1, frame = 0;
+
+  function fitView() {
+    const {pts, edges, roads} = state, n = pts.length;
+    const sign = signedArea(pts) >= 0 ? 1 : -1;
+    const all = pts.slice();
+    edges.split('').forEach((t, i) => {
+      if (!roads[t]) return;
+      const a = pts[i], b = pts[(i + 1) % n], d = sub(b, a), L = len(d) || 1;
+      const out = mul([-d[1] / L, d[0] / L], -sign * roads[t].width);
+      all.push(add(a, out), add(b, out));
+    });
+    const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const span = Math.max(maxX - minX, maxY - minY);
+    const m = span * 0.05;
+    view = {span};
+    svg.setAttribute('viewBox', `${(minX - m).toFixed(2)} ${(-maxY - m).toFixed(2)} ${(maxX - minX + 2 * m).toFixed(2)} ${(maxY - minY + 2 * m).toFixed(2)}`);
+  }
+
+  const P = ([x, y]) => `${x.toFixed(3)},${(-y).toFixed(3)}`;
+  const pathD = paths => paths.map(p => 'M' + p.map(q => `${(q.X / S).toFixed(3)},${(-q.Y / S).toFixed(3)}`).join('L') + 'Z').join('');
+  const dotPath = (dots, cls) => dots.length
+    ? `<path class="${cls}" d="${dots.map(([x, y]) => `M${(x - 0.2).toFixed(2)},${(-y - 0.2).toFixed(2)}h0.4v0.4h-0.4z`).join('')}"/>`
+    : '';
+
+  function draw(res) {
+    const {pts, edges, roads} = state, n = pts.length, tags = edges.split('');
+    const sign = signedArea(pts) >= 0 ? 1 : -1;
+    const fs = view.span * 0.027;
+    const text = (p, s, cls = '') => `<text class="lbl ${cls}" x="${p[0].toFixed(2)}" y="${(-p[1]).toFixed(2)}" font-size="${fs.toFixed(2)}" stroke-width="${(fs * 0.22).toFixed(2)}" text-anchor="middle" dominant-baseline="middle">${s}</text>`;
+    const normal = i => {
+      const a = pts[i], b = pts[(i + 1) % n], d = sub(b, a), L = len(d) || 1;
+      return {a, b, L, mid: mul(add(a, b), 0.5), N: mul([-d[1] / L, d[0] / L], sign)};
+    };
+    let out = '';
+    tags.forEach((t, i) => {
+      if (!roads[t]) return;
+      const {a, b, N} = normal(i), o = mul(N, -roads[t].width);
+      out += `<polygon class="road" points="${[a, b, add(b, o), add(a, o)].map(P).join(' ')}"/>`;
+    });
+    out += `<polygon class="gap" points="${pts.map(P).join(' ')}"/>`;
+    if (res.allowed.length) out += `<path class="allowed" fill-rule="evenodd" d="${pathD(res.allowed)}"/>`;
+    if ($('dots').checked) out += dotPath(res.chk.orange, 'dot-orange') + dotPath(res.chk.red, 'dot-red');
+    tags.forEach((t, i) => {
+      const {a, b} = normal(i);
+      const cls = t === 'n' ? 'edge-nb' : t === 'c' ? 'edge-c' : 'edge-road';
+      out += `<line class="edge ${cls}" x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}"/>`;
+    });
+    // Road names on the longest side of each road
+    for (const key of Object.keys(roads)) {
+      let best = -1, bestL = 0;
+      tags.forEach((t, i) => { if (t === key && normal(i).L > bestL) { best = i; bestL = normal(i).L; } });
+      if (best < 0) continue;
+      const {mid, N} = normal(best);
+      out += text(add(mid, mul(N, -roads[key].width / 2)), `${roads[key].name} · ${fmt(roads[key].width)} m`, 'lbl-road');
+    }
+    // Side numbers and gap sizes on the longer sides
+    tags.forEach((t, i) => {
+      const {mid, N, L} = normal(i);
+      if (L < view.span * 0.12) return;
+      const side = Math.abs(N[0]); // 1 on a vertical side, where wide text needs more room
+      if (!roads[t]) out += text(add(mid, mul(N, -fs * (0.9 + 1.8 * side))), `side ${i + 1}`, 'lbl-num');
+      const gap = res.g[i];
+      if (gap > 0) out += text(add(mid, mul(N, Math.max(gap / 2, fs * (0.8 + 0.6 * side)))), `${fmt(gap)} m`);
+    });
+    const r = view.span * 0.013;
+    pts.forEach((p, i) => { out += `<circle class="handle" data-i="${i}" cx="${p[0]}" cy="${-p[1]}" r="${r.toFixed(2)}"><title>Drag corner ${i + 1}</title></circle>`; });
+    scene.innerHTML = out;
+  }
+
+  function showStats(res) {
+    const pct = res.plotArea ? res.allowedArea / res.plotArea * 100 : 0;
+    const rows = [
+      ['Plot area', `${fmtA(res.plotArea)} m²`],
+      [`Floor allowed at ${fmt(state.h)} m`, `${fmtA(res.allowedArea)} m² (${fmt(pct)}%)`],
+      ['Pieces', res.allowedArea > 0 ? String(res.pieces) : 'none'],
+      ['Rule broken (red)', `${fmt(res.chk.redArea)} m²`, res.chk.redArea > 0 ? 'bad' : ''],
+      ['Area lost (orange)', `${fmt(res.chk.orangeArea)} m²`, res.chk.orangeArea > 0 ? 'warn' : ''],
+    ];
+    if (state.method === 'single') rows.push(['Gap used on every side', `${fmt(res.maxGap)} m`]);
+    $('stats').innerHTML = rows.map(([k, v, c]) => `<dt>${k}</dt><dd class="${c || ''}">${v}</dd>`).join('');
+  }
+
+  function showGaps(res) {
+    const groups = [];
+    res.gaps.forEach((g, i) => {
+      const last = groups[groups.length - 1];
+      if (last && last.tag === g.tag && last.why === g.why && Math.abs(last.gap - g.gap) < 1e-9) last.to = i;
+      else groups.push({...g, from: i, to: i});
+    });
+    $('gaps').innerHTML = groups.map(g => `<tr><td class="num">${g.from === g.to ? g.from + 1 : `${g.from + 1} to ${g.to + 1}`}</td><td>${g.kind}</td><td class="num">${fmt(Math.max(0, g.gap))} m</td><td>${g.why}</td></tr>`).join('');
+  }
+
+  function update() {
+    frame = 0;
+    $('Hv').textContent = `${fmt(state.H)} m${state.H >= 23 ? ' (high-rise)' : ''}`;
+    $('hv').textContent = `${fmt(state.h)} m`;
+    const res = compute(state);
+    draw(res);
+    showStats(res);
+    showGaps(res);
+  }
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+
+  function renderRoads() {
+    $('roads').innerHTML = Object.entries(state.roads).map(([k, r]) =>
+      `<div class="road-row"><span>${r.name}</span><input type="number" min="2" max="100" step="0.5" value="${r.width}" data-road="${k}" aria-label="${r.name} width in metres"> m</div>`).join('');
+  }
+
+  function load(i) {
+    const sc = SCENARIOS[i];
+    state = {
+      i, method: state ? state.method : 'exact',
+      pts: sc.pts.map(p => p.slice()), edges: sc.edges,
+      roads: JSON.parse(JSON.stringify(sc.roads)), H: sc.H, h: sc.h,
+    };
+    [...$('scenarios').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    $('H').value = state.H;
+    $('hf').max = state.H;
+    $('hf').value = state.h;
+    $('note').textContent = sc.note;
+    renderRoads();
+    fitView();
+    update();
+  }
+
+  $('scenarios').innerHTML = SCENARIOS.map((s, i) => `<button type="button" aria-pressed="false">${i + 1}. ${s.name}</button>`).join('');
+  [...$('scenarios').children].forEach((b, i) => b.addEventListener('click', () => load(i)));
+  document.querySelectorAll('input[name="method"]').forEach(r => r.addEventListener('change', () => { state.method = r.value; update(); }));
+  $('H').addEventListener('input', e => {
+    state.H = +e.target.value;
+    $('hf').max = state.H;
+    if (state.h > state.H) { state.h = state.H; $('hf').value = state.h; }
+    schedule();
+  });
+  $('hf').addEventListener('input', e => { state.h = Math.min(+e.target.value, state.H); schedule(); });
+  $('roads').addEventListener('input', e => {
+    const k = e.target.dataset.road, v = parseFloat(e.target.value);
+    if (!k || !(v > 0)) return;
+    state.roads[k].width = Math.min(100, v);
+    fitView();
+    schedule();
+  });
+  $('dots').addEventListener('change', update);
+  $('reset').addEventListener('click', () => load(state.i));
+
+  function toModel(e) {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return [Math.round(q.x * 10) / 10, Math.round(-q.y * 10) / 10];
+  }
+  svg.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.handle');
+    if (!t) return;
+    dragI = +t.dataset.i;
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (dragI < 0) return;
+    state.pts[dragI] = toModel(e);
+    schedule();
+  });
+  const endDrag = () => { dragI = -1; };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+
+  // Test hook: demo.run('L', 'sharp') gives the numbers without drawing
+  window.demo = {
+    ids: SCENARIOS.map(s => s.id),
+    run(id, method, H, h) {
+      const sc = SCENARIOS.find(s => s.id === id);
+      const st = {pts: sc.pts, edges: sc.edges, roads: sc.roads, H: H ?? sc.H, h: h ?? sc.h, method};
+      const r = compute(st);
+      return {plot: Math.round(r.plotArea), allowed: Math.round(r.allowedArea), pieces: r.pieces, red: r.chk.redArea, orange: r.chk.orangeArea};
+    },
+  };
+
+  load(0);
+})();
+</script>
+</body>
+</html>

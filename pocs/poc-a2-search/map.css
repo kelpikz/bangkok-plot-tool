@@ -1,0 +1,18 @@
+* { box-sizing: border-box; }
+body { margin: 0; color: #142c32; font: 15px/1.45 system-ui, sans-serif; background: #edf2ed; }
+#map { position: fixed; inset: 0; }
+#search { position: absolute; top: 18px; left: 18px; width: min(375px, calc(100vw - 74px)); padding: 17px;
+  background: #fff; border: 1px solid #cad8d5; border-radius: 14px; box-shadow: 0 6px 24px #10282626; }
+h1 { font-size: 20px; margin: 0 0 10px; }
+label { display: block; font-size: 13px; margin-bottom: 5px; }
+input { display: block; width: 100%; border: 1px solid #728a87; border-radius: 7px; padding: 10px 12px; font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #027763; outline-offset: 2px; }
+#status { color: #465c5e; font-size: 13px; margin-top: 8px; }
+#results { margin: 10px 0 0; padding: 0; max-height: 47vh; overflow-y: auto; list-style: none; }
+#results button { display: block; width: 100%; padding: 8px 5px; text-align: left; font: inherit; color: inherit;
+  border: 0; border-top: 1px solid #dfe7e4; background: white; cursor: pointer; }
+#results button:hover, #results button:focus { background: #e9f5f1; }
+#results small { display: block; color: #465c5e; }
+#credits { position: fixed; bottom: 24px; left: 8px; max-width: calc(100% - 16px); background: #ffffffed;
+  padding: 3px 7px; font-size: 11px; border-radius: 4px; }
+a { color: #16574e; }

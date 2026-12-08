@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plot to Building</title>
+<meta name="description" content="How land development, planning and zoning work, from the plot up, with Bangkok as one example.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm and exact, like a good site sheet. Same family as the Bangkok page.
+   COLOUR white ground, near-black ink, zoning brown leads, blueprint blue = allowed space, red = limits */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#17140f,#eee9e2);--mute:light-dark(#5f574d,#aaa298);--line:light-dark(#dcd5cb,#38332d);--soft:light-dark(#f7f3ee,#1b1916);--zone:light-dark(#8a4626,#d3925f);--zonet:light-dark(#f3e6dc,#2a1d15);--band:light-dark(#7a3d21,#3f2213);--env:light-dark(#1d5fae,#80b3f2);--red:light-dark(#c8281c,#ff7d6f);--ok:light-dark(#23794a,#74d49c);--road:light-dark(#d6d1c9,#4a453f);--sun:light-dark(#c98a00,#f2c14e);--home:light-dark(#e9c84a,#b99a2c);--shop:light-dark(#d9534a,#c2463e);--ind:light-dark(#8e6bbf,#8467b0);--park:light-dark(#5fae6e,#4c8f5a)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#fff;padding-top:2.4rem;padding-bottom:1.8rem}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(36px,5vw,54px);max-width:22ch}
+h2{font-size:clamp(27px,3vw,34px);margin-bottom:.45em}
+h3{font-size:17px;margin:1.3em 0 .3em}
+p{margin:.6em 0}
+ul,ol{padding-left:1.3em}
+li{margin:.3em 0}
+.lede{font-size:17px;max-width:66ch;margin:.8em 0 0;color:#f6ece4}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.toc a{color:#f6ece4;border:1px solid rgba(255,255,255,.32);border-radius:99px;padding:1px 10px;font-size:13px;text-decoration:none}
+.toc a:hover{background:rgba(255,255,255,.12)}
+.step{display:grid;gap:12px 40px;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line);padding-block:30px}
+.step:first-child{border-top:0}
+@media(min-width:900px){.step.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.num{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--zone);font-size:20px}
+.mini{width:100%;height:auto;display:block}
+.note{font-size:14px;color:var(--mute)}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+pre.code{font:13.5px/1.6 "IBM Plex Mono",ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow-x:auto;margin:.8em 0;white-space:pre}
+.cm{color:var(--mute)}
+.fn{color:var(--env);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:var(--bg)}
+.card>b{display:block;font-size:17px;margin-bottom:4px}
+.cards{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chain{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.chain li{margin:0;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--soft);font-size:13px;color:var(--mute)}
+.chain li b{display:block;font-size:15px;color:var(--ink)}
+.chain li i{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;color:var(--zone)}
+.chain li.hot{border:2px solid var(--zone);background:var(--zonet)}
+.chain li.hot em{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--bg);background:var(--zone);padding:0 6px;border-radius:3px}
+.frames{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+@media(min-width:900px){.frames{grid-template-columns:repeat(4,minmax(0,1fr))}}
+figure{margin:0}
+.frames figure,.types figure{border:1px solid var(--line);border-radius:6px;padding:10px}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+figcaption b{color:var(--ink);display:block;font-size:14px}
+.types{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+@media(min-width:700px){.types{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.types{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.bar{display:flex;height:34px;border-radius:4px;overflow:hidden;margin-top:10px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.funnel{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;counter-reset:f}
+.funnel li{margin:0;background:var(--zonet);border-left:4px solid var(--zone);padding:6px 12px;font-size:14px}
+.funnel li:nth-child(2){margin-right:7%}.funnel li:nth-child(3){margin-right:14%}.funnel li:nth-child(4){margin-right:21%}
+.spec{position:relative;height:78px;margin:18px 6px 6px}
+.spec .ln{position:absolute;left:0;right:0;top:36px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--env),var(--zone))}
+.spec span{position:absolute;font-size:13px;font-weight:600;white-space:nowrap;transform:translateX(-50%)}
+.spec span.up{top:8px}.spec span.dn{top:50px}
+.spec span::after{content:"";position:absolute;left:50%;width:2px;height:10px;background:var(--ink);transform:translateX(-50%)}
+.spec span.up::after{top:22px}.spec span.dn::after{top:-12px}
+.spec span.l{transform:none}.spec span.l::after{left:8px}
+.spec span.r{transform:translateX(-100%)}.spec span.r::after{left:auto;right:8px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:12px}
+details{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+.th{font-family:"IBM Plex Sans Thai",sans-serif}
+a{color:var(--env)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre.code{font-size:12.5px}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>How a plot of land becomes a building</h1>
+    <p class="lede">Before anyone designs a building, a developer asks one question about a plot: "What can I build here?" This page explains how most cities answer that question. It starts with the land and ends with what a good answer tool does. Bangkok comes at the end, as one example.</p>
+    <nav class="toc" aria-label="Sections">
+      <a href="#idea">0 The idea</a><a href="#land">1 Land</a><a href="#people">2 People</a><a href="#why">3 Why rules</a><a href="#two">4 Two kinds of rules</a><a href="#three">5 Use, intensity, form</a><a href="#envelope">6 Envelope</a><a href="#money">7 Money</a><a href="#design">8 Design</a><a href="#world">9 Other countries</a><a href="#bangkok">10 Bangkok</a><a href="#tool">11 The tool</a>
+    </nav>
+  </div>
+</header>
+
+<main class="band">
+<div class="wrap">
+
+<section class="step two" id="idea">
+  <div>
+    <span class="num">0 · The idea</span>
+    <h2>The whole page as one function</h2>
+<pre class="code"><span class="fn">whatCanIBuild</span>(plot)
+  readPlot(plot)        <span class="cm">// size, shape, road</span>
+  findRules(plot)       <span class="cm">// use, floor area, shape</span>
+  buildEnvelope(rules)  <span class="cm">// 3D space the rules allow</span>
+  checkMoney(envelope)  <span class="cm">// worth more than its cost?</span>
+  fitDesigns(envelope)  <span class="cm">// real buildings inside</span></pre>
+  </div>
+  <div>
+    <p>Each section below explains one part of this function.</p>
+    <p>Sections 1 to 5 explain the land, the people and the rules. Sections 6 to 8 explain the envelope, the money and the design. Section 9 compares countries. Section 10 maps the model to Bangkok. Section 11 tells you how to judge a tool that answers the question.</p>
+  </div>
+</section>
+
+<section class="step two" id="land">
+  <div>
+    <span class="num">1 · The land</span>
+    <h2>A plot is land with a recorded boundary</h2>
+    <p>A <b>plot</b> (also called a lot or a parcel) is a piece of land with a fixed boundary. A surveyor measures the corner points. A government land registry records the boundary and the owner.</p>
+    <p>The boundary is a polygon, a closed line through the corner points. Most plots are not rectangles.</p>
+    <p>The owner of a plot owns the ground. The owner can also use the space above the ground, but only up to some limits. The city sets these limits with rules. This page is about those limits.</p>
+    <p>A plot needs access to a public road. The edge of the plot on the road is the <b>frontage</b>. Many rules use the width of this road, because the road brings people, cars, fire trucks, pipes and daylight to the plot.</p>
+  </div>
+  <figure>
+    <svg class="mini" viewBox="0 0 480 300" role="img" aria-label="A five-sided plot next to a road, with the space above it shown as a dashed volume">
+      <polygon points="16.4,285.6 317.2,285.6 346,260 45.2,260" fill="var(--road)"/>
+      <text x="180" y="279" font-size="13" text-anchor="middle" fill="var(--mute)">public road (its width matters)</text>
+      <polygon points="90,260 282,260 373.2,196 279.6,176.8 139.2,199.2" fill="var(--zonet)" stroke="var(--zone)" stroke-width="2"/>
+      <line x1="90" y1="260" x2="282" y2="260" stroke="var(--zone)" stroke-width="5"/>
+      <text x="186" y="248" font-size="13" text-anchor="middle" fill="var(--zone)" font-weight="600">frontage</text>
+      <g stroke="var(--env)" stroke-width="1.5" stroke-dasharray="5 4">
+        <line x1="90" y1="260" x2="90" y2="172"/><line x1="282" y1="260" x2="282" y2="172"/><line x1="373.2" y1="196" x2="373.2" y2="108"/><line x1="279.6" y1="176.8" x2="279.6" y2="88.8"/><line x1="139.2" y1="199.2" x2="139.2" y2="111.2"/>
+      </g>
+      <polygon points="90,172 282,172 373.2,108 279.6,88.8 139.2,111.2" fill="color-mix(in srgb,var(--env) 10%,transparent)" stroke="var(--env)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <g fill="var(--zone)"><circle cx="90" cy="260" r="4"/><circle cx="282" cy="260" r="4"/><circle cx="373.2" cy="196" r="4"/><circle cx="279.6" cy="176.8" r="4"/><circle cx="139.2" cy="199.2" r="4"/></g>
+      <text x="384" y="200" font-size="13" fill="var(--mute)">corner point</text>
+      <text x="14" y="40" font-size="13" fill="var(--env)">The space above the plot.</text>
+      <text x="14" y="58" font-size="13" fill="var(--env)">The owner can use it, up to</text>
+      <text x="14" y="76" font-size="13" fill="var(--env)">the limits that the rules set.</text>
+    </svg>
+    <figcaption>A plot is a polygon on the ground. The rules limit the space above it.</figcaption>
+  </figure>
+</section>
+
+<section class="step" id="people">
+  <div>
+    <span class="num">2 · The people</span>
+    <h2>A building starts as a question about money</h2>
+    <p>The <b>developer</b> is the person or company that pays for a project and takes the risk. The developer earns money when the finished building is worth more than the land and the construction cost together.</p>
+    <p>Before a developer buys a plot, they must know how much building the plot allows. That amount sets the price that they can pay for the land. A developer looks at many plots and buys few of them. So step 2 below happens early and often. Today an architect usually does this check by hand, one plot at a time. The tool in your assignment does this check.</p>
+  </div>
+  <ol class="chain">
+    <li><i>1</i><b>Find a plot</b>developer, land agent</li>
+    <li class="hot"><i>2</i><b>Test what fits</b>architect, or a tool<br><em>the tool works here</em></li>
+    <li><i>3</i><b>Check the money</b>developer, lender</li>
+    <li><i>4</i><b>Buy the land</b>developer, owner</li>
+    <li><i>5</i><b>Design in detail</b>architects, engineers</li>
+    <li><i>6</i><b>Get the permits</b>city offices</li>
+    <li><i>7</i><b>Build</b>contractor</li>
+    <li><i>8</i><b>Sell or rent</b>buyers, tenants</li>
+  </ol>
+</section>
+
+<section class="step two" id="why">
+  <div>
+    <span class="num">3 · The reason</span>
+    <h2>Each building takes something from its neighbours</h2>
+    <p>Without rules, each owner builds the largest building that the plot can hold. Each building then takes daylight and air from the street and from the plots next to it. More people use the same road, water pipes and drains. A fire can spread from one building to the next.</p>
+    <p>Economists call a cost that one owner puts on other people an <b>externality</b>. Building rules limit these costs.</p>
+    <p>New York shows how this happened. In 1915 the Equitable Building went straight up from the edges of its plot to about 40 storeys. Its shadow covered about 3 hectares of the city. Its floor area was about 30 times the area of its plot.</p>
+    <p>In 1916 New York passed its first zoning code. The code gave each district a list of allowed uses. It also made tall buildings step back from the street as they rose. In 1926 the US Supreme Court decided that zoning is legal (Village of Euclid v. Ambler Realty). Many cities then copied the idea.</p>
+  </div>
+  <figure>
+    <svg class="mini" viewBox="0 0 480 236" role="img" aria-label="Two street sections. Without rules the street is in shadow. With setbacks and step-backs, sunlight reaches the street.">
+      <text x="10" y="16" font-size="14" font-weight="600" fill="var(--ink)">No rules</text>
+      <rect x="10" y="30" width="75" height="170" fill="var(--zone)"/>
+      <rect x="145" y="30" width="75" height="170" fill="var(--zone)"/>
+      <rect x="85" y="200" width="60" height="7" fill="var(--road)"/>
+      <line x1="145" y1="30" x2="196" y2="-97" stroke="var(--sun)" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="145" y1="30" x2="85" y2="180" stroke="var(--sun)" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="85" y="196" width="60" height="4" fill="var(--ink)" opacity=".55"/>
+      <text x="115" y="224" font-size="13" text-anchor="middle" fill="var(--mute)">street in shadow</text>
+      <line x1="10" y1="200" x2="220" y2="200" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="260" y="16" font-size="14" font-weight="600" fill="var(--ink)">With rules</text>
+      <rect x="260" y="110" width="55" height="90" fill="var(--zone)"/>
+      <rect x="260" y="40" width="30" height="70" fill="var(--zone)"/>
+      <rect x="375" y="110" width="95" height="90" fill="var(--zone)"/>
+      <rect x="405" y="40" width="65" height="70" fill="var(--zone)"/>
+      <rect x="325" y="200" width="40" height="7" fill="var(--road)"/>
+      <line x1="405" y1="40" x2="341" y2="200" stroke="var(--sun)" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="341" y="196" width="24" height="4" fill="var(--sun)"/>
+      <text x="345" y="224" font-size="13" text-anchor="middle" fill="var(--mute)">sun on the street</text>
+      <line x1="260" y1="200" x2="470" y2="200" stroke="var(--ink)" stroke-width="1.5"/>
+    </svg>
+    <figcaption>Left: the buildings go straight up at the street edge, and the street gets no sun. Right: the buildings stand back from the street and step back as they rise, so sunlight reaches the street.</figcaption>
+  </figure>
+</section>
+
+<section class="step two" id="two">
+  <div>
+    <span class="num">4 · Two kinds of rules</span>
+    <h2>Planning sets what and how much. The building code sets how safely.</h2>
+    <p>Almost every country has two sets of rules for a new building. They have different purposes.</p>
+    <p>Some shape rules are in the building code, not in the zoning. For example, many codes set a minimum distance between a window and the boundary. So a tool must read both sets of rules. When two rules limit the same thing, the stricter rule applies.</p>
+    <p>Often two different offices check the two sets of rules. A planning office checks the zoning. A building control office checks the code and gives the building permit.</p>
+  </div>
+  <div class="cards c2">
+    <div class="card"><b>Planning and zoning</b>
+      <p><b>Question.</b> What may stand here, and how big may it be?</p>
+      <p><b>Controls.</b> The use, the amount of floor area, and the shape that the street sees.</p>
+      <p class="note">A city plan and a zoning map hold these rules.</p></div>
+    <div class="card"><b>Building code</b>
+      <p><b>Question.</b> Is this building safe and healthy to use?</p>
+      <p><b>Controls.</b> Structure, fire escape, stairs, window distances, light and air in rooms, parking.</p>
+      <p class="note">A national law and its regulations hold these rules.</p></div>
+  </div>
+</section>
+
+<section class="step" id="three">
+  <div>
+    <span class="num">5 · What zoning controls</span>
+    <h2>Zoning controls three things: use, intensity and form</h2>
+  </div>
+  <div class="cards c3">
+    <div class="card"><b>Use</b>
+      <svg class="mini" viewBox="0 0 200 108" role="img" aria-label="A small zoning map with home, shop, factory and park zones">
+        <g stroke="var(--bg)" stroke-width="2">
+          <rect x="4" y="4" width="46" height="31" fill="var(--home)"/><rect x="52" y="4" width="46" height="31" fill="var(--home)"/><rect x="100" y="4" width="46" height="31" fill="var(--shop)"/><rect x="148" y="4" width="46" height="31" fill="var(--shop)"/>
+          <rect x="4" y="37" width="46" height="31" fill="var(--home)"/><rect x="52" y="37" width="46" height="31" fill="var(--park)"/><rect x="100" y="37" width="46" height="31" fill="var(--shop)"/><rect x="148" y="37" width="46" height="31" fill="var(--ind)"/>
+          <rect x="4" y="70" width="46" height="31" fill="var(--home)"/><rect x="52" y="70" width="46" height="31" fill="var(--home)"/><rect x="100" y="70" width="46" height="31" fill="var(--ind)"/><rect x="148" y="70" width="46" height="31" fill="var(--ind)"/>
+        </g>
+      </svg>
+      <div class="key"><span><i style="background:var(--home)"></i>homes</span><span><i style="background:var(--shop)"></i>shops</span><span><i style="background:var(--ind)"></i>factories</span><span><i style="background:var(--park)"></i>park</span></div>
+      <p>Which activities may happen on the plot. A map puts each area in a <b>zone</b>, and each zone lists its allowed uses.</p></div>
+    <div class="card"><b>Intensity</b>
+      <svg class="mini" viewBox="0 0 200 108" role="img" aria-label="Three buildings with the same total floor area: wide and low, medium, narrow and tall">
+        <rect x="8" y="76" width="60" height="24" fill="var(--zone)"/>
+        <rect x="84" y="52" width="30" height="48" fill="var(--zone)"/>
+        <rect x="134" y="4" width="15" height="96" fill="var(--zone)"/>
+        <g stroke="var(--bg)" stroke-width="1.2"><line x1="8" y1="88" x2="68" y2="88"/><line x1="84" y1="64" x2="114" y2="64"/><line x1="84" y1="76" x2="114" y2="76"/><line x1="84" y1="88" x2="114" y2="88"/>
+          <line x1="134" y1="16" x2="149" y2="16"/><line x1="134" y1="28" x2="149" y2="28"/><line x1="134" y1="40" x2="149" y2="40"/><line x1="134" y1="52" x2="149" y2="52"/><line x1="134" y1="64" x2="149" y2="64"/><line x1="134" y1="76" x2="149" y2="76"/><line x1="134" y1="88" x2="149" y2="88"/></g>
+        <line x1="2" y1="100" x2="198" y2="100" stroke="var(--ink)" stroke-width="1.5"/>
+      </svg>
+      <p>How much building the plot may hold. The main measure is the <b>floor area ratio (FAR)</b>, the total floor area ÷ the plot area. Other measures are <b>site coverage</b> (footprint ÷ plot area), homes per hectare and minimum open space.</p></div>
+    <div class="card"><b>Form</b>
+      <svg class="mini" viewBox="0 0 200 108" role="img" aria-label="A section with setbacks, a height limit and a slope from the street">
+        <defs><pattern id="h1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--zone)" stroke-width="1.2"/></pattern></defs>
+        <rect x="0" y="100" width="30" height="6" fill="var(--road)"/>
+        <rect x="30" y="20" width="15" height="80" fill="url(#h1)" opacity=".6"/><rect x="180" y="20" width="15" height="80" fill="url(#h1)" opacity=".6"/>
+        <rect x="45" y="60" width="135" height="40" fill="var(--zone)"/>
+        <rect x="75" y="22" width="95" height="38" fill="var(--zone)"/>
+        <line x1="30" y1="20" x2="195" y2="20" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="0" y1="100" x2="48" y2="4" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="0" y1="100" x2="198" y2="100" stroke="var(--ink)" stroke-width="1.5"/>
+      </svg>
+      <p class="note" style="margin-top:4px">Hatched: setbacks. Red dashed: the height limit and the slope from the street.</p>
+      <p>Where the building may stand, and how high it may go. The tools are <b>setbacks</b> from the edges, a <b>height limit</b>, and sloped planes from the street that make tall buildings step back.</p></div>
+  </div>
+  <div class="step two" style="border-top:0;padding-bottom:0">
+    <div>
+      <h3>FAR is a budget of floor area</h3>
+<pre class="code">plot area           1,000 m²
+FAR                 3
+floor area budget   3 × 1,000 = 3,000 m²
+
+<span class="cm">// the same budget in three shapes</span>
+ 3 floors × 1,000 m²   <span class="cm">// covers all the land</span>
+ 6 floors ×   500 m²   <span class="cm">// leaves half the land open</span>
+12 floors ×   250 m²   <span class="cm">// a slim tower</span></pre>
+      <p>FAR sets an amount of floor area. It does not set the height or the position of the building. The form rules set the shape. People often confuse FAR with a height limit.</p>
+    </div>
+    <div>
+      <h3>The same idea has many names</h3>
+      <div class="scroll"><table>
+        <tr><th>Place</th><th>Name for FAR</th></tr>
+        <tr><td>United States, Thailand</td><td>Floor area ratio (FAR)</td></tr>
+        <tr><td>UK, Singapore, Hong Kong</td><td>Plot ratio</td></tr>
+        <tr><td>India</td><td>Floor space index (FSI)</td></tr>
+        <tr><td>Japan</td><td>容積率 (yōseki-ritsu)</td></tr>
+      </table></div>
+      <p class="note">The formula is the same everywhere. The rules for which floors count are different in each place. For example, some cities count parking floors and some do not.</p>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="envelope">
+  <div>
+    <span class="num">6 · The envelope</span>
+    <h2>All the shape rules together make one 3D shape</h2>
+    <p>Start with the plot. Each form rule removes some space. The space that remains is the <b>envelope</b>, the largest 3D shape that the rules allow. A building must stay inside it. These four drawings are sections, cuts through the plot from the road to the back.</p>
+  </div>
+  <div class="frames">
+    <figure>
+      <svg class="mini" viewBox="0 0 160 132" role="img" aria-label="Step 1: the plot next to the road">
+        <rect x="6" y="115" width="34" height="6" fill="var(--road)"/><line x1="40" y1="115" x2="152" y2="115" stroke="var(--zone)" stroke-width="4"/>
+        <line x1="6" y1="115" x2="156" y2="115" stroke="var(--ink)" stroke-width="1"/>
+        <text x="23" y="131" font-size="11" text-anchor="middle" fill="var(--mute)">road</text><text x="96" y="131" font-size="11" text-anchor="middle" fill="var(--mute)">plot</text>
+      </svg>
+      <figcaption><b>1. The plot</b>The land, next to the road.</figcaption>
+    </figure>
+    <figure>
+      <svg class="mini" viewBox="0 0 160 132" role="img" aria-label="Step 2: setbacks remove a strip at the front and the back">
+        <defs><pattern id="h2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--zone)" stroke-width="1.2"/></pattern></defs>
+        <rect x="6" y="115" width="34" height="6" fill="var(--road)"/>
+        <rect x="40" y="20" width="12" height="95" fill="url(#h2)" opacity=".6"/><rect x="140" y="20" width="12" height="95" fill="url(#h2)" opacity=".6"/>
+        <line x1="52" y1="115" x2="140" y2="115" stroke="var(--env)" stroke-width="4"/>
+        <line x1="6" y1="115" x2="156" y2="115" stroke="var(--ink)" stroke-width="1"/>
+        <text x="96" y="131" font-size="11" text-anchor="middle" fill="var(--env)">buildable area</text>
+      </svg>
+      <figcaption><b>2. Minus the setbacks</b>Each edge moves inward.</figcaption>
+    </figure>
+    <figure>
+      <svg class="mini" viewBox="0 0 160 132" role="img" aria-label="Step 3: the buildable area raised up to the height limit">
+        <rect x="6" y="115" width="34" height="6" fill="var(--road)"/>
+        <rect x="52" y="30" width="88" height="85" fill="color-mix(in srgb,var(--env) 10%,transparent)" stroke="var(--env)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="40" y1="30" x2="156" y2="30" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="96" y="24" font-size="11" text-anchor="middle" fill="var(--red)">height limit</text>
+        <line x1="6" y1="115" x2="156" y2="115" stroke="var(--ink)" stroke-width="1"/>
+      </svg>
+      <figcaption><b>3. Up to the height limit</b>The area becomes a volume.</figcaption>
+    </figure>
+    <figure>
+      <svg class="mini" viewBox="0 0 160 132" role="img" aria-label="Step 4: a slope from the far side of the road cuts the front corner. The result is the envelope.">
+        <rect x="6" y="115" width="34" height="6" fill="var(--road)"/>
+        <polygon points="52,115 52,57.5 74,30 140,30 140,115" fill="color-mix(in srgb,var(--env) 16%,transparent)" stroke="var(--env)" stroke-width="2" stroke-dasharray="5 4"/>
+        <line x1="6" y1="115" x2="82" y2="20" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="100" y="80" font-size="12" font-weight="600" text-anchor="middle" fill="var(--env)">envelope</text>
+        <line x1="6" y1="115" x2="156" y2="115" stroke="var(--ink)" stroke-width="1"/>
+      </svg>
+      <figcaption><b>4. Cut by the street slope</b>The slope starts at the far side of the road.</figcaption>
+    </figure>
+  </div>
+  <div class="step two" style="border-top:0;padding-bottom:0">
+    <div>
+<pre class="code"><span class="fn">buildEnvelope</span>(plot, road, rules)
+  base   = plot, each edge moved in by its setback
+  volume = base, raised to the height limit
+  volume = volume, cut by each slope from the street
+  return volume</pre>
+      <p>The real version is harder than this sketch. Each edge can have a different setback. A setback can depend on the height of the building, and the height can depend on the setback. A plot with an inward corner needs careful geometry.</p>
+    </div>
+    <div>
+      <svg class="mini" viewBox="0 0 400 200" role="img" aria-label="Section: a large dashed envelope with a smaller building inside it">
+        <rect x="10" y="180" width="50" height="7" fill="var(--road)"/>
+        <polygon points="75,180 75,50 85,30 325,30 325,180" fill="color-mix(in srgb,var(--env) 10%,transparent)" stroke="var(--env)" stroke-width="2" stroke-dasharray="6 4"/>
+        <rect x="110" y="80" width="100" height="100" fill="var(--zone)"/>
+        <g stroke="var(--bg)" stroke-width="1"><line x1="110" y1="100" x2="210" y2="100"/><line x1="110" y1="120" x2="210" y2="120"/><line x1="110" y1="140" x2="210" y2="140"/><line x1="110" y1="160" x2="210" y2="160"/></g>
+        <text x="205" y="22" font-size="13" text-anchor="middle" fill="var(--env)" font-weight="600">the envelope holds up to 9,000 m²</text>
+        <text x="160" y="56" font-size="13" text-anchor="middle" fill="var(--ink)" font-weight="600">the building</text>
+        <text x="160" y="72" font-size="13" text-anchor="middle" fill="var(--ink)">3,000 m², the FAR budget</text>
+        <line x1="10" y1="180" x2="390" y2="180" stroke="var(--ink)" stroke-width="1.5"/>
+      </svg>
+      <p>The envelope is usually much bigger than the FAR budget. Example: after setbacks the base is 600 m², and the height limit allows 15 floors. The envelope can hold 15 × 600 = 9,000 m². With FAR 3 on a 1,000 m² plot, the budget is only 3,000 m². So a design uses only part of the envelope.</p>
+      <p>On a narrow street the opposite can happen. The slope cuts so much that the envelope holds less than the budget. Then a shape rule stops the design first. The rule that stops a design first is the <b>binding constraint</b>. A good tool shows which rule binds.</p>
+    </div>
+  </div>
+</section>
+
+<section class="step two" id="money">
+  <div>
+    <span class="num">7 · The money</span>
+    <h2>The rules decide what the land is worth</h2>
+    <p>A developer works backwards from the finished building:</p>
+<pre class="code">salesValue = sellableArea   × pricePerM2
+buildCost  = grossFloorArea × costPerM2
+landValue  = salesValue − buildCost − fees − profit</pre>
+    <p>This sum gives the <b>residual land value</b>, the money that is left for the land after all other costs and a fair profit.</p>
+    <p>The allowed floor area is the start of this sum. More allowed floor area gives a bigger sales value, so the land is worth more. So the floor-area answer must be correct.</p>
+    <div class="bar" role="img" aria-label="Example split of the sales value: build cost 55, fees 10, profit 15, land 20">
+      <div style="width:55%;background:var(--mute)"></div><div style="width:10%;background:var(--ind)"></div><div style="width:15%;background:var(--env)"></div><div style="width:20%;background:var(--zone)"></div>
+    </div>
+    <div class="key"><span><i style="background:var(--mute)"></i>build cost 55</span><span><i style="background:var(--ind)"></i>fees 10</span><span><i style="background:var(--env)"></i>profit 15</span><span><i style="background:var(--zone)"></i>land 20</span></div>
+    <p class="note">An example split of a sales value of 100. The numbers are only an illustration.</p>
+  </div>
+  <div>
+    <h3>Not all floor area can be sold</h3>
+    <svg class="mini" viewBox="0 0 480 176" role="img" aria-label="Plan of one floor of flats: flats on both sides of a corridor, with a core of lifts and stairs in the middle">
+      <g fill="var(--zone)" stroke="var(--bg)" stroke-width="3">
+        <rect x="20" y="20" width="60" height="57"/><rect x="80" y="20" width="60" height="57"/><rect x="140" y="20" width="60" height="57"/>
+        <rect x="260" y="20" width="60" height="57"/><rect x="320" y="20" width="60" height="57"/><rect x="380" y="20" width="60" height="57"/>
+        <rect x="20" y="93" width="60" height="57"/><rect x="80" y="93" width="60" height="57"/><rect x="140" y="93" width="60" height="57"/>
+        <rect x="260" y="93" width="60" height="57"/><rect x="320" y="93" width="60" height="57"/><rect x="380" y="93" width="60" height="57"/>
+      </g>
+      <rect x="20" y="77" width="420" height="16" fill="var(--road)"/>
+      <rect x="200" y="20" width="60" height="130" fill="var(--mute)"/>
+      <text x="110" y="89" font-size="11" text-anchor="middle" fill="var(--ink)">corridor</text>
+      <text x="230" y="52" font-size="11" text-anchor="middle" fill="var(--bg)" font-weight="600">lifts</text>
+      <text x="230" y="128" font-size="11" text-anchor="middle" fill="var(--bg)" font-weight="600">stairs</text>
+      <line x1="455" y1="20" x2="455" y2="150" stroke="var(--ink)"/><line x1="450" y1="20" x2="460" y2="20" stroke="var(--ink)"/><line x1="450" y1="150" x2="460" y2="150" stroke="var(--ink)"/>
+      <text x="468" y="85" font-size="11" fill="var(--mute)" transform="rotate(90 468 85)" text-anchor="middle">about 20 m</text>
+      <text x="20" y="170" font-size="12" fill="var(--mute)">Brown: flats that can be sold. Grey: corridor, lifts and stairs.</text>
+    </svg>
+    <p>Lifts, stairs, corridors and walls count as gross floor area, but nobody buys them. The <b>efficiency</b> is the share of the gross floor area that you can sell. In this drawing, about three quarters of the floor can be sold.</p>
+    <h3>Highest and best use</h3>
+    <p>A valuer tests the options for a plot in four steps. The best use passes all four.</p>
+    <ol class="funnel">
+      <li><b>Legal.</b> The rules allow it.</li>
+      <li><b>Physical.</b> It fits on the plot.</li>
+      <li><b>Financial.</b> It earns more than it costs.</li>
+      <li><b>Most valuable.</b> No other option earns more.</li>
+    </ol>
+    <p class="note">A "what can I build" tool answers steps 1 and 2. It also gives the numbers for steps 3 and 4.</p>
+  </div>
+</section>
+
+<section class="step" id="design">
+  <div class="step two" style="border-top:0;padding:0">
+    <div>
+      <span class="num">8 · The first design</span>
+      <h2>A real building cannot fill just any shape</h2>
+      <p>The first design is a <b>massing</b>, also called a <b>test fit</b>. It uses simple blocks with no details. It shows the size and the position of the building.</p>
+      <p>So a design tool does not fill the envelope with any shape. It puts a few standard building types inside the envelope and checks each one.</p>
+    </div>
+    <div>
+      <p>Real floors have these limits:</p>
+      <ul>
+        <li><b>Depth.</b> Daylight reaches only a few metres into a room. So a wing of flats is narrow, often about 12 to 20 m deep.</li>
+        <li><b>Core.</b> Every floor needs lifts, stairs and service shafts. Fire rules limit the distance from any flat to a stair.</li>
+        <li><b>Floor height.</b> One floor of flats is about 3 m high. One floor of offices is about 4 m high.</li>
+        <li><b>Structure.</b> Columns stand on a regular grid. The floors above must line up with them.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="types" id="types"></div>
+</section>
+
+<section class="step" id="world">
+  <div class="step two" style="border-top:0;padding:0">
+    <div>
+      <span class="num">9 · Other countries</span>
+      <h2>Every system uses the same three controls</h2>
+      <p>In a <b>fixed-rule</b> system (also called <b>as of right</b>), a design that meets every rule gets its permit. In a <b>case-by-case</b> (discretionary) system, officials judge each project against a plan.</p>
+      <p>A "what can I build" tool gives a clear answer in a fixed-rule system. In a case-by-case system it gives only a first estimate.</p>
+    </div>
+    <div>
+      <div class="spec" aria-label="Spectrum from fixed rules to case by case">
+        <div class="ln"></div>
+        <span class="up l" style="left:0%">Japan</span>
+        <span class="dn" style="left:20%">US cities</span>
+        <span class="up" style="left:34%">Thailand</span>
+        <span class="dn" style="left:58%">Singapore</span>
+        <span class="up r" style="left:100%">UK</span>
+      </div>
+      <div class="ends"><span>Fixed rules. Meet them and you get the permit.</span><span style="text-align:right">Case by case. Officials decide.</span></div>
+      <p class="note">The positions are a simple summary. Every system has some of both.</p>
+    </div>
+  </div>
+  <div class="scroll" style="margin-top:14px"><table>
+    <tr><th>Place</th><th>Use</th><th>Intensity</th><th>Form</th><th>Who decides</th></tr>
+    <tr><td><b>New York, US</b></td><td>Zoning districts</td><td>FAR. Since 1961, extra floor area for a building that gives a public plaza.</td><td>Setbacks, height limits, sloped planes from the street</td><td>Mostly fixed rules</td></tr>
+    <tr><td><b>Japan</b></td><td>13 national use zones</td><td>FAR and site coverage. On a front road under 12 m wide, the FAR is also limited by the road width (for homes, road width × 0.4).</td><td>Slopes from the road and from the neighbours, shadow limits</td><td>Fixed national rules</td></tr>
+    <tr><td><b>Singapore</b></td><td>The Master Plan gives each site a use</td><td>A gross plot ratio for each site</td><td>Height controls, setbacks</td><td>The plan sets a ceiling. The planning agency checks each design.</td></tr>
+    <tr><td><b>United Kingdom</b></td><td>Local plan policies</td><td>Usually no fixed number</td><td>Judged for each project</td><td>Case by case. Since 1947, almost all new building needs planning permission.</td></tr>
+    <tr><td><b>Bangkok, Thailand</b></td><td>Colour zones on the city plan</td><td>FAR and an open space ratio</td><td>Setbacks, a 2 : 1 slope from the road, stricter rules at 23 m</td><td>Mostly fixed rules</td></tr>
+  </table></div>
+  <p>Some things stay the same everywhere: use, intensity and form, the envelope, and the two kinds of rules. The names, the numbers and the decision process change. So a tool for one city can keep its geometry code and keep each city's rules in a data table.</p>
+  <p class="note">Singapore's planning agency says that the plot ratio is a ceiling. The shape of the site, the setbacks and other rules can stop a design from reaching it. This is the envelope and budget idea from section 6.</p>
+</section>
+
+<section class="step two" id="bangkok">
+  <div>
+    <span class="num">10 · Bangkok</span>
+    <h2>Bangkok in these terms</h2>
+    <p>Bangkok uses fixed rules from two sources. The Bangkok Comprehensive Plan (2013) sets the zoning. The Building Control Act (1979) and its regulations set the building code.</p>
+    <p>One Bangkok rule is unusual. Most cities set open space as a share of the plot. Bangkok sets it as a share of the floor area. So each extra floor needs more open ground, and the footprint must get smaller.</p>
+    <p>The first page, <a href="https://files.ajitha.fyi/bangkok-plot-primer-k4q">Bangkok plot rules</a>, has the details, the clause numbers and an interactive model.</p>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>General idea</th><th>In Bangkok</th><th>Example</th></tr>
+    <tr><td>Use</td><td>Colour zones on the city plan</td><td><span class="th">ย.9</span>: brown, high-density homes</td></tr>
+    <tr><td>Intensity</td><td>FAR for each zone</td><td>FAR 7 in <span class="th">ย.9</span></td></tr>
+    <tr><td>Open space</td><td>Open space ratio (OSR) = open ground ÷ total floor area</td><td>4.5% in <span class="th">ย.9</span></td></tr>
+    <tr><td>Form: edges</td><td>Setbacks that depend on the road width and the height</td><td>6 m from every edge at 23 m or taller</td></tr>
+    <tr><td>Form: street slope</td><td>Height at a point ≤ 2 × its distance to the far side of the road</td><td>12 m road, 6 m setback: 36 m at the front</td></tr>
+    <tr><td>Building code</td><td>Building Control Act and its regulations</td><td>High-rise rules start at 23 m</td></tr>
+  </table></div>
+</section>
+
+<section class="step two" id="tool">
+  <div>
+    <span class="num">11 · The tool</span>
+    <h2>How to judge a "what can I build" tool</h2>
+<pre class="code"><span class="fn">whatCanIBuild</span>(outline, roads, use)
+  rules    = lookUpZone(outline)
+  envelope = buildEnvelope(outline, roads, rules)
+  budget   = rules.far × area(outline)
+  for type in [slab, tower, podiumAndTower]
+    design = fit(type, envelope, budget)
+    checks = compare(design, rules)
+  show(envelope, designs, checks)</pre>
+    <p><code>compare</code> gives pass or fail for each rule, with the reason. <code>show</code> draws the envelope and the designs in 3D, among the real buildings and roads.</p>
+  </div>
+  <div>
+    <h3>Questions to ask about any solution</h3>
+    <ul>
+      <li>Does it show which rule binds each design?</li>
+      <li>Do the floor areas add up from each floor to the total? Does the total pass the FAR limit?</li>
+      <li>Does each limit show its rule and the source of the rule?</li>
+      <li>What happens with an odd plot? Try a very thin plot, a plot with an inward corner, a plot with two roads and a plot too small to build on.</li>
+      <li>Does it update at once when you move a corner of the plot?</li>
+      <li>Are the rules data? A new city should need new data, not new code.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="step two" id="check">
+  <div>
+    <span class="num">Check yourself</span>
+    <h2>Predict, then open the answer</h2>
+    <p><b>Question 1.</b> Two plots have the same area and the same FAR. Plot A is on a 30 m avenue. Plot B is on a 6 m lane. Which plot is probably worth more? Which rule causes the difference?</p>
+    <details><summary>Answer 1</summary>
+      <p>Plot A. FAR gives both plots the same floor-area budget. On the 6 m lane, the street slope and the larger setbacks cut the envelope. Plot B may not fit its full budget, or it may fit only in a shape that costs more to build. Less floor area gives a smaller sales value, so the land is worth less. On plot B, a form rule binds, not the intensity rule.</p>
+    </details>
+    <p style="margin-top:18px"><b>Question 2.</b> A city doubles the FAR of a zone. It keeps the same height limit and setbacks. Does every plot in the zone get twice the floor area?</p>
+    <details><summary>Answer 2</summary>
+      <p>No. A plot can gain floor area only up to the size of its envelope. On plots where the envelope was already the binding constraint, the extra FAR adds nothing.</p>
+    </details>
+  </div>
+  <div>
+    <details open><summary>Glossary</summary>
+      <div class="scroll"><table>
+        <tr><td><b>Plot</b></td><td>Land inside one recorded boundary. Also lot or parcel.</td></tr>
+        <tr><td><b>Frontage</b></td><td>The edge of the plot on a road.</td></tr>
+        <tr><td><b>Developer</b></td><td>The person or company that pays for a project and takes the risk.</td></tr>
+        <tr><td><b>Externality</b></td><td>A cost that one owner puts on other people.</td></tr>
+        <tr><td><b>Zone</b></td><td>An area on the plan with one set of use and size rules.</td></tr>
+        <tr><td><b>FAR</b></td><td>Total floor area ÷ plot area. Also plot ratio or FSI.</td></tr>
+        <tr><td><b>Site coverage</b></td><td>Footprint ÷ plot area.</td></tr>
+        <tr><td><b>Setback</b></td><td>The minimum distance from an edge of the plot to the building.</td></tr>
+        <tr><td><b>Envelope</b></td><td>The largest 3D shape that the rules allow.</td></tr>
+        <tr><td><b>Binding constraint</b></td><td>The rule that stops a design first.</td></tr>
+        <tr><td><b>Gross floor area</b></td><td>The area of all floors, with walls, cores and corridors.</td></tr>
+        <tr><td><b>Efficiency</b></td><td>Sellable area ÷ gross floor area.</td></tr>
+        <tr><td><b>Residual land value</b></td><td>Sales value minus all costs and profit. The most a developer can pay for the land.</td></tr>
+        <tr><td><b>Massing, test fit</b></td><td>A first design made of simple blocks.</td></tr>
+        <tr><td><b>As of right</b></td><td>A system where meeting the rules gets you the permit.</td></tr>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<section class="step" id="sources">
+  <div>
+    <span class="num">Sources</span>
+    <h2>Where the facts come from</h2>
+    <ul>
+      <li><a href="https://en.wikipedia.org/wiki/120_Broadway">Equitable Building, New York (Wikipedia)</a> and <a href="https://99percentinvisible.org/article/progressive-setbacks-the-century-old-nyc-mandate-that-shaped-modern-skylines/">Progressive setbacks (99% Invisible)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/1916_Zoning_Resolution">1916 Zoning Resolution, New York (Wikipedia)</a></li>
+      <li><a href="https://www.law.cornell.edu/wex/village_of_euclid_v_ambler_realty_%281926%29">Village of Euclid v. Ambler Realty, 1926 (Cornell Law School)</a></li>
+      <li><a href="https://www.nyc.gov/assets/planning/download/pdf/about/city-planning-history/zoning_handbook_1961.pdf">New York zoning handbook, 1961 (NYC Department of City Planning)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Town_and_Country_Planning_Act_1947">Town and Country Planning Act 1947, UK (Wikipedia)</a></li>
+      <li><a href="https://www.japaneselawtranslation.go.jp/en/laws/view/4024/en">Building Standards Act, Japan (official English translation)</a>, <a href="https://www.toshiseibi.metro.tokyo.lg.jp/pdf_e/008.pdf">Tokyo use districts and zones</a> and <a href="https://en.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/tetsuduki/kuiki/52-2-3.html">Yokohama: FAR and front road width</a></li>
+      <li><a href="https://www.ura.gov.sg/guidelines/development-control/development-control-handbooks/residential/flats-condominiums/gross-plot-ratio/">Gross plot ratio (URA, Singapore)</a></li>
+      <li>Bangkok: the research notes and the first page, <a href="https://files.ajitha.fyi/bangkok-plot-primer-k4q">Bangkok plot rules</a></li>
+    </ul>
+    <p class="note">The typical sizes on this page (floor heights, wing depth, the cost split) are rules of thumb. They show the idea. They are not values for a real project.</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<script>
+{
+  const T=[
+    ['Slab','A long, thin block. Each flat gets daylight.',[[0,14,0,62,13,30]]],
+    ['Point tower','A tall, slim block. It leaves more open ground.',[[22,12,0,18,18,62]]],
+    ['Podium and tower','A low base for shops or parking, under a slim tower.',[[0,0,0,62,40,12],[20,12,12,22,18,48]]],
+    ['Courtyard block','A ring of building around an open yard.',[[0,30,0,62,10,18],[0,0,0,10,40,18],[52,0,0,10,40,18],[0,0,0,62,10,18]]],
+    ['L-shape','Two wings. It can follow the corner of a plot.',[[0,0,0,15,40,24],[15,0,0,47,14,24]]]
+  ];
+  const k=1.15,ox=10,oy=104;
+  const P=(x,y,z)=>(ox+(x+y*.55)*k).toFixed(1)+','+(oy-(y*.38+z)*k).toFixed(1);
+  const poly=(pts,fill)=>'<polygon points="'+pts.map(p=>P(...p)).join(' ')+'" fill="'+fill+'" stroke="var(--bg)" stroke-width=".8"/>';
+  const top='color-mix(in srgb,var(--zone) 50%,var(--bg))',side='color-mix(in srgb,var(--zone) 72%,#000)';
+  const box=([x,y,z,w,d,h])=>
+    poly([[x,y,z],[x+w,y,z],[x+w,y,z+h],[x,y,z+h]],'var(--zone)')+
+    poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],side)+
+    poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],top);
+  const ground=poly([[-2,-2,0],[64,-2,0],[64,42,0],[-2,42,0]],'var(--zonet)');
+  document.getElementById('types').innerHTML=T.map(([n,c,b])=>
+    '<figure><svg class="mini" viewBox="0 0 120 112" role="img" aria-label="'+n+'">'+ground+b.map(box).join('')+'</svg><figcaption><b>'+n+'</b>'+c+'</figcaption></figure>').join('');
+}
+</script>
+</body>
+</html>

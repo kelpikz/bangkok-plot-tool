@@ -1,0 +1,4 @@
+node_modules
+dist
+bench/cache
+bench/results/*.trace.json

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GISTDA building tiles test</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.135.0/Build/Cesium/Widgets/widgets.css">
+<style>
+  html, body, #map { width: 100%; height: 100%; margin: 0; }
+  body { background: #10171e; color: #eaf1f8; font: 15px system-ui, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  #info { position: absolute; top: 20px; left: 20px; max-width: 440px; padding: 16px;
+    background: #151f2b; border: 1px solid #547088; border-radius: 8px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 8px 0 0; }
+  a { color: #a8d5ff; margin-right: 14px; }
+</style>
+<div id="map" aria-label="Cesium map"></div>
+<section id="info">
+  <h1 id="place">GISTDA building tiles test</h1>
+  <p><a id="silom" href="?view=silom">Silom / Sathorn</a><a id="bang-na" href="?view=bang-na">Bang Na</a></p>
+  <p id="status" role="status">Starting CesiumJS.</p>
+  <p id="renderer"></p>
+</section>
+<script>
+  const params = new URLSearchParams(location.search);
+  const districts = {
+    silom: { name: "Silom / Sathorn", lon: 100.5325, lat: 13.723 },
+    "bang-na": { name: "Bang Na", lon: 100.6050, lat: 13.6680 },
+  };
+  const district = params.get("view") === "bang-na" ? districts["bang-na"] : districts.silom;
+  const endpoint = params.get("tileset");
+  const status = document.querySelector("#status");
+  const renderer = document.querySelector("#renderer");
+  document.querySelector("#place").textContent =
+    `${district.name} · ${district.lat.toFixed(4)}° N, ${district.lon.toFixed(4)}° E`;
+
+  async function start() {
+    try {
+      if (!window.Cesium) throw new Error("CesiumJS failed to load from the CDN.");
+      const viewer = new Cesium.Viewer("map", {
+        baseLayer: false, baseLayerPicker: false, geocoder: false,
+        animation: false, timeline: false, homeButton: false, sceneModePicker: false,
+        navigationHelpButton: false, fullscreenButton: false,
+        infoBox: false, selectionIndicator: false,
+        globe: false, skyBox: false, skyAtmosphere: false,
+        requestRenderMode: true,
+      });
+      viewer.scene.backgroundColor = Cesium.Color.fromCssColorString("#10171e");
+      const target = Cesium.Cartesian3.fromDegrees(district.lon, district.lat);
+      viewer.entities.add({
+        position: target,
+        point: { color: Cesium.Color.fromCssColorString("#a8d5ff"), pixelSize: 9 },
+      });
+      viewer.camera.lookAt(target, new Cesium.HeadingPitchRange(0, -0.85, 1800));
+      renderer.textContent = `CesiumJS ${Cesium.VERSION} · file:// test`;
+
+      if (!endpoint) {
+        status.textContent = "No buildings loaded. GISTDA documents API key access.";
+        return;
+      }
+
+      const url = new URL(endpoint);
+      if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
+        throw new Error("Use a public HTTPS tileset URL with no credentials, query or fragment.");
+      }
+      for (const key of Object.keys(districts)) {
+        const query = new URLSearchParams({ view: key, tileset: url.href });
+        document.getElementById(key).href = `?${query}`;
+      }
+      const tileset = await Cesium.Cesium3DTileset.fromUrl(url.href);
+      viewer.scene.primitives.add(tileset);
+      status.textContent = "Tileset loaded. Waiting for visible building tiles.";
+      const stopListening = tileset.tileVisible.addEventListener(() => {
+        status.textContent = "Visible tiles loaded.";
+        stopListening();
+      });
+      tileset.tileFailed.addEventListener((error) => {
+        status.textContent = "A building tile failed. See browser console.";
+        console.error(error.message);
+      });
+    } catch (error) {
+      status.textContent = error.message || String(error);
+      console.error(error);
+    } finally {
+      document.documentElement.dataset.ready = "true";
+    }
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.135.0/Build/Cesium/Cesium.js" onload="start()" onerror="start()"></script>
+</html>

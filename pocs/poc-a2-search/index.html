@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bangkok place search</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.21.0/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="map.css">
+  <script defer src="search.js"></script>
+  <script defer src="load.js"></script>
+  <script defer src="map.js"></script>
+</head>
+<body>
+  <main id="map" aria-label="Map of Bangkok"></main>
+  <section id="search" aria-labelledby="heading">
+    <h1 id="heading">Bangkok place search</h1>
+    <label for="query">Search in Thai or English</label>
+    <input id="query" type="search" autocomplete="off" placeholder="Wat Arun, ถนนข้าวสาร…" aria-controls="results" disabled>
+    <div id="status" role="status">Loading local landmarks and streets</div>
+    <ul id="results" hidden></ul>
+  </section>
+  <small id="credits">Search data from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>,
+    <a href="https://protomaps.com/">Protomaps</a>, and
+    <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>
+    (<a href="https://www.geoboundaries.org/">geoBoundaries</a>). <a href="REPORT.md#data-licences">Data licences</a></small>
+</body>
+</html>

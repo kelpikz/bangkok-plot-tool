@@ -1,0 +1,332 @@
+{
+  "console": [
+    {
+      "stage": "google/silom plot",
+      "type": "warning",
+      "message": "[.WebGL-0x1944001aac00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    }
+  ],
+  "failures": [
+    {
+      "stage": "google/silom plot",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zbrDMYh6AmZwLFVY4i0-V-5YnK_whUr8AB0c1ymaQNcUQRlM_ECPDP0FoFBeS9cbuRAT88Elz8q8WdhSA82h5TmslThszczPVHknasyqij4CA7Q2NcbJpnxWu41OvTyABotolc.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom plot",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zEWXu3unq7qgH4cETf6s7Znu4_px6UgWWc8PbfPg-jalJAQ_RU2A-WeaMWTyuqA5LhBaftnbBlBzEIydlqQpufJLjCn8fsKx2RjQsrP5uzk4R5V5hdOsGD84XAZBb954Ftbcyr.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom plot",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2z-jE25gTHtNJrN9PzWmk2ii_bUQX3WAUXzJg4C1vNLoocpR6_kPc5KRL700izdNmspoPNUMR7vS6ky4ox0ABySIpi_w3XHBH4VEjVp8NpwzkgaU5VRfFVY3CnKVsaHsrjhZO3z.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom plot",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yaebRkwzMe9n8HyDXhTQ-1eh4utX5wKxVx3DrD6VS7O8luQfRXmEVdGa7uPwIgb-2kDSpDNHuULlq-2pP0nxiLa_7r10V-YmeTEluW3mYKSYp9ScC6DhwMmCoFUvzKbWk4E4NI.json",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "badResponses": [],
+  "google": [],
+  "osm": [],
+  "edits": [
+    {
+      "cpuMs": 4.5,
+      "frameMs": 21.399999998509884,
+      "moved": true
+    },
+    {
+      "cpuMs": 2.100000001490116,
+      "frameMs": 136.10000000149012,
+      "moved": false
+    },
+    {
+      "cpuMs": 4.199999995529652,
+      "frameMs": 113,
+      "moved": true
+    },
+    {
+      "cpuMs": 2.2000000029802322,
+      "frameMs": 104.40000000596046,
+      "moved": false
+    },
+    {
+      "cpuMs": 1.7999999970197678,
+      "frameMs": 102.89999999850988,
+      "moved": true
+    },
+    {
+      "cpuMs": 1.7000000029802322,
+      "frameMs": 61.400000005960464,
+      "moved": false
+    },
+    {
+      "cpuMs": 1.8000000044703484,
+      "frameMs": 135.40000000596046,
+      "moved": true
+    },
+    {
+      "cpuMs": 1.9000000059604645,
+      "frameMs": 113.40000000596046,
+      "moved": false
+    },
+    {
+      "cpuMs": 1.2999999970197678,
+      "frameMs": 109.69999999552965,
+      "moved": true
+    },
+    {
+      "cpuMs": 34.900000005960464,
+      "frameMs": 118,
+      "moved": false
+    }
+  ],
+  "environment": {
+    "cesium": "1.148.1",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+    "browser": "151.0.7922.34",
+    "playwright": "1.62.1",
+    "viewport": {
+      "width": 1360,
+      "height": 850
+    },
+    "args": [
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader"
+    ]
+  },
+  "plot": {
+    "uncut": "screenshots/plot-uncut.png",
+    "before": {
+      "layer": "google",
+      "bookmark": "silom",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 149,
+      "memoryBytes": 98402613,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 170.00356879521763,
+      "pitch": -35.001919395919074,
+      "clipEnabled": true,
+      "clipPositions": [
+        [
+          -1132358.2236708577,
+          6092885.152848045,
+          1503301.7860648758
+        ],
+        [
+          -1132405.109559331,
+          6092876.972891917,
+          1503299.636499973
+        ],
+        [
+          -1132415.9437218357,
+          6092870.153800139,
+          1503318.9825776229
+        ],
+        [
+          -1132411.6585656311,
+          6092858.936278002,
+          1503367.3477080415
+        ],
+        [
+          -1132388.7994684945,
+          6092860.247997017,
+          1503379.1702816347
+        ],
+        [
+          -1132355.10623251,
+          6092868.37883305,
+          1503371.6468263408
+        ]
+      ],
+      "massingPositions": [
+        [
+          -1132363.8834119996,
+          6092882.726266285,
+          1503307.3204979163
+        ],
+        [
+          -1132401.5758365253,
+          6092876.150243426,
+          1503305.5924217587
+        ],
+        [
+          -1132409.9008093495,
+          6092870.910449146,
+          1503320.45795228
+        ],
+        [
+          -1132406.060125569,
+          6092860.856453312,
+          1503363.8064825058
+        ],
+        [
+          -1132388.2149501923,
+          6092861.880457634,
+          1503373.0358883508
+        ],
+        [
+          -1132361.2199359103,
+          6092868.394887644,
+          1503367.0080985297
+        ]
+      ],
+      "massingReady": true,
+      "plot": [
+        [
+          100.52826,
+          13.72369
+        ],
+        [
+          100.5287,
+          13.72367
+        ],
+        [
+          100.52881,
+          13.72385
+        ],
+        [
+          100.52879,
+          13.7243
+        ],
+        [
+          100.52858,
+          13.72441
+        ],
+        [
+          100.52826,
+          13.72434
+        ]
+      ],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 1344,
+      "screenshot": "screenshots/plot-before-move.png"
+    },
+    "after": {
+      "layer": "google",
+      "bookmark": "silom",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 149,
+      "memoryBytes": 98402613,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 170.00356879521763,
+      "pitch": -35.001919395919074,
+      "clipEnabled": true,
+      "clipPositions": [
+        [
+          -1132358.2236708577,
+          6092885.152848045,
+          1503301.7860648758
+        ],
+        [
+          -1132405.109559331,
+          6092876.972891917,
+          1503299.636499973
+        ],
+        [
+          -1132429.7680027827,
+          6092867.584414181,
+          1503318.9825776226
+        ],
+        [
+          -1132411.6585656311,
+          6092858.936278002,
+          1503367.3477080415
+        ],
+        [
+          -1132388.7994684945,
+          6092860.247997017,
+          1503379.1702816347
+        ],
+        [
+          -1132355.10623251,
+          6092868.37883305,
+          1503371.6468263408
+        ]
+      ],
+      "massingPositions": [
+        [
+          -1132363.8834119996,
+          6092882.726266285,
+          1503307.3204979165
+        ],
+        [
+          -1132402.9548182487,
+          6092875.909654565,
+          1503305.5291988282
+        ],
+        [
+          -1132422.7744222763,
+          6092868.363525196,
+          1503321.0789073927
+        ],
+        [
+          -1132406.9477555393,
+          6092860.805517107,
+          1503363.3474056544
+        ],
+        [
+          -1132388.2149501923,
+          6092861.880457634,
+          1503373.0358883508
+        ],
+        [
+          -1132361.2199359103,
+          6092868.394887644,
+          1503367.0080985297
+        ]
+      ],
+      "massingReady": true,
+      "plot": [
+        [
+          100.52826,
+          13.72369
+        ],
+        [
+          100.5287,
+          13.72367
+        ],
+        [
+          100.52894,
+          13.72385
+        ],
+        [
+          100.52879,
+          13.7243
+        ],
+        [
+          100.52858,
+          13.72441
+        ],
+        [
+          100.52826,
+          13.72434
+        ]
+      ],
+      "lastEdit": {
+        "cpuMs": 4.5,
+        "frameMs": 21.399999998509884,
+        "moved": true
+      },
+      "settled": true,
+      "waitedMs": 1058.2999999970198,
+      "screenshot": "screenshots/plot-after-move.png"
+    }
+  },
+  "credentialRouting": {
+    "googleQuery": true,
+    "ionForm": true
+  }
+}

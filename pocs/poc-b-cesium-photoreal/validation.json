@@ -1,0 +1,794 @@
+{
+  "console": [
+    {
+      "stage": "startup",
+      "type": "warning",
+      "message": "Only the Google geocoder can be used with Google Photorealistic 3D Tiles.  Set the `geocode` property of Viewer constructor options.  You can set additionalOptions.onlyUsingWithGoogleGeocoder to hide this warning once you have configured the geocoder."
+    },
+    {
+      "stage": "google/silom",
+      "type": "warning",
+      "message": "[.WebGL-0x42fc001ab800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "stage": "osm/silom",
+      "type": "warning",
+      "message": "[.WebGL-0x42fc001ab800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "stage": "osm/bang-na",
+      "type": "warning",
+      "message": "[.WebGL-0x42fc001ab800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "stage": "osm/bang-na",
+      "type": "warning",
+      "message": "[.WebGL-0x42fc001ab800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "failures": [
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yu-o5U3XYDZzPE7KesVFynxm4ybNAZiApZMjH5ucLtSpi8jtlLPzJDbMRWqcwWpWTK6x-mcDPa3xB_qur3lvcGkg3NI5YDDh32BGTAtUMTi51N6F_VppmgT07o7RI8DvJByuFwcQbVug.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yJEhS4CjYq2CvW1wysvLfXY2yofOD4VDF6oDW2vM_mIJ34MNnF2q7sSHKU2rS1mF33-yY19npQw4brDQf-mwEj3HJNu5ypPXGe_aKEzOlq42rppmJRmHDMIQ1oUYUZyR2Rw-2NqKmBcg.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2wMG7HBIoC7RqHYHoIexANtn_GtINh9NkMyXgQhNm5vzNYJcZ-0GOsCjgqP5fV5ax5YfHakMKc2q0TobJksm9SWyql-Wjzyv7sT0z6R-x_3q6GvTzubc_IFhrkNctBIy__CVERJepIH6A.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xszDo2So_2Wc_qkKq4vYmlpyVhSd1Ou80woPNdLBpKMPjyBjHCYHZ0Yo6YE2NCGKuPLkOxOqcmdUZfqNXlfMiWx4oMHjHpgAUAHs_ketpJP--xcGUnN8ZOdXd5XOcNo-VmbV_uJhKj7w.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zhYTxwRfWvasAt_n5t3V31aIDQYOF-lvi-YwdReh30sL04fLY5NF3P5LR04kUxClXCFla9X3n9bwJPuShvAHLgpeRImCirdwirbuluKYymY6eFg8zRgRxr1lxyw0wlR36KsAieqof-9Q.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xmHiymD7i4wHwYDOwQ5KhKAYlPVnnFa2uA8CoyJjCNEpg6ZJJN1DRzMqfFq6iATGQXU1ua8TcdbZBzzfDk5Cb73HgHe-DuHpP5vCdRYJ_p3TeXfzKFWvtJm--R6a03prNB1SVNbIeN6w.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yirD5fXtWQcZOPgnQ3QBfl1Ek1jJ6psYobbmmzoNR8QfoLtJo_DC97EA5lzZz-Kpet8F2ux4WScSiW9dR0AHX1Mloev6GSUnD2V2x_I-0ed-VNFVgXmLjrAP7Yq1phSi1D8wiT6zE5DbWifOJ8uYLI.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zVbp0Q1ovN3gOQLXyQK1T5_otiF6XClpoMS5txdxyYA8zc5en9TJWislA3u1PGUPW5Y1iuIwVkPJXX_uYG_S9NnLsOVkQH-SJX2AsDconDw5YaoNKyi-BPUmy_e-g3a68ZRHnkD0zy2Ruq8tDNaDPh.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xFEl-X-dntYugQ6CA_PymDb9fK8kDQxk0Fn1E9YN2hoRu4P59YG8IWZRmGb6ygdOPoA6a7gwLvL4RBHzN2spmyFDg0sXN1NAs6w25g22Y0RnLGhEGcAzdesrUA2BbD3-tyJNPnTXSjFtrwfO7IRghA.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yi1PrSDhyepEbw_-RruN_gH14aCz4iKKa9qm7182Y13CbuZrLLGTADpIXKPETgKuzVMHVqyna-axagJys20lti0rPQmR1sPXgEzA2jfVsMxMQ3BE-2Hhehw-EpZF0G1Y0SRx2gXyuuRofGvZmR4Hlz.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2z-5foYDrBAfLmoUPBSKNk8EMRbOnogjlfvVZbquLE75SPPtag4HTpAB0ls_CJdq-JGyjycnBznXrRoqVTFJHoFo071owjxpA4c4UPqPKhi55YMuncrgsLozXcsFbZu6xll5BQ8NjP91w.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xPvzJwO8HNQyhz_KaVh5cIFF8r9G0uueJn9Rk7WS6EpX8ntqkfKf4Dib7E4USQml4aDZYK263DMdCiYZA49KEllQ0UKjEK-b5Q96KP4tPmHI3qiqdx1Dgzm5Id1yZAMKXFyASOK-lOVw.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2wxOp--mF4bi_fWUuhW1qFbdqq1u0qOndakvzLB_yvroC2tr2domm2U5yMMZCB17WMOybl1faecrljk841T_KedNkdktOUrxt2lKvk2EscK0X_kARzusTS1pt6ZcSRIQiSGZ9aJs6qzLA.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xTIE8_OL7EV6MvjyWVvhzFxLeiGwZ1naUWEqMqi9Ew83zOFu7dPAesK--2aLEzTppziBMt1qW0h_fY7QTWcWUeDkkSuaOqVUyvov4EVjoAqk8GEaYftUI4pGfIQc-CTrN8USq4BbJ3Dw.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2znhoLyjQK0x8pjJYCGfPn5v-RB6_N1wBomeSrs5zNuN2jrb2tQBGzLclhB94SyOjnIPcb1ei20n2NrxG5Y4-CQNmXWumGQ8jodqM8UkzQkmsDpEuyR7XRnIi2tdPLXrq44MFNe-nAxcg.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zmFpUZxfIWIV9lkJslEr9LV9sr62E4KdkYgdwlcKsB0N299tTAeWtXqLlX8Kufg6ffymYRgKJsYSt8PAHPrKpRtdUJ64jQeiJpsYPbi5XojFfKRfoS4DJRmW1OGISKuw0N0dy2-szknA.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2z72BwzoRJDIi1dcDrH2FaMgcYWNe28RwQCkK7A-hETYmJd68RTUhA3UQeiCLaEcS9TelRcDnbx6PnTa-AIP7Qcyml3txRLOQ8W-jvV7d5KRAzpn-GHul5UQK4oExNHq9NPnnrN-dYmNQ.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xKHwtcSXQkx0j2Zda0Gg6cvebhcbYJwcy1lUBvIlGRFNMqAYDsQ679LC1MGECNvV4rSIfZmCkZM_fLbGxOZCUCmqWbiCt0VhIIeptcHVGMbN7OOJ2Vu1pHjLMAdrGso-BT-xb23AIJVg.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zHL1mQxwSLz1d4J0E4O2MSLIeOYIgJQvFUhiMDqv9IoiRGm_ct8LqSuFyozpdEOZExabzlnn-CCdxxtaxA0DY2493pxyMc5LP--WP8_G53CvIkJJ0uRvKjmRIhiVPbSirTm9PnZsDB8g.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zApLxmrsrdNmRPhc9-SNJ-M2-2hNMVmpqCq8XEbthj9bzhAbmcsz7ZXppgQKWTip5kenpVYSWEGL40EQtr4jAl05YCV1fSyOsLEmFgxiFkHPCcNvJx1-PKS8ZotaEwBOOEUwMuTW-qww.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xAdyEuaJ0jMQcplTAHbSOOhScrXTL0tQWx0ydC2iwI0Ph3xx05G7yT1E1L9QCE93XM7cYe-RigrQ2XkQqCkdyFwNW9BMDCWy5LpG78q5Ny_xYAP32ui5FEb6NawoXBUU1nupnJcfcQQw.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zB51G5bvmDTESTd4--P0lNAPvbXh051ALaU5oX4XanUDsLB49BDgCCIp8BszLOeoaYRe7lOnO4iyBb8fZ8cgifelr-DuXsdLdE76yPoqzokU_J7TI8EMhQlEkmorSK1oHJcsa-HzKJ2rZ4e_B-C9_N.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yC6j9Pl3zeeOArhthoGr8IaO0RVKyue81jXXg_5v7W6FaHBkDfVUu7oJHQoge9pM0r1UqmNd8l7H4WOcvG-sc2nsFDyqoln7RBhWyvRSvMipmwNxayH3nWK_d9CnGaAdmkjtIdJGDIHpsF36h3rXzx.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2wj9vefglxyUsHb17ML3UsIZf4ZIaCpazhwlf81nAV2r4TbAYvPsegufYRoV5qvZjy-sR_PkYRDLHsWNABwEHrRWk3JIVAq9eCBht44GfBYyQ8Pszd8LuykEBhrKvZzkFFhe1Ft8Ilx5-A_5UHL8s1z.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2wUCIkm68lxP-GDW5vbj7OHdt3U-MriOtJ2K_c7f2XdEnWEPiUzGpgOOSUqqvMO_ER5jupz9EkdMKOysqcNwtieCEJeDgPqCqq_hsTXhUt9oWqlbcGy7DEO9jlcHBvB4qtLEMRrAQhBGmzv_m-t6wlL.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zeF27x4gGqiq1cDLkUFcX6cUvNXpEmmgqQnzcwC58bBEUB48Iq2Ig4FDcbxqKLuJaiP73P63SOrojxfKOQ6YKiFzivf_IBg_J6efFkRw0nqVuKFAbmcHRZrNdJ_zSTo1SVzGD--mk-uMW_HgP6mm1y.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zrZKgPyjLWWkrsAlZLt5HxmUxy54ZAU_BgWBpj-A7ENNVU_xWd0_3UU480CYVTnhSSaxdhdYvR4iLjObRs8JPDw2geDQ8KtDPETuDl0eJgQUI68F82aP6c-oiRJKdz1nWLcyeLeDxzB6LFEQWPcP7P.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xPvoUILAMK7wZ3ZuJ1UN6auPnBM6FbbQqG1Cu0IQGXsVUKw2gXpx9Hr5eJ1nJ9B7O657cp8DtYPyA5rMGLgTGEWcXXV8MstycIvxmsyDP2zoBW8aBiKzG4tt-djbepP7E3Kpb14e-jZw_ByCxw0pFh.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xt6VxAPbtsTphCoWe4ePfkJHudqBQlUvLFkX5nJ8ecXORrvblMm_eFOcfFUSr_If5izMhNsrM66nKCQREzNsCZ06qvZArfuJ3rJ8PbLT2-d5DTLtMsTz8OTAtXvlpwSN1tb9LUowTfrvQ36qSZERzi.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zApLxmrsrdNmRPhc9-SNJ-M2-2hNMVmpqCq8XEbthj9bzhAbmcsz7ZXppgQKWTip5kenpVYSWEGL40EQtr4jAl05YCV1fSyOsLEmFgxiFkHPCcNvJx1-PKS8ZotaEwBOOEUwMuTW-qww.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zHL1mQxwSLz1d4J0E4O2MSLIeOYIgJQvFUhiMDqv9IoiRGm_ct8LqSuFyozpdEOZExabzlnn-CCdxxtaxA0DY2493pxyMc5LP--WP8_G53CvIkJJ0uRvKjmRIhiVPbSirTm9PnZsDB8g.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xAdyEuaJ0jMQcplTAHbSOOhScrXTL0tQWx0ydC2iwI0Ph3xx05G7yT1E1L9QCE93XM7cYe-RigrQ2XkQqCkdyFwNW9BMDCWy5LpG78q5Ny_xYAP32ui5FEb6NawoXBUU1nupnJcfcQQw.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xKHwtcSXQkx0j2Zda0Gg6cvebhcbYJwcy1lUBvIlGRFNMqAYDsQ679LC1MGECNvV4rSIfZmCkZM_fLbGxOZCUCmqWbiCt0VhIIeptcHVGMbN7OOJ2Vu1pHjLMAdrGso-BT-xb23AIJVg.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2y1b2HWWtsFjlS8_4O4O28b3sWXLN8q4YC55YJfcc6VwoQvyeznzMV0rgGZJuJWT2eshexraGvdeOI8qyjz5Plr4GFuG-7gbSriO1fG08xSMjofEtkJ5FjS2KoHsFTpoR7KMjbNOP-PfH5zxZ_2diPOA_O93A.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zAislas44lODReSIrtp5Hm6inpqUb9wF34-gyRIlNJsauRkEmYbraxY0qz5LzXwoTuXSduWtKmUI53isTS3fSYMvALXwLFKDuwwOpbpQBUYvTHxzIoIRjgCS1TnNP-3Q8UB7YGylmwQ5M-R_xVNRt5gjPCxQ.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yuOIvNlPhFnclFzG2nrv5Ppow3lR4FZUBCxciW4LAhO-bQpJByYxabJnYvKNRUIr3W6oHdeLZh51vfzoJoBYUbYrHJGaWvep8eSuqAVSNPJB74EdTjuGbVkXHugADM-UILB3mTz5vHwEtQnTmcSalrUPNmNQ.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yWBscwRWGWfNSgN4T0Z-XJDG-W21wC2yrMCT39bhnxX20VivuHAVdBbmh188poujXILBwTDOSftuXscguS3XtwAvIEtXys309G8k6hcWkSuqoZ-oY55P3mDkXKD42zAXqev3CffmtB5vgogGuQLBlCsP0hDg.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2yD65iMO-u_054CR8BY2f9jphQm6ZypKssCSCY0UC0ZS2ZxmHX39WOD6jF7kkTJ7Z2CZRssdeHDSoscvz2gT3iWpRYyoWN2KlCurTaH2gDqact_rUwvcr9zd7j8v16rIaeRc2hUi0DLCCzMFjdkoRLEKkl6tg.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xUotzryW1HxeLwjpLp7-a-OZiLnnX4D9Frw56jQSQI5ak8dyTofRdrtihrlaLys4z-4U1QyA-dMl1wkpg1jkAVgEgXkkJt7Iay1dd3ql99hXgB45Jv0r8p77z4GNQR5vuy1AIa3pLLMPPuMB6xf8AXPXYOlA.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zSCPjzNdO-fKbCoOTW5kng1WVmqy0Z-5maTUvm2UpS-hvLbzO2EuMMA_YvaX1WCNkcNFJKfQQuwRIk9GDJ8dFF8DNU0pZ01498XdkW7hqvNx4nlBtqBtIGco-NcuVsaSVHGjbQPjW5Tr8GQ8FgnpAA8IpzaA.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/silom orbit",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2wPfiAPqyy-i8ffHtLbelkdM3Wg7IDehkxxvqKJRah2ZDlRmMU4krufvfMGAYtrGPKmgEzsb3aoqD6rh5JNfYnMsaLhISz7161zSrK4yMIihBfbptYM22ctGs5zAnDYwaGsc7Ow0SD-3LhUoHqVrbnlAY5GEA.glb",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/siam-paragon",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2xTIE8_OL7EV6MvjyWVvhzFxLeiGwZ1naUWEqMqi9Ew83zOFu7dPAesK--2aLEzTppziBMt1qW0h_fY7QTWcWUeDkkSuaOqVUyvov4EVjoAqk8GEaYftUI4pGfIQc-CTrN8USq4BbJ3Dw.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/siam-paragon",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2zmFpUZxfIWIV9lkJslEr9LV9sr62E4KdkYgdwlcKsB0N299tTAeWtXqLlX8Kufg6ffymYRgKJsYSt8PAHPrKpRtdUJ64jQeiJpsYPbi5XojFfKRfoS4DJRmW1OGISKuw0N0dy2-szknA.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/siam-paragon",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2z72BwzoRJDIi1dcDrH2FaMgcYWNe28RwQCkK7A-hETYmJd68RTUhA3UQeiCLaEcS9TelRcDnbx6PnTa-AIP7Qcyml3txRLOQ8W-jvV7d5KRAzpn-GHul5UQK4oExNHq9NPnnrN-dYmNQ.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "google/siam-paragon",
+      "target": "https://tile.googleapis.com/v1/3dtiles/datasets/CgIYAQ/files/AJVsH2znhoLyjQK0x8pjJYCGfPn5v-RB6_N1wBomeSrs5zNuN2jrb2tQBGzLclhB94SyOjnIPcb1ei20n2NrxG5Y4-CQNmXWumGQ8jodqM8UkzQkmsDpEuyR7XRnIi2tdPLXrq44MFNe-nAxcg.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "osm/min-buri",
+      "target": "https://assets.ion.cesium.com/ap-northeast-1/asset_depot/96188/OpenStreetMap/CWT/2026-10-26/6-100-26.json",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "osm/min-buri",
+      "target": "https://assets.ion.cesium.com/ap-northeast-1/asset_depot/96188/OpenStreetMap/CWT/2026-10-26/3/12/2.b3dm",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "stage": "osm/min-buri",
+      "target": "https://assets.ion.cesium.com/ap-northeast-1/asset_depot/96188/OpenStreetMap/CWT/2026-10-26/2-5-1.json",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "badResponses": [],
+  "google": [
+    {
+      "layer": "google",
+      "bookmark": "silom",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 159,
+      "memoryBytes": 99487417,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573871390575,
+      "pitch": -35.005157471631826,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 10050.60000000149,
+      "screenshot": "screenshots/google-silom.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "siam-paragon",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 147,
+      "memoryBytes": 210217304,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573866766517,
+      "pitch": -35.005157453577446,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 5239.60000000149,
+      "screenshot": "screenshots/google-siam-paragon.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "wat-arun",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 153,
+      "memoryBytes": 274715709,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.0257386737095,
+      "pitch": -35.00515745557743,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 6268.10000000149,
+      "screenshot": "screenshots/google-wat-arun.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "grand-palace",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 160,
+      "memoryBytes": 311709525,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.025738660322,
+      "pitch": -35.005157450577116,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 3759.4000000059605,
+      "screenshot": "screenshots/google-grand-palace.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "chatuchak",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 148,
+      "memoryBytes": 372008105,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.0257385540582,
+      "pitch": -35.00515741097277,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 9723.69999999553,
+      "screenshot": "screenshots/google-chatuchak.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "bang-na",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 151,
+      "memoryBytes": 434411769,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573882838556,
+      "pitch": -35.00515751545542,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 11157,
+      "screenshot": "screenshots/google-bang-na.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "lat-krabang",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 148,
+      "memoryBytes": 495746216,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573870802536,
+      "pitch": -35.005157468792405,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 17454.70000000298,
+      "screenshot": "screenshots/google-lat-krabang.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "min-buri",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 160,
+      "memoryBytes": 552814296,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573852543105,
+      "pitch": -35.00515740055951,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 18465.60000000149,
+      "screenshot": "screenshots/google-min-buri.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "don-mueang",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 156,
+      "memoryBytes": 609789766,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.0257383189803,
+      "pitch": -35.005157321060786,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 17081.5,
+      "screenshot": "screenshots/google-don-mueang.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "nonthaburi",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 153,
+      "memoryBytes": 671165178,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573842374755,
+      "pitch": -35.00515736166738,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 11533.10000000149,
+      "screenshot": "screenshots/google-nonthaburi.png"
+    },
+    {
+      "layer": "google",
+      "bookmark": "samut-prakan",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 160,
+      "memoryBytes": 732446561,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.0257389710961,
+      "pitch": -35.00515756996733,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": null,
+      "settled": true,
+      "waitedMs": 13941.60000000149,
+      "screenshot": "screenshots/google-samut-prakan.png"
+    }
+  ],
+  "osm": [
+    {
+      "layer": "osm",
+      "bookmark": "silom",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 25,
+      "memoryBytes": 26286416,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573871390575,
+      "pitch": -35.005157471631826,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": {
+        "cpuMs": 2.100000001490116,
+        "frameMs": 206,
+        "moved": false
+      },
+      "settled": true,
+      "waitedMs": 10201,
+      "screenshot": "screenshots/osm-silom.png",
+      "features": [
+        {
+          "elementId": 1211633322,
+          "building": "yes",
+          "name": "I-Sleep Silom",
+          "name:en": "I-Sleep Silom",
+          "name:th": "ไอสลีป สีลม"
+        },
+        {
+          "part#building:part": "yes",
+          "part#height": "125",
+          "elementId": 261528730,
+          "building": "apartments",
+          "name": "Silom Suite"
+        },
+        {
+          "elementId": 1214837622,
+          "building": "school"
+        },
+        {
+          "elementId": 79670851,
+          "building": "apartments",
+          "name": "Life @ Sathorn 10",
+          "name:th": "ไลฟ์ @ สาทร 10",
+          "building:levels": "32",
+          "name:en": "Life @ Sathorn 10"
+        },
+        {
+          "elementId": 1205921409,
+          "building": "yes"
+        },
+        {
+          "part#building:part": "yes",
+          "part#building:levels": "16",
+          "elementId": 231413683,
+          "building": "office",
+          "building:levels": "5",
+          "name": "อาคาร 393",
+          "name:th": "อาคาร 393"
+        },
+        {
+          "part#building:part": "yes",
+          "part#height": "117",
+          "part#min_height": "100",
+          "part#roof:height": "8",
+          "elementId": 6615150
+        },
+        {
+          "part#building:part": "yes",
+          "part#building:levels": "31",
+          "part#height": "100",
+          "elementId": 6615150
+        },
+        {
+          "part#building:part": "yes",
+          "part#height": "25",
+          "elementId": 156639194,
+          "building": "office",
+          "name": "สำนักงานใหญ่ธนาคารกรุงเทพ",
+          "name:en": "Bangkok Bank HQ Building",
+          "name:th": "สำนักงานใหญ่ธนาคารกรุงเทพ"
+        },
+        {
+          "part#building:part": "yes",
+          "part#height": "166",
+          "part#roof:height": "7",
+          "elementId": 6614589
+        },
+        {
+          "elementId": 856447334,
+          "building": "yes",
+          "name": "Silom Serene A Boutique Hotel",
+          "building:levels": "8"
+        },
+        {
+          "part#building:part": "yes",
+          "part#height": "20",
+          "elementId": 6662424
+        },
+        {
+          "part#building:part": "yes",
+          "part#building:levels": "32",
+          "part#height": "128",
+          "elementId": 156569420,
+          "building": "office",
+          "name": "Sathorn Nakorn Tower"
+        },
+        {
+          "part#building:part": "yes",
+          "part#height": "117",
+          "elementId": 157070458,
+          "building": "office",
+          "addr:housename": "อาคารรัจนาการ",
+          "addr:housename:en": "Rajanakarn Building",
+          "addr:housename:th": "อาคารรัจนาการ",
+          "note:building:levels": "26"
+        },
+        {
+          "part#building:part": "yes",
+          "part#height": "109",
+          "elementId": 157070458,
+          "building": "office",
+          "addr:housename": "อาคารรัจนาการ",
+          "addr:housename:en": "Rajanakarn Building",
+          "addr:housename:th": "อาคารรัจนาการ",
+          "note:building:levels": "26"
+        }
+      ]
+    },
+    {
+      "layer": "osm",
+      "bookmark": "bang-na",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 21,
+      "memoryBytes": 36370542,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573882838556,
+      "pitch": -35.00515751545542,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": {
+        "cpuMs": 2.100000001490116,
+        "frameMs": 206,
+        "moved": false
+      },
+      "settled": true,
+      "waitedMs": 3201.10000000149,
+      "screenshot": "screenshots/osm-bang-na.png",
+      "features": [
+        {
+          "elementId": 1360337106,
+          "building": "yes",
+          "name": "อาคาร C",
+          "building:levels": "33",
+          "name:en": "Building C",
+          "name:th": "อาคาร C",
+          "height": "98"
+        },
+        {
+          "elementId": 1104555579,
+          "building": "yes"
+        },
+        {
+          "elementId": 518607129,
+          "building": "apartments",
+          "name": "Ideo Mobi Sukhumvit Eastgate",
+          "building:levels": "30"
+        },
+        {
+          "elementId": 997231474,
+          "building": "yes"
+        },
+        {
+          "elementId": 1104555582,
+          "building": "yes"
+        },
+        {
+          "elementId": 1104555587,
+          "building": "yes"
+        },
+        {
+          "elementId": 1104556617,
+          "building": "yes",
+          "name": "อาคาร 50 ปี"
+        },
+        {
+          "elementId": 1104556618,
+          "building": "yes"
+        },
+        {
+          "part#building:levels": "26",
+          "part#building:part": "yes",
+          "elementId": 25621160,
+          "building": "yes",
+          "name": "BITEC",
+          "alt_name": "ไบเทค บางนา",
+          "name:en": "BITEC",
+          "name:th": "ไบเทค",
+          "official_name:en": "Bangkok International Trade & Exhibition Centre",
+          "official_name:th": "ศูนย์นิทรรศการและการประชุมไบเทค",
+          "old_name:th": "ศูนย์แสดงสินค้าและการประชุมนานาชาติกรุงเทพ"
+        }
+      ]
+    },
+    {
+      "layer": "osm",
+      "bookmark": "min-buri",
+      "error": null,
+      "ready": true,
+      "loaded": true,
+      "visibleTiles": 19,
+      "memoryBytes": 41528198,
+      "pending": 0,
+      "processing": 0,
+      "tileErrors": 0,
+      "altitude": 400.02573852543105,
+      "pitch": -35.00515740055951,
+      "clipEnabled": false,
+      "clipPositions": [],
+      "massingPositions": [],
+      "plot": [],
+      "lastEdit": {
+        "cpuMs": 2.100000001490116,
+        "frameMs": 206,
+        "moved": false
+      },
+      "settled": true,
+      "waitedMs": 2431,
+      "screenshot": "screenshots/osm-min-buri.png",
+      "features": [
+        {
+          "elementId": 1229570488,
+          "building": "house"
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "cesium": "1.148.1",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+    "browser": "151.0.7922.34",
+    "playwright": "1.62.1",
+    "viewport": {
+      "width": 1360,
+      "height": 850
+    },
+    "args": [
+      "--enable-unsafe-swiftshader",
+      "--use-angle=swiftshader"
+    ]
+  },
+  "silomTransfer": {
+    "responses": 437,
+    "rootResponses": 1,
+    "responseBodyBytes": 13056258,
+    "responseBytesWithHeaders": 13056258,
+    "unsuccessfulResponses": 0
+  },
+  "orbit": {
+    "frames": 97,
+    "elapsedMs": 10345.19999999553,
+    "fps": 9.37632911882244,
+    "peakMemoryBytes": 152438035
+  },
+  "finalPlotRun": "validation-plot.json"
+}

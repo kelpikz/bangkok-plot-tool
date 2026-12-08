@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Transfer-Encoding: chunked
+Content-Type: text/html
+Last-Modified: Fri, 21 Nov 2025 06:15:28 GMT
+Accept-Ranges: bytes
+ETag: "1dc5aae3b4d3342"
+Server: Microsoft-IIS/10.0
+Strict-Transport-Security: max-age=2592000
+Date: Tue, 08 Dec 2026 01:37:05 GMT
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+

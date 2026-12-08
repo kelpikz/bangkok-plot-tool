@@ -1,0 +1,6 @@
+/.venv/
+/node_modules/
+/__pycache__/
+/data/*.tgz
+/data/viewer.bundle.js
+/data/viewer.json

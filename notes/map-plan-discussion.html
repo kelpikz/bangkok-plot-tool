@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangkok map plan</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --muted-surface: #efede7;
+    --text: #1d1f21;
+    --muted: #5a5f66;
+    --border: #d9d6cc;
+    --accent: #0f6b52;
+    --accent-soft: #e3f1ec;
+    --open: #9a5b00;
+    --open-soft: #fbefdc;
+    --now: #2f5d8a;
+    --now-soft: #e6eef7;
+    --ideal: #6b3f8f;
+    --ideal-soft: #f1e9f7;
+    --focus: #1a73e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121416;
+      --surface: #1b1e21;
+      --muted-surface: #24282c;
+      --text: #e8e6e1;
+      --muted: #a3a8ae;
+      --border: #33383d;
+      --accent: #4cc19a;
+      --accent-soft: #15302a;
+      --open: #f0ad4e;
+      --open-soft: #342610;
+      --now: #8bb8e8;
+      --now-soft: #1a2633;
+      --ideal: #c39be0;
+      --ideal-soft: #2a1f33;
+      --focus: #8ab4f8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 780px; margin: 0 auto; padding: 24px 16px 120px; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 36px 0 12px; }
+  h3 { font-size: 1.15rem; margin: 0; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  .lead { color: var(--muted); }
+  .box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .key { background: var(--accent-soft); border-color: transparent; }
+  nav ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 24px; }
+  nav li { break-inside: avoid; }
+  nav a { color: inherit; }
+  @media (max-width: 560px) { nav ol { columns: 1; } }
+  .step-head { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .decided { background: var(--accent-soft); color: var(--accent); }
+  .open { background: var(--open-soft); color: var(--open); }
+  .question { color: var(--muted); }
+  .part { border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+  .part h4 { margin: 0 0 6px; font-size: 0.95rem; }
+  .now { background: var(--now-soft); }
+  .now h4 { color: var(--now); }
+  .ideal { background: var(--ideal-soft); }
+  .ideal h4 { color: var(--ideal); }
+  .part p:last-child, .part ul:last-child { margin-bottom: 0; }
+  .label { font-weight: 600; }
+  .decision { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+  .decision h4 { margin: 0 0 6px; font-size: 0.95rem; color: var(--accent); }
+  .decision.pending { background: var(--open-soft); }
+  .decision.pending h4 { color: var(--open); }
+  .decision p:last-child, .decision ul:last-child { margin-bottom: 0; }
+  .tag {
+    display: inline-block; font-size: 0.75rem; font-weight: 600; line-height: 1.4; padding: 0 6px;
+    border-radius: 4px; background: var(--muted-surface); color: var(--muted); border: 1px solid var(--border);
+  }
+  .feedback { margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 12px; }
+  .feedback label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .reactions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .reactions button {
+    font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--muted-surface); color: var(--text); cursor: pointer;
+  }
+  .reactions button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  textarea {
+    width: 100%; min-height: 80px; resize: vertical; font: inherit; font-size: 0.95rem;
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text);
+  }
+  textarea:focus, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface);
+    border-top: 1px solid var(--border); padding: 10px 16px;
+  }
+  .bar-inner { max-width: 780px; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .bar .count { flex: 1 1 auto; color: var(--muted); font-size: 0.9rem; }
+  .bar button {
+    font: inherit; font-size: 0.9rem; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--surface);
+  }
+  .bar button.secondary { background: transparent; color: var(--accent); }
+  #output-box[hidden] { display: none; }
+  #output { min-height: 180px; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bangkok map plan</h1>
+  <p class="lead">For each step: what I propose now, and what I would propose if we had 6 months of work. The green and yellow boxes show the decisions from 8 December. Write your questions or feedback in the box under each step. The page keeps your notes in this browser. When you finish, use "Copy for Claude" or "Save as file" at the bottom, and give the text or the file to Claude.</p>
+
+  <section class="box">
+    <h2 style="margin-top:0">How a web map works</h2>
+    <ul>
+      <li>When you open a map website, your browser runs a program that draws the map. I call it the <span class="label">map engine</span>.</li>
+      <li>The engine does not get one big picture. It gets the map in small square pieces called <span class="label">tiles</span>, only for the area on your screen. When you zoom or move, it gets more tiles.</li>
+      <li>Roads, rivers, parks and street names are the <span class="label">background map</span>. Somebody must make and share these tiles.</li>
+      <li>On top of the background map we draw our own things: buildings, the plot, and later the allowed building shape.</li>
+      <li>A map stores each building as its <span class="label">outline</span> seen from above. To show it in 3D, the engine pushes the outline up to the building's height, like a cookie cutter shape pushed up into a block. So 3D needs two things for each building: the outline and the height.</li>
+    </ul>
+  </section>
+
+  <section class="box key">
+    <h2 style="margin-top:0">Rules for the 6-month plan</h2>
+    <ul>
+      <li>I assume one developer with AI helpers. Tell me if this is wrong.</li>
+      <li>Only legal things that we can do in 6 months.</li>
+      <li>We do not collect our own data. No planes, no drones, no scanning.</li>
+      <li>Free data and free tools first. <span class="tag">Costs money</span> marks the things that cost money.</li>
+      <li><span class="tag">Ask first</span> marks the things that need a "yes" from a Thai government office. We can ask, but the answer can be "no" or can take months. So the plan must also work without them.</li>
+    </ul>
+    <p><span class="label">The main point.</span> The four most valuable datasets are the official land plots, the official zoning map, accurate building heights and road widths. Thai government offices hold them. More time does not get us this data. Only their "yes" does.</p>
+    <p style="margin-bottom:0">So the 6-month plan makes the free data better. It also makes it easier for the user to type in what the free data does not have: the plot shape, the road width, and wrong heights.</p>
+  </section>
+
+  <nav class="box" aria-label="Steps">
+    <h2 style="margin-top:0">Steps</h2>
+    <ol>
+      <li><a href="#s1">Server or only files</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s2">Map engine</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s3">Background map</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s4">Building outlines</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s5">Building heights</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s6">Building tile file</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s7">Search</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s8">How the user gives the plot</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s9">Existing buildings on the plot</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s10">The road the plot faces</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s11">Allowed space and designs</a> <span class="badge open">Open</span></li>
+      <li><a href="#s12">Shape maths</a> <span class="badge open">Open</span></li>
+      <li><a href="#s13">Side panel tool</a> <span class="badge decided">Decided</span></li>
+      <li><a href="#s14">Where the files live</a> <span class="badge decided">Decided</span></li>
+    </ol>
+  </nav>
+
+  <h2>The steps</h2>
+
+  <article class="box step" id="s1" data-title="1. Server or only files">
+    <div class="step-head"><h3>1. Server or only files</h3><span class="badge decided">Decided</span></div>
+    <p class="question">Some web apps have a computer on the internet, a server, that does work when you ask it something. Other apps are only files, and your browser does all the work.</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>Only files. The browser does all the work.</p>
+      <ul>
+        <li>Why: nothing to pay for or keep running. Every change on screen is instant, because nothing waits for a reply. The judges can open the link without signing in.</li>
+        <li>Cost: the browser downloads all the data it needs. Heavy maths must be fast on a normal laptop. There are no saved projects between devices.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <p>Files for the map, plus a small server for the things that files cannot do:</p>
+      <ul>
+        <li>User accounts, so a developer can save a plot and come back later.</li>
+        <li>A share link that opens the same plot and design for a client.</li>
+        <li>Automatic weekly updates of the map data and the search data.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <p>Only files. The brief asks that everything runs in the browser.</p>
+    </div>
+  </article>
+
+  <article class="box step" id="s2" data-title="2. Map engine">
+    <div class="step-head"><h3>2. Map engine</h3><span class="badge decided">Decided</span></div>
+    <p class="question">Which program draws the map in the browser?</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>MapLibre. It is free, needs no account, and shows Thai street names correctly. We tested it in Bangkok.</p>
+      <ul>
+        <li>Skipped: Cesium. We tested it and it works well. Correction: the Cesium map engine itself is free for any use. Only its data service (Cesium ion) is limited to non-commercial use on the free plan. We do not need that service, because we have our own data.</li>
+        <li>Skipped: Mapbox. It has some hand-made Bangkok landmark models, but it needs a paid account above a free amount. We did not test it.</li>
+        <li>Skipped: Google 3D. We tested it, and Bangkok has no real 3D in it. It looks like a flat photo from above.</li>
+        <li>Cost: buildings are plain blocks with flat roofs. There are no photos on the walls and no detailed landmark models.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <p>MapLibre for the map, plus a 3D drawing tool on top of it for the new building. That gives:</p>
+      <ul>
+        <li>Sun and shadows for any date and time. Developers and the city care how a new tower shades its neighbours.</li>
+        <li>Edge lines and better light, so the scene looks like an architect's model and not grey boxes.</li>
+        <li>Existing buildings stay plain blocks. Nobody gives free detailed 3D models of Bangkok.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <ul>
+        <li>MapLibre. We look at Cesium again only if it gives a clear advantage.</li>
+        <li>The 3D drawing tool on top of MapLibre comes later.</li>
+        <li>Open question: some step 11 items need this 3D tool. We decide it together with step 11.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="box step" id="s3" data-title="3. Background map">
+    <div class="step-head"><h3>3. Background map</h3><span class="badge decided">Decided</span></div>
+    <p class="question">Who makes and shares the background map tiles: roads, rivers, parks and names?</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>OpenFreeMap, a free service. It makes tiles from OpenStreetMap, a world map that volunteers edit, like Wikipedia. The backup is a 43 MB Bangkok file that we downloaded during the research. For now the map is flat 2D with no 3D buildings.</p>
+      <ul>
+        <li>Why: free, no account, and business use is allowed.</li>
+        <li>Cost: one person runs OpenFreeMap, with no promise that it stays up. The backup file covers this risk.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>Our own background map, made by us every week from OpenStreetMap with a free tool, and kept on our own host. No outside service can break it.</li>
+        <li>Our own map style, designed for Thai first.</li>
+        <li>The Bangkok zoning map as a coloured layer, so the user sees the zone of each plot. Update: the zoning research found the zoning data on the city's own map server. It states no licence, so we credit the city, mark the layer "for reference only", and ask the city for reuse terms.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <p>Keep the current plan: OpenFreeMap, with the Protomaps file as the backup.</p>
+    </div>
+  </article>
+
+  <article class="box step" id="s4" data-title="4. Building outlines">
+    <div class="step-head"><h3>4. Building outlines</h3><span class="badge decided">Decided</span></div>
+    <p class="question">Who has the outlines of all Bangkok buildings?</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>Overture, a free dataset from a group of companies (Amazon, Meta, Microsoft and others). It joins OpenStreetMap with outlines that Google's and Microsoft's computer programs traced from satellite photos. It has about 3 million buildings in the Bangkok city area.</p>
+      <ul>
+        <li>Skipped: OpenStreetMap alone. Volunteers have drawn only part of Bangkok. In Bang Na, OpenStreetMap has 542 buildings and Overture has 3,085.</li>
+        <li>Cost: a computer traced about two thirds of the outlines, so some are rough or join two buildings into one.</li>
+        <li>Licence: we must credit the source. If we share a changed copy of the data, the copy must be free under the same licence.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>Still Overture. No better free outlines exist.</li>
+        <li>The user can fix the outlines near the plot: move a corner, or split two buildings that the computer joined. With the server from step 1, the fix is saved.</li>
+        <li>The map shows which outlines a computer traced, so the user knows which ones to check.</li>
+        <li><span class="tag">Ask first</span> GISTDA, the Thai space agency, has 3D data for about 41 million Thai buildings. Their service needs a key and states no licence. We ask them in writing. If they say yes, we use their outlines and heights.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <p>Keep Overture.</p>
+    </div>
+  </article>
+
+  <article class="box step" id="s5" data-title="5. Building heights">
+    <div class="step-head"><h3>5. Building heights</h3><span class="badge decided">Decided</span></div>
+    <p class="question">Outlines are easy to get. Heights are the hard part. Almost no free source has a height for every Bangkok building.</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>For each building, take the first source in this list that has a height:</p>
+      <ul>
+        <li>1. A height that a volunteer typed into OpenStreetMap. Very accurate: towers such as MahaNakhon were within 1 m. Only about 1% of buildings have one.</li>
+        <li>2. The number of floors, if a volunteer typed it, times 3.2 m.</li>
+        <li>3. A height that Google's program estimated from satellite photos. It covers about 95% of buildings and is good for low buildings (about 3.6 m off on average). It cannot see towers above about 100 m, and it is from 2023. I proposed to use it only around the chosen zone, because the full set is a 4.2 GB download.</li>
+        <li>4. Skipped: a European satellite estimate (GHS-OBAT). It is a 1.27 GB download, and it makes small houses about 18 m too tall.</li>
+        <li>5. A guess from the size of the outline: a small house gets 4.5 m, a large building gets 20 m.</li>
+      </ul>
+      <p>Cost: away from the zone, most buildings show a guess. The city looks right from far away but is wrong close up. A tall tower without a typed height can look far too short. Park Silom is 204 m but shows about 35 m.</p>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>Use Google's estimates for all of Bangkok, not only the zone. This only needs more download and processing time.</li>
+        <li>A hand-checked list of the tall towers, with heights from public lists. We check the licence of each list first. Google's estimates cannot see these towers, so this fixes the worst errors. This one is cheap, and we could also do it now.</li>
+        <li>The map shows where each height comes from: typed by a person, estimated from photos, or guessed.</li>
+        <li>The user can correct a building's height. With the server from step 1, the correction is saved for all users.</li>
+        <li><span class="tag">Ask first</span> GISTDA's heights, if they say yes (see step 4).</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <ul>
+        <li>Keep the height order.</li>
+        <li>Use Google's estimates for all of Bangkok now, not only for the zone. The file size is not a real blocker.</li>
+        <li>Colour each building by where its height comes from: typed height, floors × 3.2 m, Google's estimate, or size guess. Add a legend and a switch for the colours. A click on a building shows its height and the source.</li>
+        <li>Note for later: when we build the full site, measure how wrong the heights are, and how much that matters.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="box step" id="s6" data-title="6. Building tile file">
+    <div class="step-head"><h3>6. Building tile file</h3><span class="badge decided">Decided</span></div>
+    <p class="question">How do the buildings get to the browser?</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>We cut our buildings, with our heights, into our own tile file, the same way as the background map.</p>
+      <ul>
+        <li>Why: we control the heights. Each building gets a number, so the app can hide one, for example the buildings on the plot. Towers can show their real stepped shape.</li>
+        <li>Skipped: the ready-made Overture building tiles (they do not have our heights), and one huge file with all buildings (too big for a browser).</li>
+        <li>Cost: one more build step for us to run. We do not know the file size yet.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>An automatic process that rebuilds the file each month when the sources change. It also adds the users' fixes from steps 4 and 5.</li>
+        <li>More facts for each building, where the data has them: name, number of floors and use (home, office, shop). The user clicks a building and sees them, and where each fact comes from.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision (follows from step 5)</h4>
+      <p>Our own building tile file. Each building carries its height and the source of the height.</p>
+    </div>
+  </article>
+
+  <article class="box step" id="s7" data-title="7. Search">
+    <div class="step-head"><h3>7. Search</h3><span class="badge decided">Decided</span></div>
+    <p class="question">How does the search box find a place when you type "Wat Arun" or "วัดอรุณ"?</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>A prebuilt search list in the browser. It works like the index at the back of a book: we make a list of every word and the places that contain it, in advance. The browser downloads the list and looks words up, so no server is needed.</p>
+      <ul>
+        <li>Small part, about 2 MB: landmarks, streets, stations and districts. It loads when the page opens.</li>
+        <li>Large part, about 32 MB: 545,851 shops, restaurants and other places. It loads at the first search.</li>
+        <li>Test: the correct place came first for 18 of 20 searches. Both misses were "Silom", where the train station came before the road.</li>
+        <li>Skipped: online search services. Google does not allow its results on a map that is not Google's. The free services were poor with Thai and limit how often you can ask.</li>
+        <li>Cost: no house numbers, because no free data has them. The data does not update by itself. Two of the 20 tests were places that we fixed on purpose, so real use is likely a bit worse.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>It understands typing mistakes and spelling variants, such as "Sukumvit" for "Sukhumvit". This can still run in the browser.</li>
+        <li>Places near the area that the user looks at come first.</li>
+        <li>The search data updates each month, together with the building file.</li>
+        <li><span class="tag">Costs money</span> Addresses and house numbers, also inside small streets (soi). No free data has them. Thai map companies such as Longdo sell this.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <p>Keep the current search.</p>
+    </div>
+  </article>
+
+  <article class="box step" id="s8" data-title="8. How the user gives the plot">
+    <div class="step-head"><h3>8. How the user gives the plot</h3><span class="badge decided">Decided</span></div>
+    <p class="question">How does the app know the plot's shape?</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>The user draws the plot by clicking its corners, and can drag a corner to change it.</p>
+      <ul>
+        <li>Skipped: the official land plot. Thailand's land department has a plot map website (LandsMaps), but no free download or connection that our app can use.</li>
+        <li>Cost: the plot is only as exact as the user's drawing. There is no link to the title deed.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>Drawing by hand stays, but the corners snap to road edges and building corners.</li>
+        <li>The user can type the side lengths from the land survey papers.</li>
+        <li>The user can upload the land surveyor's drawing file.</li>
+        <li>A link to the official land map website (LandsMaps), so the user can check the plot there and compare.</li>
+        <li><span class="tag">Ask first</span> We ask the Department of Lands for access to their plot map. If they say yes, the user clicks the real plot and the app gets its exact legal shape.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <ul>
+        <li>The user draws the plot by hand.</li>
+        <li>Corners snap to road edges and building corners. Road edges come from the land office road shapes on the city's map server (found in the zoning research). Building corners come from Overture.</li>
+        <li>The user can type the side lengths from the survey papers. Lengths alone do not fix a shape, so the app keeps the angles from the drawing. It shows the area, so the user can compare it with the title deed.</li>
+        <li>Official land plots only if open data appears. The zoning research found none.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="box step" id="s9" data-title="9. Existing buildings on the plot">
+    <div class="step-head"><h3>9. Existing buildings on the plot</h3><span class="badge decided">Decided</span></div>
+    <p class="question">When the user draws a plot over existing buildings, those buildings must go, or they hide the new design.</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>Hide a building if more than half of it is inside the plot.</p>
+      <ul>
+        <li>Skipped: hide any building that touches the plot. Our test did this, and it removed whole neighbouring buildings.</li>
+        <li>Cost: a building that crosses the plot line stays whole or goes whole. It never gets cut at the line.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>Cut buildings exactly at the plot line.</li>
+        <li>Let the user choose "keep" or "demolish" for each building on the plot.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision (changed)</h4>
+      <ul>
+        <li>Buildings under the plot turn red, and stay visible while the user draws.</li>
+        <li>Open detail: when the app shows a design, do the red buildings hide? My proposal: yes, with a switch to show them again.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="box step" id="s10" data-title="10. The road the plot faces">
+    <div class="step-head"><h3>10. The road the plot faces</h3><span class="badge decided">Decided</span></div>
+    <p class="question">In Bangkok, how tall and how big a building can be depends on the width of the road in front of the plot. So the app needs that width.</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>The user clicks the plot side that faces the road and types the road width. The app suggests the road's name from the map.</p>
+      <ul>
+        <li>Update: the zoning research found road widths in the city's own road data. See the decision below.</li>
+        <li>Cost: the user must know the width. A wrong width gives wrong rules.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>The app finds by itself which plot sides face a road. It also handles corner plots with two roads.</li>
+        <li>The app suggests a width from the map data, for example from the number of lanes. The user checks it.</li>
+        <li>A measure tool: the user clicks both sides of the road on a satellite photo. The rules use the legal width, which can be different, so the user still confirms. <span class="tag">Costs money</span> Most good satellite photo layers cost money above a free amount.</li>
+        <li><span class="tag">Ask first</span> The city's road data, with the legal width of each road and whether it is a public road. The rules depend on both.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision (changed): do this now</h4>
+      <ul>
+        <li>The app finds which plot sides face a road. It also handles corner plots with two roads.</li>
+        <li>The suggested width comes from the city's road data. The land office road shape gives a second value. We do not use lane counts: the zoning research tested them, and two-lane roads were 7 to 15 m wide.</li>
+        <li>The user always confirms the width. In the test, the two sources gave a different rule result for 30% of roads.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="box step" id="s11" data-title="11. Allowed space and designs">
+    <div class="step-head"><h3>11. Allowed space and designs</h3><span class="badge open">Open</span></div>
+    <p class="question">The rules make an invisible shape that the building must fit inside. I call it the "allowed space". One rule: the building keeps a gap from the plot edge. Another rule: the farther a part of the building is from the road, the taller it can be. That rule gives the allowed space a sloped side.</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>Draw the allowed space as a stack of floors. For each floor, calculate where building is allowed, and draw it as a thin flat block. A slope becomes small steps, like a staircase.</p>
+      <ul>
+        <li>Why: only one drawing program, which is less work. Real buildings are built floor by floor, so the floor areas add up exactly, as the brief asks. The same method draws the designs.</li>
+        <li>Skipped: a second 3D drawing program that can draw real smooth slopes.</li>
+        <li>Cost: slopes look like steps. The blocks have no edge lines, so a see-through allowed space with a design inside it can be hard to read.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>A smooth, see-through 3D shape with clear edges, drawn with the 3D tool from step 2.</li>
+        <li>A label on each face, for example "this slope comes from the road width rule".</li>
+        <li>A sun and shadow study for the new building.</li>
+        <li>Export to files that architects' programs can open, so the architect continues from our shape.</li>
+        <li>A few simple design types inside the shape, such as a tower on a base or an L-shape, with floor areas and a rough count of flats. No detailed floor plans. That is the architect's job.</li>
+      </ul>
+    </div>
+    <div class="decision pending">
+      <h4>Open</h4>
+      <p>You want all items in the 6-month list. Open question: which items fit before the deadline. See my reply in the chat.</p>
+    </div>
+  </article>
+
+  <article class="box step" id="s12" data-title="12. Shape maths">
+    <div class="step-head"><h3>12. Shape maths</h3><span class="badge open">Open</span></div>
+    <p class="question">To make the gap from the plot edge, the app shrinks the plot shape inward. To apply the road rule, it cuts shapes.</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>Two small, free maths tools (Turf and Clipper2). They run in a background helper, so the screen does not freeze while you drag a corner.</p>
+      <ul>
+        <li>Skipped: a heavier maths tool that handles every odd shape.</li>
+        <li>Cost: the same gap on all sides is easy. A different gap on each side (front, sides, back) on an L-shaped plot is hard, and corners can come out wrong. We must test odd shapes.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>A different gap on each side that also works on odd plot shapes. This can need a heavier maths tool.</li>
+        <li>Tests on a hundred or more plot shapes that we draw, including odd ones.</li>
+        <li><span class="tag">Costs money</span> A Thai architect checks 10 to 20 results by hand.</li>
+      </ul>
+    </div>
+    <div class="decision pending">
+      <h4>Open</h4>
+      <p>Demos: <a href="plot-gaps-demo.html">2D</a> and <a href="plot-gaps-3d.html">3D</a>. Next: we pick a way to calculate, from what the demo shows.</p>
+    </div>
+  </article>
+
+  <article class="box step" id="s13" data-title="13. Side panel tool">
+    <div class="step-head"><h3>13. Side panel tool</h3><span class="badge decided">Decided</span></div>
+    <p class="question">The app needs a side panel with inputs, rules and pass/fail lists. Which tool do we build it with?</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>React, the most common tool for building web app screens.</p>
+      <ul>
+        <li>Why: fast to build forms and lists, and AI agents write it well.</li>
+        <li>Cost: a slightly bigger app. We must keep the panel and the map in step.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>Still React. More time does not change this choice.</li>
+        <li>Thai and English screens, and a version for phones.</li>
+        <li>A clean printable report for a client or a bank.</li>
+        <li>Tests with 3 to 5 real property developers or architects.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <p>React.</p>
+    </div>
+  </article>
+
+  <article class="box step" id="s14" data-title="14. Where the files live">
+    <div class="step-head"><h3>14. Where the files live</h3><span class="badge decided">Decided</span></div>
+    <p class="question">The app and its data files must be on the internet, so that the link works.</p>
+    <div class="part now">
+      <h4>Now</h4>
+      <p>A free host such as GitHub Pages or Vercel. If the building file is over 100 MB, it goes to Cloudflare's file storage, which needs an account.</p>
+      <ul>
+        <li>Cost: GitHub Pages does not allow files over 100 MB.</li>
+      </ul>
+    </div>
+    <div class="part ideal">
+      <h4>With 6 months</h4>
+      <ul>
+        <li>Our own web address. <span class="tag">Costs money</span> About US$10 to 20 a year.</li>
+        <li>A host that keeps copies of the files near Thailand, so the map loads fast there. Cloudflare does this, and it is free or cheap at our size.</li>
+        <li>Alerts that tell us when something breaks, and an automatic switch to the backup map.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <h4>Decision</h4>
+      <p>Your VPS. Its web server must support range requests for the backup map file (nginx and Caddy do this by default). The links must open without a sign-in.</p>
+    </div>
+  </article>
+
+  <section class="box">
+    <h2 style="margin-top:0">Credits</h2>
+    <p style="margin-bottom:0">In all plans, the map must name its data sources on screen: OpenStreetMap, Overture, Google's building data and OpenFreeMap. The licences require this.</p>
+  </section>
+
+  <section class="box step" id="general" data-title="General feedback">
+    <h2 style="margin-top:0">General questions or feedback</h2>
+    <p class="question">Anything that does not belong to one step.</p>
+  </section>
+
+  <section class="box" id="output-box" hidden>
+    <h2 style="margin-top:0">Your feedback for Claude</h2>
+    <p class="question">If the copy button did not work, select this text and copy it.</p>
+    <textarea id="output" readonly aria-label="Feedback text for Claude"></textarea>
+  </section>
+</main>
+
+<div class="bar">
+  <div class="bar-inner">
+    <span class="count" id="count" role="status">No notes yet</span>
+    <button type="button" id="copy">Copy for Claude</button>
+    <button type="button" id="save" class="secondary">Save as file</button>
+    <button type="button" id="clear" class="secondary">Clear all</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = 'bangkok-map-plan-feedback-v1';
+  const REACTIONS = ['Agree', 'Question', 'Change it', 'Discuss next'];
+  const steps = [...document.querySelectorAll('.step')];
+  let state = {};
+
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage may be blocked */ }
+    updateCount();
+  };
+
+  for (const step of steps) {
+    const id = step.id;
+    const entry = state[id] || (state[id] = {reaction: '', text: ''});
+    const wrap = document.createElement('div');
+    wrap.className = 'feedback';
+    const label = document.createElement('label');
+    label.htmlFor = `fb-${id}`;
+    label.textContent = 'Your questions or feedback';
+    const reactions = document.createElement('div');
+    reactions.className = 'reactions';
+    reactions.setAttribute('role', 'group');
+    reactions.setAttribute('aria-label', 'Quick reaction');
+    for (const name of REACTIONS) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.setAttribute('aria-pressed', String(entry.reaction === name));
+      button.addEventListener('click', () => {
+        entry.reaction = entry.reaction === name ? '' : name;
+        for (const other of reactions.children) other.setAttribute('aria-pressed', String(other.textContent === entry.reaction));
+        save();
+      });
+      reactions.append(button);
+    }
+    const area = document.createElement('textarea');
+    area.id = `fb-${id}`;
+    area.placeholder = 'Type here. Your notes stay in this browser.';
+    area.value = entry.text || '';
+    area.addEventListener('input', () => { entry.text = area.value; save(); });
+    if (id !== 'general') wrap.append(label, reactions, area);
+    else wrap.append(area);
+    step.append(wrap);
+  }
+
+  function collect() {
+    const lines = ['# Feedback on the Bangkok map plan', ''];
+    let n = 0;
+    for (const step of steps) {
+      const entry = state[step.id] || {};
+      const text = (entry.text || '').trim();
+      if (!text && !entry.reaction) continue;
+      n++;
+      lines.push(`## ${step.dataset.title}`);
+      if (entry.reaction) lines.push(`Reaction: ${entry.reaction}`);
+      if (text) lines.push('', text);
+      lines.push('');
+    }
+    return {n, text: n ? lines.join('\n') : ''};
+  }
+
+  function updateCount() {
+    const {n} = collect();
+    document.getElementById('count').textContent = n ? `${n} step${n === 1 ? '' : 's'} with notes` : 'No notes yet';
+  }
+
+  function showOutput(text) {
+    const box = document.getElementById('output-box');
+    const out = document.getElementById('output');
+    out.value = text;
+    box.hidden = false;
+    return out;
+  }
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    const {n, text} = collect();
+    const count = document.getElementById('count');
+    if (!n) { count.textContent = 'Nothing to copy yet'; return; }
+    const out = showOutput(text);
+    try {
+      await navigator.clipboard.writeText(text);
+      count.textContent = 'Copied. Paste it in the chat with Claude.';
+    } catch (e) {
+      out.focus();
+      out.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      count.textContent = ok ? 'Copied. Paste it in the chat with Claude.' : 'Select the text below and copy it.';
+    }
+  });
+
+  document.getElementById('save').addEventListener('click', () => {
+    const {n, text} = collect();
+    if (!n) { document.getElementById('count').textContent = 'Nothing to save yet'; return; }
+    const blob = new Blob([text], {type: 'text/markdown'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'map-plan-feedback.md';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    document.getElementById('count').textContent = 'Saved map-plan-feedback.md. Give Claude its location.';
+  });
+
+  document.getElementById('clear').addEventListener('click', () => {
+    if (!confirm('Delete all your notes on this page?')) return;
+    state = {};
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    location.reload();
+  });
+
+  updateCount();
+})();
+</script>
+</body>
+</html>

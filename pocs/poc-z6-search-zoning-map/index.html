@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bangkok zoning explorer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.21.0/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="map.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@turf/turf@7.5.1/turf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/rbush@3.0.1/rbush.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/proj4@2.20.9/dist/proj4.js"></script>
+  <script defer src="data/plans.js"></script>
+  <script defer src="data-loader.js"></script>
+  <script defer src="lookup.js"></script>
+  <script defer src="planning-layers.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="load.js"></script>
+  <script defer src="search-ui.js"></script>
+  <script defer src="plot.js"></script>
+  <script defer src="zoning.js"></script>
+  <script type="module">
+    try {
+      const gl = await import('https://cdn.jsdelivr.net/npm/maplibre-gl@6.21.0/dist/maplibre-gl.mjs');
+      window.startBangkok = () => window.openBangkokMap(gl);
+      if (document.readyState === 'complete') window.startBangkok();
+      else window.addEventListener('load', window.startBangkok, {once: true});
+    } catch (error) {
+      document.querySelector('#map-status').textContent = 'MapLibre could not load from the CDN.';
+      console.error(error);
+    }
+  </script>
+  <script defer src="map.js"></script>
+</head>
+<body>
+  <main id="map" aria-label="Interactive 3D map of Bangkok"></main>
+  <section class="panel" aria-label="Map controls">
+    <header>
+      <h1>Bangkok zoning explorer</h1>
+      <div class="segmented" role="group" aria-label="Map label language">
+        <button id="labels-th" type="button" aria-label="Thai labels" aria-pressed="true">TH</button>
+        <button id="labels-en" type="button" aria-label="English labels" aria-pressed="false">EN</button>
+      </div>
+    </header>
+    <label class="sr-only" for="query">Search Bangkok</label>
+    <input id="query" type="search" placeholder="Search Bangkok in Thai or English" autocomplete="off" aria-controls="results" aria-describedby="search-status" disabled>
+    <ul id="results" hidden></ul>
+    <p id="search-status" class="search-meta" role="status">Loading local search…</p>
+    <section id="point-zones" aria-labelledby="point-heading" hidden>
+      <header>
+        <h2 id="point-heading"></h2>
+        <button id="close-point" type="button">Clear pin</button>
+      </header>
+      <div id="point-comparison" class="plan-comparison" aria-live="polite"></div>
+    </section>
+    <div class="actions" role="group" aria-label="Map views">
+      <button id="overview" type="button">Bangkok</button>
+      <button id="silom" type="button">Silom / Sathorn</button>
+      <button id="bang-na" type="button">Bang Na</button>
+    </div>
+    <fieldset class="zone-controls">
+      <legend>Land-use zones</legend>
+      <label class="plan-select">Plan
+        <select id="zone-plan" disabled>
+          <option value="2556">2556 in force</option>
+          <option value="2568-draft">2568 draft</option>
+        </select>
+      </label>
+      <label class="overlay"><input type="checkbox" id="zones" checked disabled> Show zoning</label>
+      <label class="opacity" for="zone-opacity">
+        Fill opacity <input type="range" id="zone-opacity" min="0" max="100" value="46" disabled>
+        <output id="zone-opacity-value" for="zone-opacity">46%</output>
+      </label>
+      <label class="overlay"><input type="checkbox" id="planning-toggle" checked disabled> Open space and planned road widths</label>
+      <label class="overlay"><input type="checkbox" id="rail-buffer-toggle" disabled> 500 m rail catchment</label>
+      <p id="zone-notice" class="zone-notice" role="status">Loading zones</p>
+    </fieldset>
+    <div class="actions plot-actions" role="group" aria-label="Plot controls">
+      <button id="draw" type="button" disabled>Draw plot</button>
+      <button id="finish" type="button" hidden>Finish</button>
+      <button id="clear" type="button" hidden>Clear</button>
+    </div>
+    <p id="plot-status" class="hint" aria-live="polite" hidden></p>
+    <section id="zone-lookup" aria-label="Plot zoning results" aria-live="polite" hidden></section>
+    <label class="overlay"><input type="checkbox" id="overture" disabled> Overture buildings in Silom</label>
+    <ul id="legend" class="legend" hidden>
+      <li><span class="swatch known"></span>Explicit height</li>
+      <li><span class="swatch estimated"></span>Estimated height</li>
+    </ul>
+    <p class="hint" id="map-status" role="status">Loading OpenFreeMap</p>
+    <p class="hint search-credits">Search data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>,
+      <a href="https://protomaps.com/">Protomaps</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>,
+      and <a href="https://www.geoboundaries.org/">geoBoundaries</a>. <a href="REPORT.md#data-sources">Data licences</a></p>
+  </section>
+</body>
+</html>
