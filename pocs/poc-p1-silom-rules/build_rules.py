@@ -13,6 +13,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BBOX = [100.524, 13.715, 100.545, 13.732]
 WINDOW = box(*BBOX)
+# Inner Bangkok box of the app data. The Silom codes above came from BBOX. The codes below were added from this box.
+INNER_BBOX = [100.51, 13.70, 100.56, 13.75]
+INNER_WINDOW = box(*INNER_BBOX)
+INNER_ONLY = {'2556': {'ย.8', 'พ.4'}, '2568-draft': {'ย.11', 'ย.12', 'พ.6'}}
+# Draft layer classes for roads and water. They have no use rules.
+NOT_ZONES = {'ถนน', 'ถนนเดิมขยาย', 'ถนนโครงการ', 'น้ำ'}
 ZONING_LAYER = ROOT / 'pocs/poc-z2-bma-zoning-data/data'
 ORDINANCE_LAYER = ROOT / 'pocs/poc-z5-road-width/data/bmagi_ordinance_zones.geojson'
 BUILDING_TYPES = {
@@ -74,9 +80,9 @@ def market(bands, **kwargs):
     return area_bands('Market', bands, hard_cap=True, **kwargs)
 
 
-def hotel(road, station, *, draft=False, pier_road=None):
-    return [condition('A hotel with up to 80 guest rooms is allowed.'),
-            access('A hotel with more than 80 guest rooms', road, station,
+def hotel(road, station, *, draft=False, pier_road=None, rooms=80):
+    return [condition(f'A hotel with up to {rooms} guest rooms is allowed.'),
+            access(f'A hotel with more than {rooms} guest rooms', road, station,
                    interchange=draft, pier_road=pier_road)]
 
 
@@ -117,9 +123,12 @@ def operative_uses(code):
     # Clause, first page, hotel page/road, office item/page/bands, retail item/page/bands,
     # market item/page/bands, warehouse item/page, and amending clause/page.
     details = {
+        # ย.8 clause 15 as printed in the Gazette: hotel (8), trade (11), office (12), goods storage (14), market (17).
+        'ย.8': (15, 30, 30, 16, 12, 31, [(1000, 2000, 12), (2000, 5000, 16), (5000, 10000, 30)], 11, 30, [(5000, 10000, 16), (10000, None, 30)], 17, 31, None, 14, 31, 9, 2),
         'ย.9': (16, 33, 33, 12, 10, 33, [(10000, None, 16)], 9, 33, [(5000, 10000, 12), (10000, None, 16)], 15, 34, [(1000, 2500, 12)], 12, 34, 10, 3),
         'ย.10': (17, 35, 36, 12, 10, 36, [(10000, None, 12)], 9, 36, [(5000, 10000, 12), (10000, None, 16)], 15, 36, [(1000, 2500, 12)], 12, 36, 11, 3),
         'พ.3': (20, 43, 44, 16, 11, 44, [(5000, 10000, 16), (10000, None, 30)], 10, 44, [(5000, 10000, 12), (10000, None, 30)], 16, 45, [(1000, 2500, 12), (2500, 5000, 30)], 13, 45, 14, 4),
+        'พ.4': (21, 46, 47, 16, 10, 47, [(10000, None, 16)], 9, 47, [(10000, None, 16)], 15, 47, [(1000, 2500, 12)], 12, 47, 15, 4),
         'พ.5': (22, 48, 49, 12, 10, 49, [(10000, None, 12)], 9, 49, [(10000, None, 16)], 15, 50, [(1000, 2500, 12)], 12, 49, 16, 4),
     }
     (clause, page, hotel_page, hotel_road, office_item, office_page, office_bands,
@@ -137,17 +146,25 @@ def operative_uses(code):
     if code == 'พ.3':
         condo = area_bands('Multifamily housing', rail([(5000, 10000, 16), (10000, None, 30)]), floor_area=True)
         by_type['condo'] = use('condo', 'conditional', cite(9, 44), *condo)
+    # ย.8 prohibits office above 10,000 m². Its market item needs road or rail access at every size.
     by_type['office'] = use('office', 'conditional', cite(office_item, office_page),
-                            *area_bands('Office', rail(office_bands)))
-    by_type['hotel'] = use('hotel', 'conditional', cite(8, hotel_page), *hotel(hotel_road, 500))
+                            *area_bands('Office', rail(office_bands), hard_cap=code == 'ย.8'))
+    by_type['hotel'] = use('hotel', 'conditional', cite(8, hotel_page),
+                           *hotel(hotel_road, 500, rooms=50 if code == 'ย.8' else 80))
+    if code == 'ย.8':
+        market_rules = [access('Market up to 1,000 m² of operating area', 12, 500),
+                        access('Market over 1,000 and up to 2,500 m² of operating area', 16, 500),
+                        condition('Market over 2,500 m² of operating area is prohibited.')]
+    else:
+        market_rules = market(rail(market_bands))
     by_type['retail'] = use('retail', 'conditional',
                            reference('mr-2556', f'{clause}({trade_item}), ({market_item}) at p. {market_page}', trade_page),
-                           *area_bands('Retail trade', rail(trade_bands)), *market(rail(market_bands)))
+                           *area_bands('Retail trade', rail(trade_bands)), *market_rules)
     by_type['warehouse'] = use('warehouse', 'conditional', cite(warehouse_item, warehouse_page),
                                access('Goods storage and freight handling', 30),
                                condition('Stock held for sale at that same location is outside the goods-storage definition.'),
                                condition('Agricultural silos and storage of used machinery parts are prohibited. Scrap storage over 100 m² of operating area is prohibited. Licensed fuel and gas storage have separate restrictions.'))
-    exception = ' The ordinary exception excludes row buildings and shophouses.' if code == 'พ.5' else ''
+    exception = ' The ordinary exception excludes row buildings and shophouses.' if code in ('พ.4', 'พ.5') else ''
     by_type['factory'] = use('factory', 'conditional', reference('bma-2569', f'{amend_clause}, 20 and annex', amend_page),
                              condition('The ordinary exception requires a factory type and class listed for the zone, compliance with the statutory nuisance or pollution condition, and up to 500 m² of operating area.' + exception),
                              condition('The amendment also admits class 3 water-supply, purification or distribution factories under type 90 when a state agency operates or supervises the activity.'))
@@ -156,11 +173,15 @@ def operative_uses(code):
 
 def draft_uses(code):
     detail = {
+        'ย.11': (16, 48, 48, 16, 650, 12, 49, 12, 13, 15, 49, 22, 50),
+        'ย.12': (17, 52, 52, 12, 800, 12, 53, 12, 13, 15, 54, 22, 54),
         'ย.13': (18, 56, 56, 12, 800, None, 57, 10, 11, 13, 57, 20, 58),
         'ย.15': (20, 63, 64, 12, 800, None, 64, 9, 10, 12, 64, 19, 65),
         'พ.5': (25, 78, 78, 16, 650, 12, 79, 10, 11, 13, 79, 20, 80),
+        'พ.6': (26, 82, 82, 16, 650, 12, 83, 10, 11, 13, 84, 20, 85),
         'พ.8': (28, 90, 90, 12, 800, None, 91, 10, 11, 13, 91, 20, 92),
     }
+    capped = {'พ.5', 'พ.6', 'ย.11', 'ย.12'}  # Their last band has an upper limit. Larger sizes are prohibited.
     (clause, page, hotel_page, hotel_road, hotel_station, hotel_pier, trade_page, trade_item,
      office_item, warehouse_item, warehouse_page, market_item, market_page) = detail[code]
 
@@ -168,13 +189,13 @@ def draft_uses(code):
         return reference('draft-90', f'{clause}({item})', page)
 
     by_type = {key: use(key, 'allowed', reference('draft-90', f'{clause} paragraph 2', page)) for key in HOUSING}
-    if code == 'ย.13':
-        by_type['condo'] = use('condo', 'conditional', cite(9, 57),
+    if code in ('ย.11', 'ย.12', 'ย.13'):
+        by_type['condo'] = use('condo', 'conditional', cite(9 if code == 'ย.13' else 11, trade_page),
                               condition('Multifamily housing is allowed up to 30,000 m² total floor area in one building. Larger buildings are prohibited.', floor=30000))
-    if code == 'พ.5':
+    if code in ('พ.5', 'พ.6'):
         condo = area_bands('Multifamily housing', [(5000, 10000, 16, 650, 12), (10000, 30000, 20, 500, 16)],
                            floor_area=True, draft=True, hard_cap=True)
-        by_type['condo'] = use('condo', 'conditional', cite(9, 78), *condo)
+        by_type['condo'] = use('condo', 'conditional', cite(9, 78 if code == 'พ.5' else 83), *condo)
     if code == 'พ.8':
         condo = area_bands('Multifamily housing', [(30000, None, 20, 500, None)], floor_area=True, draft=True)
         by_type['condo'] = use('condo', 'conditional', cite(9, 90), *condo)
@@ -182,24 +203,51 @@ def draft_uses(code):
     office_bands = [(10000, 30000, 12, 800, None), (30000, None, 20, 500, None)]
     if code == 'ย.13':
         office_bands[0] = (10000, 30000, 16, 650, None)
-    if code == 'พ.5':
+    if code in ('พ.5', 'พ.6'):
         office_bands = [(5000, 10000, 16, 650, 12), (10000, 30000, 20, 500, 16)]
-    office = area_bands('Office', office_bands, draft=True, hard_cap=code == 'พ.5')
+    if code == 'ย.11':
+        office_bands = [(1000, 5000, 12, 800, 12), (5000, 10000, 16, 650, 12), (10000, 30000, 20, 500, 16)]
+    if code == 'ย.12':
+        office_bands = [(2000, 5000, 12, 800, 12), (5000, 10000, 16, 650, 12), (10000, 30000, 20, 500, 16)]
+    office = area_bands('Office', office_bands, draft=True, hard_cap=code in capped)
+    if code == 'พ.6':
+        # Items (11)(ง) and (จ) give lighter access tests to research and design offices.
+        research = 'Office mainly for education, research, design, testing, improvement and development of products or technology'
+        office += [access(f'{research}, over 5,000 and up to 10,000 m² of operating area', 12, 800, interchange=True, pier_road=12),
+                   access(f'{research}, over 10,000 and up to 30,000 m² of operating area', 16, 650, interchange=True, pier_road=12)]
     by_type['office'] = use('office', 'conditional', cite(office_item, trade_page), *office)
-    by_type['hotel'] = use('hotel', 'conditional', cite(8, hotel_page),
-                           *hotel(hotel_road, hotel_station, draft=True, pier_road=hotel_pier))
+    if code == 'ย.12':
+        # The draft text sets (ก) up to 50 rooms and (ข) above 80 rooms. It has no rule for 51 to 80 rooms.
+        by_type['hotel'] = use('hotel', 'conditional', cite(8, hotel_page),
+                               condition('A hotel with up to 50 guest rooms is allowed.'),
+                               access('A hotel with more than 80 guest rooms', hotel_road, hotel_station, interchange=True, pier_road=hotel_pier),
+                               condition('The draft text gives no rule for 51 to 80 guest rooms. Check this gap with BMA.'))
+    else:
+        by_type['hotel'] = use('hotel', 'conditional', cite(8, hotel_page),
+                               *hotel(hotel_road, hotel_station, draft=True, pier_road=hotel_pier,
+                                      rooms=50 if code == 'ย.11' else 80))
 
     retail_bands = [(5000, 10000, 12, 800, None), (10000, 30000, 16, 650, None), (30000, None, 20, 500, None)]
     market_bands = [(1000, 2500, 12, 800, None)]
-    if code == 'พ.5':
+    if code in capped:
         retail_bands = [(5000, 10000, 16, 650, 12), (10000, 30000, 20, 500, 16)]
+    if code in ('พ.5', 'พ.6'):
         market_bands = [(1000, 2500, 12, 800, 12), (2500, 5000, 20, 500, 16)]
+    if code == 'ย.12':
+        market_bands = [(1000, 2500, 12, 800, 12)]
     if code == 'พ.8':
         retail_bands = [(10000, 30000, 16, 650, 12), (30000, None, 20, 500, 16)]
+    if code == 'ย.11':
+        # Every market size needs road, rail or pier access. Above 2,500 m² is prohibited.
+        market_rules = [access('Market up to 1,000 m² of operating area', 12, 800, interchange=True, pier_road=12),
+                        access('Market over 1,000 and up to 2,500 m² of operating area', 16, 650, interchange=True, pier_road=12),
+                        condition('Market over 2,500 m² of operating area is prohibited.')]
+    else:
+        market_rules = market(market_bands, draft=True)
     by_type['retail'] = use('retail', 'conditional',
                             reference('draft-90', f'{clause}({trade_item}), ({market_item}) at p. {market_page}', trade_page),
-                            *area_bands('Retail trade', retail_bands, draft=True, hard_cap=code == 'พ.5'),
-                            *market(market_bands, draft=True))
+                            *area_bands('Retail trade', retail_bands, draft=True, hard_cap=code in capped),
+                            *market_rules)
     by_type['warehouse'] = use('warehouse', 'conditional',
                                reference('draft-90', f'{clause}({warehouse_item})–({warehouse_item + 1})', warehouse_page),
                                condition('Storage warehouses are prohibited. Freight warehouses have the following exceptions.'),
@@ -209,11 +257,14 @@ def draft_uses(code):
     factory = 'The factory type must appear in the draft schedule and operating area may be up to 500 m².'
     if code == 'พ.8':
         factory += ' The exception excludes row buildings and shophouses.'
-    by_type['factory'] = use('factory', 'conditional', cite(1, page), condition(factory))
+    research_factory = []
+    if code == 'พ.6':
+        research_factory = [condition('Class 1 and class 2 factories in the draft schedule are also allowed up to 1,000 m² of operating area when their main purpose is education, research, design, testing, improvement and development of products or technology.')]
+    by_type['factory'] = use('factory', 'conditional', cite(1, page), condition(factory), *research_factory)
     return by_type
 
 
-def intersecting_zones(plan):
+def intersecting_zones(plan, window=WINDOW):
     data = read_json(ZONING_LAYER / f'zones-{plan}.geojson')
     zones = defaultdict(list)
     for feature in data['features']:
@@ -221,10 +272,10 @@ def intersecting_zones(plan):
             continue
         geometry = shape(feature['geometry'])
         props = feature['properties']
-        if props['zone'] == 'ถนน' or not box(*geometry.bounds).intersects(WINDOW):
+        if props['zone'] in NOT_ZONES or not box(*geometry.bounds).intersects(window):
             continue
         # Retain the app's bbox candidates, and flag those outside the actual window.
-        inside = make_valid(geometry).intersection(WINDOW).area > 0
+        inside = make_valid(geometry).intersection(window).area > 0
         zones[props['zone']].append((props, inside))
     return zones
 
@@ -232,18 +283,25 @@ def intersecting_zones(plan):
 def make_zones():
     legal_2013 = read_json(ROOT / 'pocs/poc-z4-real-zoning-map/data/zone-rules.json')
     legal_draft = {
+        'ย.11': ('High-density residential', 6, 7, '16', 51),
+        'ย.12': ('High-density residential', 6.5, 6.5, '17', 55),
         'ย.13': ('High-density residential', 7, 6, '18', 59),
         'ย.15': ('High-density residential', 8, 5, '20', 66),
         'พ.5': ('Commercial', 7, 5.5, '25', 81),
+        'พ.6': ('Commercial', 7, 5.5, '26', 86),
         'พ.8': ('Commercial', 10, 3.5, '28', 93),
         'ส.': ('Government and public facilities', None, None, '35', 109),
         'ทห.': ('Royal and military land', None, None, '1(1)–(2)', 1),
     }
     result = {}
     for plan, expected in [('2556', {'ย.9', 'ย.10', 'พ.3', 'พ.5', 'ส.', 'ทหาร'}),
-                           ('2568-draft', set(legal_draft))]:
+                           ('2568-draft', set(legal_draft) - INNER_ONLY['2568-draft'])]:
         candidates = intersecting_zones(plan)
         assert set(candidates) == expected, (plan, set(candidates))
+        # Add the codes that only the inner Bangkok box reaches. Keep the Silom candidates as they were.
+        inner = intersecting_zones(plan, INNER_WINDOW)
+        assert set(inner) - set(candidates) == INNER_ONLY[plan] | ({'ขก.'} if plan == '2568-draft' else set()), (plan, set(inner))
+        candidates.update({code: inner[code] for code in INNER_ONLY[plan]})
         draft = plan == '2568-draft'
         for code, features in sorted(candidates.items()):
             if draft:
@@ -263,7 +321,8 @@ def make_zones():
                 'Check the mapped open-space and planned-road restrictions under clauses 34, 38–45. These can add plot-specific limits.']
             bbox_only = sorted({p['subzone'] or code for p, inside in features if not inside})
             if bbox_only:
-                notes.append(f'Feature bounds overlap the window for {", ".join(bbox_only)}. Those polygons have no area inside the window.')
+                where = 'inner Bangkok window' if code in INNER_ONLY[plan] else 'window'
+                notes.append(f'Feature bounds overlap the {where} for {", ".join(bbox_only)}. Those polygons have no area inside the {where}.')
 
             if code == 'ส.':
                 notes.append('The plan specifies no FAR or OSR for this zone.')
@@ -492,7 +551,7 @@ def sources():
 
 def main():
     table = dict(
-        meta=dict(area='Silom / Sala Daeng', bbox=BBOX,
+        meta=dict(area='Inner Bangkok', bbox=INNER_BBOX,
                   generatedAt=datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
                   disclaimer='Reference only. Verify the legal plot boundary, road right-of-way, and applicable texts with BMA before relying on a result. Draft provisions are proposals. Text controls any threshold, exception or alternative that the numeric fields cannot express.',
                   sources=sources()),

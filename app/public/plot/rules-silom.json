@@ -1,13 +1,13 @@
 {
   "meta": {
-    "area": "Silom / Sala Daeng",
+    "area": "Inner Bangkok",
     "bbox": [
-      100.524,
-      13.715,
-      100.545,
-      13.732
+      100.51,
+      13.7,
+      100.56,
+      13.75
     ],
-    "generatedAt": "2026-12-08T09:10:30Z",
+    "generatedAt": "2026-12-08T21:19:41Z",
     "disclaimer": "Reference only. Verify the legal plot boundary, road right-of-way, and applicable texts with BMA before relying on a result. Draft provisions are proposals. Text controls any threshold, exception or alternative that the numeric fields cannot express.",
     "sources": [
       {
@@ -648,6 +648,272 @@
         "Detached and semi-detached houses are outside clause 20 density limits."
       ]
     },
+    "2556:พ.4": {
+      "plan": "2556",
+      "code": "พ.4",
+      "category": "Commercial",
+      "far": 8,
+      "osr": 4,
+      "subzones": {
+        "พ.4-2": {
+          "far": 8,
+          "osr": 4
+        }
+      },
+      "source": {
+        "id": "mr-2556",
+        "clause": "7(4)(ง), 21",
+        "page": 48
+      },
+      "uses": [
+        {
+          "buildingType": "detached-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "mr-2556",
+            "clause": "21 paragraph 2",
+            "page": 46
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "row-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "mr-2556",
+            "clause": "21 paragraph 2",
+            "page": 46
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "condo",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "mr-2556",
+            "clause": "21 paragraph 2",
+            "page": 46
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "office",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Office up to 10,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Office over 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            }
+          ],
+          "source": {
+            "id": "mr-2556",
+            "clause": "21(10)",
+            "page": 47
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "hotel",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "A hotel with up to 80 guest rooms is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A hotel with more than 80 guest rooms requires a qualifying public road right-of-way of at least 16 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            }
+          ],
+          "source": {
+            "id": "mr-2556",
+            "clause": "21(8)",
+            "page": 47
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "retail",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Retail trade up to 10,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Retail trade over 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Market up to 1,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Market over 1,000 and up to 2,500 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Market over 2,500 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "mr-2556",
+            "clause": "21(9), (15) at p. 47",
+            "page": 47
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "warehouse",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Goods storage and freight handling requires a qualifying public road right-of-way of at least 30 m.",
+              "minRoadWidthM": 30,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Stock held for sale at that same location is outside the goods-storage definition.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Agricultural silos and storage of used machinery parts are prohibited. Scrap storage over 100 m² of operating area is prohibited. Licensed fuel and gas storage have separate restrictions.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "mr-2556",
+            "clause": "21(12)",
+            "page": 47
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "factory",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "The ordinary exception requires a factory type and class listed for the zone, compliance with the statutory nuisance or pollution condition, and up to 500 m² of operating area. The ordinary exception excludes row buildings and shophouses.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "The amendment also admits class 3 water-supply, purification or distribution factories under type 90 when a state agency operates or supervises the activity.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "bma-2569",
+            "clause": "15, 20 and annex",
+            "page": 4
+          },
+          "verified": true
+        }
+      ],
+      "bonuses": [
+        {
+          "text": "Affordable or replacement housing. Additional floor area is up to four times the qualifying housing area.",
+          "farBonusPct": 20,
+          "condition": "Provide qualifying housing within the project. Low-income residents earn at least 20% below the Bangkok household average. Below-market units cost at least 20% less per m² than the project average. Replacement housing for existing residents must be within 5 km of the former community boundary.",
+          "source": {
+            "id": "mr-2556",
+            "clause": "51(1), 52",
+            "page": 77
+          },
+          "verified": true
+        },
+        {
+          "text": "Public open space. Additional floor area is up to five times the qualifying public open area.",
+          "farBonusPct": 20,
+          "condition": "Provide a public open area or park on the permit site of a public building. Exclude open space required by building control from the bonus area.",
+          "source": {
+            "id": "mr-2556",
+            "clause": "51(2), 53",
+            "page": 77
+          },
+          "verified": true
+        },
+        {
+          "text": "Stormwater retention. At 1 m³ of retention per 50 m² of land, the bonus is up to 5%. Scale it proportionally up to 20%.",
+          "farBonusPct": 20,
+          "condition": "Provide at least 1 m³ of stormwater retention per 50 m² of permit-site area.",
+          "source": {
+            "id": "mr-2556",
+            "clause": "51(4), 55",
+            "page": 78
+          },
+          "verified": true
+        },
+        {
+          "text": "Certified energy conservation. Levels 1, 2, 3 and 4 qualify for up to 5%, 10%, 15% and 20%.",
+          "farBonusPct": 20,
+          "condition": "Use a recognised certification standard. Meet statutory exterior wall and roof heat-transfer standards where the building type and size trigger them.",
+          "source": {
+            "id": "mr-2556",
+            "clause": "51(5), 56",
+            "page": 78
+          },
+          "verified": true
+        }
+      ],
+      "notes": [
+        "The 2013 plan is operative as amended.",
+        "Check the mapped open-space and planned-road restrictions under clauses 34, 38–45. These can add plot-specific limits.",
+        "Clause 36 road exceptions use legal public right-of-way and qualifying frontage and through access. For minimum road widths of 12, 16 or 30 m, the minimum frontage is also 12, 16 or 30 m. The other connected end must be at least 8, 12 or 16 m wide respectively. The maximum distances from the road boundary are 200, 300 or 500 m respectively. Check annex-listed roads and widening lines under the Gazette errata.",
+        "Clause 37 measures 500 m from the rail platform boundary. The clause 54 public parking bonus names eight stations. Sala Daeng, Silom, Chong Nonsi and nearby stations are outside that list.",
+        "FAR is floor area divided by site area. OSR is uncovered open space divided by total floor area, as a percentage.",
+        "Meet the Building Control open-space minimum too. Keep at least 50% of qualifying open space permeable for planting.",
+        "The combined increase from clauses 51 to 56 is capped at 20% of base FAR under clause 57."
+      ]
+    },
     "2556:พ.5": {
       "plan": "2556",
       "code": "พ.5",
@@ -1192,6 +1458,325 @@
       "notes": [
         "The 2013 plan is operative as amended.",
         "Check the mapped open-space and planned-road restrictions under clauses 34, 38–45. These can add plot-specific limits.",
+        "Clause 36 road exceptions use legal public right-of-way and qualifying frontage and through access. For minimum road widths of 12, 16 or 30 m, the minimum frontage is also 12, 16 or 30 m. The other connected end must be at least 8, 12 or 16 m wide respectively. The maximum distances from the road boundary are 200, 300 or 500 m respectively. Check annex-listed roads and widening lines under the Gazette errata.",
+        "Clause 37 measures 500 m from the rail platform boundary. The clause 54 public parking bonus names eight stations. Sala Daeng, Silom, Chong Nonsi and nearby stations are outside that list.",
+        "FAR is floor area divided by site area. OSR is uncovered open space divided by total floor area, as a percentage.",
+        "Meet the Building Control open-space minimum too. Keep at least 50% of qualifying open space permeable for planting.",
+        "The combined increase from clauses 51 to 56 is capped at 20% of base FAR under clause 57."
+      ]
+    },
+    "2556:ย.8": {
+      "plan": "2556",
+      "code": "ย.8",
+      "category": "High-density residential",
+      "far": 6,
+      "osr": 5,
+      "subzones": {
+        "ย.8-25": {
+          "far": 6,
+          "osr": 5
+        },
+        "ย.8-24": {
+          "far": 6,
+          "osr": 5
+        },
+        "ย.8-20": {
+          "far": 6,
+          "osr": 5
+        },
+        "ย.8-19": {
+          "far": 6,
+          "osr": 5
+        },
+        "ย.8-21": {
+          "far": 6,
+          "osr": 5
+        },
+        "ย.8-18": {
+          "far": 6,
+          "osr": 5
+        },
+        "ย.8-17": {
+          "far": 6,
+          "osr": 5
+        }
+      },
+      "source": {
+        "id": "mr-2556",
+        "clause": "7(3)(ก), 15",
+        "page": 32
+      },
+      "uses": [
+        {
+          "buildingType": "detached-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "mr-2556",
+            "clause": "15 paragraph 2",
+            "page": 30
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "row-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "mr-2556",
+            "clause": "15 paragraph 2",
+            "page": 30
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "condo",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "mr-2556",
+            "clause": "15 paragraph 2",
+            "page": 30
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "office",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Office up to 1,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Office over 1,000 and up to 2,000 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Office over 2,000 and up to 5,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Office over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 30 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 30,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Office over 10,000 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "mr-2556",
+            "clause": "15(12)",
+            "page": 31
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "hotel",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "A hotel with up to 50 guest rooms is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A hotel with more than 50 guest rooms requires a qualifying public road right-of-way of at least 16 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            }
+          ],
+          "source": {
+            "id": "mr-2556",
+            "clause": "15(8)",
+            "page": 30
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "retail",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Retail trade up to 5,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Retail trade over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Retail trade over 10,000 m² of operating area requires a qualifying public road right-of-way of at least 30 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 30,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Market up to 1,000 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Market over 1,000 and up to 2,500 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 500 m of a rail station.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Market over 2,500 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "mr-2556",
+            "clause": "15(11), (17) at p. 31",
+            "page": 30
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "warehouse",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Goods storage and freight handling requires a qualifying public road right-of-way of at least 30 m.",
+              "minRoadWidthM": 30,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Stock held for sale at that same location is outside the goods-storage definition.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Agricultural silos and storage of used machinery parts are prohibited. Scrap storage over 100 m² of operating area is prohibited. Licensed fuel and gas storage have separate restrictions.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "mr-2556",
+            "clause": "15(14)",
+            "page": 31
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "factory",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "The ordinary exception requires a factory type and class listed for the zone, compliance with the statutory nuisance or pollution condition, and up to 500 m² of operating area.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "The amendment also admits class 3 water-supply, purification or distribution factories under type 90 when a state agency operates or supervises the activity.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "bma-2569",
+            "clause": "9, 20 and annex",
+            "page": 2
+          },
+          "verified": true
+        }
+      ],
+      "bonuses": [
+        {
+          "text": "Affordable or replacement housing. Additional floor area is up to four times the qualifying housing area.",
+          "farBonusPct": 20,
+          "condition": "Provide qualifying housing within the project. Low-income residents earn at least 20% below the Bangkok household average. Below-market units cost at least 20% less per m² than the project average. Replacement housing for existing residents must be within 5 km of the former community boundary.",
+          "source": {
+            "id": "mr-2556",
+            "clause": "51(1), 52",
+            "page": 77
+          },
+          "verified": true
+        },
+        {
+          "text": "Public open space. Additional floor area is up to five times the qualifying public open area.",
+          "farBonusPct": 20,
+          "condition": "Provide a public open area or park on the permit site of a public building. Exclude open space required by building control from the bonus area.",
+          "source": {
+            "id": "mr-2556",
+            "clause": "51(2), 53",
+            "page": 77
+          },
+          "verified": true
+        },
+        {
+          "text": "Stormwater retention. At 1 m³ of retention per 50 m² of land, the bonus is up to 5%. Scale it proportionally up to 20%.",
+          "farBonusPct": 20,
+          "condition": "Provide at least 1 m³ of stormwater retention per 50 m² of permit-site area.",
+          "source": {
+            "id": "mr-2556",
+            "clause": "51(4), 55",
+            "page": 78
+          },
+          "verified": true
+        },
+        {
+          "text": "Certified energy conservation. Levels 1, 2, 3 and 4 qualify for up to 5%, 10%, 15% and 20%.",
+          "farBonusPct": 20,
+          "condition": "Use a recognised certification standard. Meet statutory exterior wall and roof heat-transfer standards where the building type and size trigger them.",
+          "source": {
+            "id": "mr-2556",
+            "clause": "51(5), 56",
+            "page": 78
+          },
+          "verified": true
+        }
+      ],
+      "notes": [
+        "The 2013 plan is operative as amended.",
+        "Check the mapped open-space and planned-road restrictions under clauses 34, 38–45. These can add plot-specific limits.",
+        "Feature bounds overlap the inner Bangkok window for ย.8-25. Those polygons have no area inside the inner Bangkok window.",
         "Clause 36 road exceptions use legal public right-of-way and qualifying frontage and through access. For minimum road widths of 12, 16 or 30 m, the minimum frontage is also 12, 16 or 30 m. The other connected end must be at least 8, 12 or 16 m wide respectively. The maximum distances from the road boundary are 200, 300 or 500 m respectively. Check annex-listed roads and widening lines under the Gazette errata.",
         "Clause 37 measures 500 m from the rail platform boundary. The clause 54 public parking bonus names eight stations. Sala Daeng, Silom, Chong Nonsi and nearby stations are outside that list.",
         "FAR is floor area divided by site area. OSR is uncovered open space divided by total floor area, as a percentage.",
@@ -2114,6 +2699,314 @@
         "Keep at least 50% of required open space permeable and at least 30% planted. Large buildings have additional planting and retention specifications."
       ]
     },
+    "2568-draft:พ.6": {
+      "plan": "2568-draft",
+      "code": "พ.6",
+      "category": "Commercial",
+      "far": 7,
+      "osr": 5.5,
+      "subzones": {
+        "พ.6-2": {
+          "far": 7,
+          "osr": 5.5
+        },
+        "พ.6-1": {
+          "far": 7,
+          "osr": 5.5
+        }
+      },
+      "source": {
+        "id": "draft-90",
+        "clause": "26",
+        "page": 86
+      },
+      "uses": [
+        {
+          "buildingType": "detached-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "draft-90",
+            "clause": "26 paragraph 2",
+            "page": 82
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "row-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "draft-90",
+            "clause": "26 paragraph 2",
+            "page": 82
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "condo",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Multifamily housing up to 5,000 m² of total building floor area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": 5000,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Multifamily housing over 5,000 and up to 10,000 m² of total building floor area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": 10000,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            },
+            {
+              "text": "Multifamily housing over 10,000 and up to 30,000 m² of total building floor area requires a qualifying public road right-of-way of at least 20 m or a location within 500 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 16 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 20,
+              "maxFloorAreaM2": 30000,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Multifamily housing over 30,000 m² of total building floor area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "26(9)",
+            "page": 83
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "office",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Office up to 5,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Office over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            },
+            {
+              "text": "Office over 10,000 and up to 30,000 m² of operating area requires a qualifying public road right-of-way of at least 20 m or a location within 500 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 16 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 20,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Office over 30,000 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Office mainly for education, research, design, testing, improvement and development of products or technology, over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 800 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 800
+            },
+            {
+              "text": "Office mainly for education, research, design, testing, improvement and development of products or technology, over 10,000 and up to 30,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "26(11)",
+            "page": 83
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "hotel",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "A hotel with up to 80 guest rooms is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A hotel with more than 80 guest rooms requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "26(8)",
+            "page": 82
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "retail",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Retail trade up to 5,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Retail trade over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            },
+            {
+              "text": "Retail trade over 10,000 and up to 30,000 m² of operating area requires a qualifying public road right-of-way of at least 20 m or a location within 500 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 16 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 20,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Retail trade over 30,000 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Market up to 1,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Market over 1,000 and up to 2,500 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 800 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 800
+            },
+            {
+              "text": "Market over 2,500 and up to 5,000 m² of operating area requires a qualifying public road right-of-way of at least 20 m or a location within 500 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 16 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 20,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Market over 5,000 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "26(10), (20) at p. 85",
+            "page": 83
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "warehouse",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Storage warehouses are prohibited. Freight warehouses have the following exceptions.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A freight warehouse up to 1,000 m² of operating area requires a qualifying public road at least 16 m wide and a 12 m setback from the access-side plot boundary.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A freight warehouse over 1,000 and up to 5,000 m² of operating area requires a qualifying public road at least 30 m wide and a 20 m setback from the access-side plot boundary.",
+              "minRoadWidthM": 30,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Freight warehouses over 5,000 m² of operating area are prohibited. Parcel receiving depots are a separate use.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "26(13)–(14)",
+            "page": 84
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "factory",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "The factory type must appear in the draft schedule and operating area may be up to 500 m².",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Class 1 and class 2 factories in the draft schedule are also allowed up to 1,000 m² of operating area when their main purpose is education, research, design, testing, improvement and development of products or technology.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "26(1)",
+            "page": 82
+          },
+          "verified": true
+        }
+      ],
+      "bonuses": [],
+      "notes": [
+        "The 90-day consultation draft is a proposal.",
+        "Draft clause 42 road exceptions use legal public right-of-way, qualifying frontage and through access. For roads of at least 12, 16, 20 or 30 m, minimum frontage matches the width. The other connected end must be at least 8, 8, 8 or 12 m wide respectively. The maximum distances from the road boundary are 200, 200, 300 or 500 m respectively. The draft also points to annex-listed roads.",
+        "Draft clauses 43 to 45 measure 500, 650 or 800 m from a mass-transit station boundary, 800 m from a designated interchange boundary, or 250 m from the qualifying pier boundary. The numeric station field represents the ordinary rail radius. See each condition for alternatives.",
+        "FAR is floor area divided by site area. OSR is uncovered open space divided by total floor area, as a percentage.",
+        "Keep at least 50% of required open space permeable and at least 30% planted. Large buildings have additional planting and retention specifications."
+      ]
+    },
     "2568-draft:พ.8": {
       "plan": "2568-draft",
       "code": "พ.8",
@@ -2361,6 +3254,545 @@
             "id": "draft-90",
             "clause": "28(1)",
             "page": 90
+          },
+          "verified": true
+        }
+      ],
+      "bonuses": [],
+      "notes": [
+        "The 90-day consultation draft is a proposal.",
+        "Draft clause 42 road exceptions use legal public right-of-way, qualifying frontage and through access. For roads of at least 12, 16, 20 or 30 m, minimum frontage matches the width. The other connected end must be at least 8, 8, 8 or 12 m wide respectively. The maximum distances from the road boundary are 200, 200, 300 or 500 m respectively. The draft also points to annex-listed roads.",
+        "Draft clauses 43 to 45 measure 500, 650 or 800 m from a mass-transit station boundary, 800 m from a designated interchange boundary, or 250 m from the qualifying pier boundary. The numeric station field represents the ordinary rail radius. See each condition for alternatives.",
+        "FAR is floor area divided by site area. OSR is uncovered open space divided by total floor area, as a percentage.",
+        "Keep at least 50% of required open space permeable and at least 30% planted. Large buildings have additional planting and retention specifications."
+      ]
+    },
+    "2568-draft:ย.11": {
+      "plan": "2568-draft",
+      "code": "ย.11",
+      "category": "High-density residential",
+      "far": 6,
+      "osr": 7,
+      "subzones": {
+        "ย.11-28": {
+          "far": 6,
+          "osr": 7
+        },
+        "ย.11-25": {
+          "far": 6,
+          "osr": 7
+        },
+        "ย.11-20": {
+          "far": 6,
+          "osr": 7
+        }
+      },
+      "source": {
+        "id": "draft-90",
+        "clause": "16",
+        "page": 51
+      },
+      "uses": [
+        {
+          "buildingType": "detached-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "draft-90",
+            "clause": "16 paragraph 2",
+            "page": 48
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "row-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "draft-90",
+            "clause": "16 paragraph 2",
+            "page": 48
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "condo",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Multifamily housing is allowed up to 30,000 m² total floor area in one building. Larger buildings are prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": 30000,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "16(11)",
+            "page": 49
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "office",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Office up to 1,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Office over 1,000 and up to 5,000 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 800 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 800
+            },
+            {
+              "text": "Office over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            },
+            {
+              "text": "Office over 10,000 and up to 30,000 m² of operating area requires a qualifying public road right-of-way of at least 20 m or a location within 500 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 16 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 20,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Office over 30,000 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "16(13)",
+            "page": 49
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "hotel",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "A hotel with up to 50 guest rooms is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A hotel with more than 50 guest rooms requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "16(8)",
+            "page": 48
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "retail",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Retail trade up to 5,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Retail trade over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            },
+            {
+              "text": "Retail trade over 10,000 and up to 30,000 m² of operating area requires a qualifying public road right-of-way of at least 20 m or a location within 500 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 16 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 20,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Retail trade over 30,000 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Market up to 1,000 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 800 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 800
+            },
+            {
+              "text": "Market over 1,000 and up to 2,500 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            },
+            {
+              "text": "Market over 2,500 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "16(12), (22) at p. 50",
+            "page": 49
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "warehouse",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Storage warehouses are prohibited. Freight warehouses have the following exceptions.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A freight warehouse up to 1,000 m² of operating area requires a qualifying public road at least 16 m wide and a 12 m setback from the access-side plot boundary.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A freight warehouse over 1,000 and up to 5,000 m² of operating area requires a qualifying public road at least 30 m wide and a 20 m setback from the access-side plot boundary.",
+              "minRoadWidthM": 30,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Freight warehouses over 5,000 m² of operating area are prohibited. Parcel receiving depots are a separate use.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "16(15)–(16)",
+            "page": 49
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "factory",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "The factory type must appear in the draft schedule and operating area may be up to 500 m².",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "16(1)",
+            "page": 48
+          },
+          "verified": true
+        }
+      ],
+      "bonuses": [],
+      "notes": [
+        "The 90-day consultation draft is a proposal.",
+        "Draft clause 42 road exceptions use legal public right-of-way, qualifying frontage and through access. For roads of at least 12, 16, 20 or 30 m, minimum frontage matches the width. The other connected end must be at least 8, 8, 8 or 12 m wide respectively. The maximum distances from the road boundary are 200, 200, 300 or 500 m respectively. The draft also points to annex-listed roads.",
+        "Draft clauses 43 to 45 measure 500, 650 or 800 m from a mass-transit station boundary, 800 m from a designated interchange boundary, or 250 m from the qualifying pier boundary. The numeric station field represents the ordinary rail radius. See each condition for alternatives.",
+        "FAR is floor area divided by site area. OSR is uncovered open space divided by total floor area, as a percentage.",
+        "Keep at least 50% of required open space permeable and at least 30% planted. Large buildings have additional planting and retention specifications."
+      ]
+    },
+    "2568-draft:ย.12": {
+      "plan": "2568-draft",
+      "code": "ย.12",
+      "category": "High-density residential",
+      "far": 6.5,
+      "osr": 6.5,
+      "subzones": {
+        "ย.12-2": {
+          "far": 6.5,
+          "osr": 6.5
+        }
+      },
+      "source": {
+        "id": "draft-90",
+        "clause": "17",
+        "page": 55
+      },
+      "uses": [
+        {
+          "buildingType": "detached-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "draft-90",
+            "clause": "17 paragraph 2",
+            "page": 52
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "row-house",
+          "status": "allowed",
+          "conditions": [],
+          "source": {
+            "id": "draft-90",
+            "clause": "17 paragraph 2",
+            "page": 52
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "condo",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Multifamily housing is allowed up to 30,000 m² total floor area in one building. Larger buildings are prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": 30000,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "17(11)",
+            "page": 53
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "office",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Office up to 2,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Office over 2,000 and up to 5,000 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 800 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 800
+            },
+            {
+              "text": "Office over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            },
+            {
+              "text": "Office over 10,000 and up to 30,000 m² of operating area requires a qualifying public road right-of-way of at least 20 m or a location within 500 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 16 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 20,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Office over 30,000 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "17(13)",
+            "page": 53
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "hotel",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "A hotel with up to 50 guest rooms is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A hotel with more than 80 guest rooms requires a qualifying public road right-of-way of at least 12 m or a location within 800 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 800
+            },
+            {
+              "text": "The draft text gives no rule for 51 to 80 guest rooms. Check this gap with BMA.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "17(8)",
+            "page": 52
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "retail",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Retail trade up to 5,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Retail trade over 5,000 and up to 10,000 m² of operating area requires a qualifying public road right-of-way of at least 16 m or a location within 650 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 650
+            },
+            {
+              "text": "Retail trade over 10,000 and up to 30,000 m² of operating area requires a qualifying public road right-of-way of at least 20 m or a location within 500 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 16 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 20,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 500
+            },
+            {
+              "text": "Retail trade over 30,000 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Market up to 1,000 m² of operating area is allowed.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Market over 1,000 and up to 2,500 m² of operating area requires a qualifying public road right-of-way of at least 12 m or a location within 800 m of a rail station or within 800 m of a designated interchange or a qualifying public road at least 12 m wide within 250 m of a public Chao Phraya pier.",
+              "minRoadWidthM": 12,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": 800
+            },
+            {
+              "text": "Market over 2,500 m² of operating area is prohibited.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "17(12), (22) at p. 54",
+            "page": 53
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "warehouse",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "Storage warehouses are prohibited. Freight warehouses have the following exceptions.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A freight warehouse up to 1,000 m² of operating area requires a qualifying public road at least 16 m wide and a 12 m setback from the access-side plot boundary.",
+              "minRoadWidthM": 16,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "A freight warehouse over 1,000 and up to 5,000 m² of operating area requires a qualifying public road at least 30 m wide and a 20 m setback from the access-side plot boundary.",
+              "minRoadWidthM": 30,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            },
+            {
+              "text": "Freight warehouses over 5,000 m² of operating area are prohibited. Parcel receiving depots are a separate use.",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "17(15)–(16)",
+            "page": 54
+          },
+          "verified": true
+        },
+        {
+          "buildingType": "factory",
+          "status": "conditional",
+          "conditions": [
+            {
+              "text": "The factory type must appear in the draft schedule and operating area may be up to 500 m².",
+              "minRoadWidthM": null,
+              "maxFloorAreaM2": null,
+              "maxHeightM": null,
+              "maxDistanceToStationM": null
+            }
+          ],
+          "source": {
+            "id": "draft-90",
+            "clause": "17(1)",
+            "page": 52
           },
           "verified": true
         }
