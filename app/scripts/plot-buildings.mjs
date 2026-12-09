@@ -53,22 +53,28 @@ function mergeOverlapping(buildings) {
   return [...parts.values()].map(shapes => footprint(shapes.length === 1 ? shapes[0] : union(...shapes)));
 }
 
-export async function readBuildings() {
+export async function openBuildingsArchive() {
   const archive = await open(new URL('../../pocs/data-probe/data/tiles/bma/bma.pmtiles', import.meta.url));
+  const tiles = new PMTiles({
+    getKey: () => 'local-bma',
+    getBytes: async (offset, size) => {
+      const bytes = new Uint8Array(size);
+      const { bytesRead } = await archive.read(bytes, 0, size, offset);
+      return { data: bytes.slice(0, bytesRead).buffer };
+    },
+  });
+  const z = (await tiles.getHeader()).maxZoom;
+  return { tiles, z, close: () => archive.close() };
+}
+
+export async function readBuildings(box = BOX, sharedArchive = null) {
+  const handle = sharedArchive ?? await openBuildingsArchive();
   try {
-    const tiles = new PMTiles({
-      getKey: () => 'local-bma',
-      getBytes: async (offset, size) => {
-        const bytes = new Uint8Array(size);
-        const { bytesRead } = await archive.read(bytes, 0, size, offset);
-        return { data: bytes.slice(0, bytesRead).buffer };
-      },
-    });
-    const z = (await tiles.getHeader()).maxZoom;
+    const { tiles, z } = handle;
     const size = 2 ** z;
     const tileX = x => Math.floor((x + 180) / 360 * size);
     const tileY = y => Math.floor((1 - Math.asinh(Math.tan(y * Math.PI / 180)) / Math.PI) / 2 * size);
-    const [w, s, e, n] = BOX;
+    const [w, s, e, n] = box;
     const byId = new Map();
     let roofParts = 0;
     for (let x = tileX(w); x <= tileX(e); x++) for (let y = tileY(n); y <= tileY(s); y++) {
@@ -94,8 +100,8 @@ export async function readBuildings() {
     });
     const merged = mergeOverlapping(buildings);
     console.log({ roofParts, mergedFootprints: buildings.length - merged.length });
-    return merged.filter(building => inBounds(toLngLat(building.point), BOX));
+    return merged.filter(building => inBounds(toLngLat(building.point), box));
   } finally {
-    await archive.close();
+    if (!sharedArchive) await handle.close();
   }
 }

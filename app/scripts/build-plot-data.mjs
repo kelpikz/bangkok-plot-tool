@@ -1,29 +1,24 @@
-import { mkdir, open, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { VectorTile } from '@mapbox/vector-tile';
 import { buffer } from '@turf/buffer';
 import { PbfReader } from 'pbf';
-import { PMTiles } from 'pmtiles';
 import { difference, intersection, setPrecision, union } from 'polyclip-ts';
-import { CLICK_BOUNDS, boundsRing } from '../src/plot/extent.ts';
+import { CLICK_BOUNDS, boundsRing, inBounds } from '../src/plot/extent.ts';
 import {
   bounds, closest, contains, cross, distanceToLine, distanceToPolygon, dot, length, lerp, overlaps, polygonArea,
   segments, signedArea, subtract, toLngLat, toMetres, validPlot,
 } from '../src/plot/geometry.ts';
 import { BOX, KEEP, OUT } from './plot-env.mjs';
-import { readBuildings } from './plot-buildings.mjs';
+import { MIN_AREA_M2, openBuildingsArchive, readBuildings } from './plot-buildings.mjs';
 
 const root = new URL('../../', import.meta.url);
-const ONLY_BLOCKS = Boolean(process.env.PLOT_ONLY_BLOCKS);
 const z2 = 'pocs/poc-z2-bma-zoning-data/data/';
 const z4 = 'pocs/poc-z4-real-zoning-map/data/';
 const z5 = 'pocs/poc-z5-road-width/data/';
 const read = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
-const study = [boundsRing(BOX).map(toMetres)];
-const studyBounds = bounds(study);
-// With a cell box, every output is cut to the cell. Pieces from next cells then fit edge to edge.
-const keepShape = KEEP && [boundsRing(KEEP).map(toMetres)];
-const keepBounds = keepShape && bounds(keepShape);
 const area = shape => shape.reduce((sum, polygon) => sum + polygonArea(polygon), 0);
 const feature = (type, coordinates, properties) => ({ type: 'Feature', geometry: { type, coordinates }, properties });
 const collection = features => ({ type: 'FeatureCollection', features });
@@ -42,43 +37,132 @@ setPrecision(0.000001);
 const SNAPS = [100, 20, 5];
 const snapTo = perMetre => polygon => polygon.map(ring => ring.map(([x, y]) =>
   [Math.round(x * perMetre) / perMetre, Math.round(y * perMetre) / perMetre]));
-let retries = 0;
 
-async function save(name, payload) {
-  if (ONLY_BLOCKS && name !== 'blocks.geojson') return;
-  const json = JSON.stringify(payload);
-  await writeFile(new URL(name, OUT), json);
-  console.log(name, Buffer.byteLength(json), 'bytes;', gzipSync(json).length, 'gzip');
+// 0.01-degree spatial grid for city-wide GeoJSON layers (built once per worker).
+function buildGeoGrid(features, extractParts, cellSize = 0.01) {
+  const cells = new Map();
+  const entries = [];
+  for (const row of features) {
+    const rawParts = extractParts(row.geometry);
+    if (!rawParts.length) continue;
+    let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+    const parts = [];
+    const partBoxes = [];
+    for (const part of rawParts) {
+      if (!part?.length) continue;
+      const rings = Array.isArray(part[0]?.[0]) ? part : [part];
+      if (!rings[0]?.length) continue;
+      const b = bounds(rings);
+      if (!Number.isFinite(b[0])) continue;
+      parts.push(part);
+      partBoxes.push(b);
+      if (b[0] < w) w = b[0];
+      if (b[1] < s) s = b[1];
+      if (b[2] > e) e = b[2];
+      if (b[3] > n) n = b[3];
+    }
+    if (!parts.length) continue;
+    const entry = { row, parts, partBoxes, box: [w, s, e, n] };
+    entries.push(entry);
+    const x0 = Math.floor(w / cellSize), x1 = Math.floor(e / cellSize);
+    const y0 = Math.floor(s / cellSize), y1 = Math.floor(n / cellSize);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const k = `${x}_${y}`;
+      let list = cells.get(k);
+      if (!list) { list = []; cells.set(k, list); }
+      list.push(entry);
+    }
+  }
+  return { cells, cellSize, query(box) {
+    const x0 = Math.floor(box[0] / cellSize), x1 = Math.floor(box[2] / cellSize);
+    const y0 = Math.floor(box[1] / cellSize), y1 = Math.floor(box[3] / cellSize);
+    const seen = new Set();
+    const out = [];
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const list = cells.get(`${x}_${y}`);
+      if (!list) continue;
+      for (const entry of list) {
+        if (seen.has(entry)) continue;
+        seen.add(entry);
+        if (overlaps(entry.box, box)) out.push(entry);
+      }
+    }
+    return out;
+  } };
 }
 
-function clipPolygons(features, props) {
-  return features.flatMap(row => {
-    const polygons = polygonParts(row.geometry);
-    const candidates = polygons.filter(polygon => overlaps(bounds(polygon), BOX)).map(metric);
-    if (!candidates.length) return [];
-    const clipped = intersection(study, candidates);
-    return clipped.length ? [{ polygons: clipped, properties: props(row.properties) }] : [];
-  });
+// Fast 2D uniform grid for metric bounding boxes (roads, DOL polygons, buildings).
+function makeMetricGrid(items, cellSize = 50) {
+  const cells = new Map();
+  for (const item of items) {
+    const [w, s, e, n] = item.box;
+    const x0 = Math.floor(w / cellSize), x1 = Math.floor(e / cellSize);
+    const y0 = Math.floor(s / cellSize), y1 = Math.floor(n / cellSize);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const k = (x + 100000) * 200000 + (y + 100000);
+      let list = cells.get(k);
+      if (!list) { list = []; cells.set(k, list); }
+      list.push(item);
+    }
+  }
+  return {
+    queryBox(box, pad = 0) {
+      const x0 = Math.floor((box[0] - pad) / cellSize), x1 = Math.floor((box[2] + pad) / cellSize);
+      const y0 = Math.floor((box[1] - pad) / cellSize), y1 = Math.floor((box[3] + pad) / cellSize);
+      if (x0 === x1 && y0 === y1) return cells.get((x0 + 100000) * 200000 + (y0 + 100000)) ?? [];
+      const seen = new Set();
+      const out = [];
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+        const list = cells.get((x + 100000) * 200000 + (y + 100000));
+        if (!list) continue;
+        for (const item of list) {
+          if (seen.has(item)) continue;
+          seen.add(item);
+          out.push(item);
+        }
+      }
+      return out;
+    },
+    queryPoint(point, pad = 0) {
+      return this.queryBox([point[0], point[1], point[0], point[1]], pad);
+    },
+  };
 }
 
-function cutPolygons(rows) {
-  if (!keepShape || ONLY_BLOCKS) return rows;
-  return rows.flatMap(row => {
-    let polygons;
-    try { polygons = intersection(keepShape, row.polygons); } catch { polygons = intersection(snapTo(100)(keepShape), row.polygons.map(snapTo(100))); }
-    return polygons.length ? [{ ...row, polygons }] : [];
-  });
-}
+export async function loadSharedData({ onlyBlocks = false } = {}) {
+  const coreReads = [
+    read(z5 + 'bma_public_way_layer7.geojson'),
+    read(z5 + 'road_bma_0.geojson'),
+    read(z5 + 'road_bma_1.geojson'),
+    openBuildingsArchive(),
+  ];
+  const extraReads = onlyBlocks ? [] : [
+    read(z5 + 'bmagi_ordinance_zones.geojson'),
+    read(z4 + 'stations.geojson'),
+    read(z4 + 'zone-rules.json'),
+    read(z2 + 'zones-2556.geojson'),
+    read(z2 + 'zones-2568-draft.geojson'),
+  ];
+  const [ways, road0, road1, pmtiles, ordinance, stations, legalTable, zone2556, zone2568] =
+    await Promise.all([...coreReads, ...extraReads]);
 
-function cutLines(rows) {
-  if (!keepBounds) return rows;
-  return rows.flatMap(row => {
-    const lines = row.lines.flatMap(line => clipLine(line, keepBounds));
-    return lines.length ? [{ ...row, lines }] : [];
-  });
-}
+  const waysGrid = buildGeoGrid(
+    ways.features.filter(row => /^[123]$/.test(row.properties.PBW_TYPE)),
+    polygonParts,
+  );
+  const road0Grid = buildGeoGrid(road0.features, lineParts);
+  const road1Grid = buildGeoGrid(road1.features, lineParts);
+  const ordinanceGrid = ordinance ? buildGeoGrid(ordinance.features, polygonParts) : null;
+  const zoneGrids = zone2556 && zone2568
+    ? [buildGeoGrid(zone2556.features, polygonParts), buildGeoGrid(zone2568.features, polygonParts)]
+    : null;
 
-const polygonCollection = rows => collection(cutPolygons(rows).map(({ polygons, properties }) => feature('MultiPolygon', geo(polygons), properties)));
+  return {
+    waysGrid, road0Grid, road1Grid, pmtiles,
+    ordinanceGrid, stations, legalTable, zoneGrids,
+    close: () => pmtiles.close(),
+  };
+}
 
 // Liang-Barsky segment clipping. Runs of retained segments keep their shared vertices.
 function clipLine(line, box) {
@@ -110,99 +194,19 @@ function clipLine(line, box) {
   return parts;
 }
 
-function readBmaRoads(data, layer) {
-  return data.features.flatMap(({ geometry, properties: p }) => {
-    const lines = lineParts(geometry).filter(line => overlaps(bounds([line]), BOX))
-      .flatMap(line => clipLine(line.map(toMetres), studyBounds));
-    if (!lines.length) return [];
-    return [{ lines, properties: {
-      id: `bma:${layer}:${p.OBJECTID}`, layer, name: cleanText(p.ROAD_NAME), en: '',
-      width: validWidth(p.ROAD_WIDTH), surfaceWidth: validWidth(p.SURFACE_WIDTH),
-    } }];
-  });
-}
-
 function tileCorner(x, y, size) {
   return [x / size * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / size))) * 180 / Math.PI];
-}
-
-async function readOsmRoads() {
-  const archive = await open(new URL('pocs/data-probe/data/tiles/bma/bma.pmtiles', root));
-  try {
-    const tiles = new PMTiles({
-      getKey: () => 'local-bma',
-      getBytes: async (offset, length) => {
-        const bytes = new Uint8Array(length);
-        const { bytesRead } = await archive.read(bytes, 0, length, offset);
-        return { data: bytes.slice(0, bytesRead).buffer };
-      },
-    });
-    const z = (await tiles.getHeader()).maxZoom;
-    const size = 2 ** z;
-    const tileX = x => Math.floor((x + 180) / 360 * size);
-    const tileY = y => Math.floor((1 - Math.asinh(Math.tan(y * Math.PI / 180)) / Math.PI) / 2 * size);
-    const [w, s, e, n] = BOX;
-    const roads = [];
-    for (let x = tileX(w); x <= tileX(e); x++) for (let y = tileY(n); y <= tileY(s); y++) {
-      const tile = await tiles.getZxy(z, x, y);
-      if (!tile) continue;
-      const layer = new VectorTile(new PbfReader(tile.data)).layers.roads;
-      if (!layer) continue;
-      const [west, north] = tileCorner(x, y, size);
-      const [east, south] = tileCorner(x + 1, y + 1, size);
-      const cornerA = toMetres([Math.max(w, west), Math.max(s, south)]);
-      const cornerB = toMetres([Math.min(e, east), Math.min(n, north)]);
-      for (let i = 0; i < layer.length; i++) {
-        const row = layer.feature(i);
-        const p = row.properties;
-        const highway = String(p.kind_detail ?? '');
-        if (!/^(primary|secondary|tertiary|unclassified|residential|living_street|service)$/.test(highway) ||
-          p.is_bridge || p.is_tunnel) continue;
-        const lines = lineParts(row.toGeoJSON(x, y, z).geometry)
-          .flatMap(line => clipLine(line.map(toMetres), [...cornerA, ...cornerB]));
-        if (!lines.length) continue;
-        const name = cleanText(p['name:th']) || cleanText(p.name);
-        const en = cleanText(p['name:en']);
-        const unnamedService = highway === 'service' && !name && !en;
-        roads.push({ lines, unnamedService, service: highway === 'service', properties: {
-          id: `osm:${row.id ?? `${x}:${y}:${i}`}`, layer: null,
-          name, en,
-          width: validWidth(Number(p.width)), surfaceWidth: null,
-        } });
-      }
-    }
-    return roads;
-  } finally {
-    await archive.close();
-  }
 }
 
 const roadSegments = roads => roads.flatMap(road => road.lines.flatMap(line =>
   [...segments(line)].map(([a, b]) => ({ a, b, box: bounds([[a, b]]), properties: road.properties }))));
 
-function inferEnglish(bmaRoads, osmRoads) {
-  const candidates = roadSegments(osmRoads.filter(road => road.properties.en));
-  for (const { lines, properties } of bmaRoads) {
-    const exact = osmRoads.find(row => row.properties.name === properties.name && row.properties.en);
-    if (exact) { properties.en = exact.properties.en; continue; }
-    const votes = new Map();
-    for (const [a, b] of lines.flatMap(line => [...segments(line)])) {
-      const edge = subtract(b, a);
-      const mid = lerp(a, b, 0.5);
-      const box = [...mid, ...mid];
-      let best = 14;
-      let name;
-      for (const candidate of candidates) {
-        if (!overlaps(box, candidate.box, best)) continue;
-        const { dist, tangent } = closest(mid, candidate.a, candidate.b);
-        if (dist >= best || Math.abs(dot(edge, tangent)) < length(edge) * 0.88) continue;
-        best = dist;
-        name = candidate.properties.en;
-      }
-      if (name) votes.set(name, (votes.get(name) ?? 0) + length(edge));
-    }
-    properties.en = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
-  }
+const lineLength = line => [...segments(line)].reduce((sum, [a, b]) => sum + length(subtract(a, b)), 0);
+const closedLoop = line => length(subtract(line[0], line.at(-1))) <= 0.01;
+
+function buffered(line, width) {
+  const shape = buffer(feature('LineString', line.map(toLngLat), {}), width / 2, { units: 'meters', steps: 4 });
+  return polygonParts(shape?.geometry).map(metric);
 }
 
 function uncoveredRuns(line, isCovered, minLength = 5) {
@@ -223,13 +227,6 @@ function uncoveredRuns(line, isCovered, minLength = 5) {
   return runs.filter(points => lineLength(points) >= minLength);
 }
 
-function buffered(line, width) {
-  const shape = buffer(feature('LineString', line.map(toLngLat), {}), width / 2, { units: 'meters', steps: 4 });
-  return polygonParts(shape?.geometry).map(metric);
-}
-
-const lineLength = line => [...segments(line)].reduce((sum, [a, b]) => sum + length(subtract(a, b)), 0);
-
 function roadEnds(lines, properties) {
   const name = properties.en || properties.name;
   if (!name) return [];
@@ -244,58 +241,6 @@ function isRoadSeam(a, b) {
   return distance > (a.width + b.width) / 2 - 0.1 && distance <= 8
     && dot(gap, a.outward) >= distance * length(a.outward) * 0.8
     && dot(gap, b.outward) <= -distance * length(b.outward) * 0.8;
-}
-
-function crossesBuilding(line, buildings) {
-  const box = bounds([line]);
-  const nearby = buildings.filter(building => building.area >= 40 && overlaps(box, building.box));
-  if (!nearby.length) return false;
-  const points = [...segments(line)].flatMap(([a, b]) => {
-    const count = Math.ceil(length(subtract(b, a)) / 2);
-    return Array.from({ length: count }, (_, i) => lerp(a, b, (i + 0.5) / count));
-  });
-  return nearby.some(building => building.rings.some(ring => points.filter(point =>
-    contains(point, [ring]) && distanceToLine(point, ring) > 1,
-  ).length >= 3));
-}
-
-function cuttableOsmRoads(osmRoads, network, buildings) {
-  const driveways = new Set(osmRoads.filter(row => row.unnamedService).flatMap(({ lines }) =>
-    lines.filter(line => closedLoop(line) && lineLength(line) < 60 && !turnaround(line, buildings))));
-  const links = network.flatMap(({ lines, properties }) => lines.filter(line => !driveways.has(line)).flatMap(line =>
-    [...segments(line)].map(([a, b]) => ({ a, b, line, properties, box: bounds([[a, b]]) }))));
-  return osmRoads.map(row => ({ ...row, lines: row.lines.filter(line => {
-    if (driveways.has(line)) return false;
-    const ends = [line[0], line.at(-1)];
-    if (row.unnamedService && turnaround(line, buildings)) return true;
-    const connections = ends.map(point => links.filter(link => link.line !== line
-      && overlaps([...point, ...point], link.box, 1.5) && closest(point, link.a, link.b).dist <= 1.5));
-    const attached = connections.map((links, i) => links.length > 0
-      || studyBounds.some((edge, j) => Math.abs(edge - ends[i][j % 2]) < 0.02));
-    const span = lineLength(line);
-    const named = row.properties.name || row.properties.en;
-    const deadEnd = attached.indexOf(false);
-    // A short service spur into vacant land can carry the main road's name.
-    if (deadEnd >= 0 && row.service && span < 70) {
-      const tip = ends[deadEnd];
-      const servesBuilding = buildings.some(building => building.area >= 20
-        && overlaps([...tip, ...tip], building.box, 16));
-      const sameNameBranch = named && connections[1 - deadEnd].some(link => sameRoad(row.properties, link.properties));
-      if (!servesBuilding && (sameNameBranch || !named)) return false;
-    }
-    if (row.unnamedService && (crossesBuilding(line, buildings) || followsPublicRoad(line))) return false;
-    if (named || span >= 30) return true;
-    return !closedLoop(line) && attached.every(Boolean);
-  }) }));
-}
-
-const closedLoop = line => length(subtract(line[0], line.at(-1))) <= 0.01;
-
-function turnaround(line, buildings) {
-  const area = polygonArea([line]);
-  if (!closedLoop(line) || area < 80 || area > 400) return false;
-  const box = bounds([line]);
-  return !buildings.some(building => overlaps(box, building.box) && contains(building.point, [line]));
 }
 
 function roadSeamCuts(rows) {
@@ -325,171 +270,426 @@ function removeThinNotches(polygon) {
   return validPlot(candidate) ? candidate : polygon;
 }
 
-function stationData(stations) {
-  const platforms = stations.features.filter(row => row.properties.kind === 'platform');
-  const mapped = new Set(platforms.flatMap(({ properties: p }) => p.lines.map(line => `${p.stationId}/${line}`)));
-  return collection(stations.features.flatMap(({ geometry, properties: p }) => {
-    const lines = p.kind === 'platform' ? p.lines : p.lines.filter(line => !mapped.has(`${p.stationId}/${line}`));
-    const point = toMetres(geometry.coordinates);
-    // Include nearby stations outside the click area so the nearest result is valid near its edge.
-    if (!lines.length || !overlaps([...point, ...point], studyBounds, 1500)) return [];
-    const shape = p.footprint ?? geometry;
-    return [feature(shape.type, shape.coordinates, { name: p.name, lines, kind: p.kind === 'platform' ? 'platform' : 'station point' })];
-  }));
-}
+export async function buildPlotData({
+  box = BOX,
+  keep = KEEP,
+  out = OUT,
+  onlyBlocks = false,
+  shared = null,
+  writeSites = false,
+  logGzip = false,
+} = {}) {
+  const ownedShared = !shared;
+  const data = shared ?? await loadSharedData({ onlyBlocks });
+  try {
+    const study = [boundsRing(box).map(toMetres)];
+    const studyBounds = bounds(study);
+    const keepShape = keep && [boundsRing(keep).map(toMetres)];
+    const keepBounds = keepShape && bounds(keepShape);
+    let retries = 0;
 
-await mkdir(OUT, { recursive: true });
-const [ways, road0, road1, ordinance, stations, legalTable, ...zones] = await Promise.all([
-  read(z5 + 'bma_public_way_layer7.geojson'), read(z5 + 'road_bma_0.geojson'), read(z5 + 'road_bma_1.geojson'),
-  read(z5 + 'bmagi_ordinance_zones.geojson'), read(z4 + 'stations.geojson'), read(z4 + 'zone-rules.json'),
-  read(z2 + 'zones-2556.geojson'), read(z2 + 'zones-2568-draft.geojson'),
-]);
+    async function save(name, payload) {
+      if (!out || (onlyBlocks && name !== 'blocks.geojson')) return;
+      const json = JSON.stringify(payload);
+      await writeFile(new URL(name, out), json);
+      if (logGzip) console.log(name, Buffer.byteLength(json), 'bytes;', gzipSync(json).length, 'gzip');
+    }
 
-const publicWays = clipPolygons(ways.features.filter(row => /^[123]$/.test(row.properties.PBW_TYPE)),
-  p => ({ id: p.OBJECTID, kind: Number(p.PBW_TYPE), name: cleanText(p.PBW_NAME) }));
-await save('public-ways.geojson', polygonCollection(publicWays));
+    function clipPolygonsGrid(grid, props) {
+      return grid.query(box).flatMap(({ row, parts, partBoxes }) => {
+        const candidates = [];
+        for (let i = 0; i < parts.length; i++) {
+          if (overlaps(partBoxes[i], box)) candidates.push(metric(parts[i]));
+        }
+        if (!candidates.length) return [];
+        const clipped = intersection(study, candidates);
+        return clipped.length ? [{ polygons: clipped, properties: props(row.properties) }] : [];
+      });
+    }
 
-const bmaRoads = [...readBmaRoads(road0, 0), ...readBmaRoads(road1, 1)];
-const osmRoads = await readOsmRoads();
-inferEnglish(bmaRoads, osmRoads);
+    function cutPolygons(rows) {
+      if (!keepShape || onlyBlocks) return rows;
+      return rows.flatMap(row => {
+        let polygons;
+        try { polygons = intersection(keepShape, row.polygons); } catch { polygons = intersection(snapTo(100)(keepShape), row.polygons.map(snapTo(100))); }
+        return polygons.length ? [{ ...row, polygons }] : [];
+      });
+    }
 
-const dol = publicWays.flatMap(row => row.polygons);
-const dolBounds = publicWays.flatMap(({ polygons, properties }) => polygons.map(polygon =>
-  ({ polygon, box: bounds(polygon), kind: properties.kind })));
-const coveredBy = (point, shapes, pad = 0) => shapes.some(({ polygon, box }) =>
-  overlaps([...point, ...point], box, pad) && distanceToPolygon(point, polygon) <= pad);
-const coveredByDol = point => coveredBy(point, dolBounds, 0.75);
-const sameRoad = (properties, other) => (properties.name && properties.name === other.name)
-  || (properties.en && properties.en === other.en);
-const dolRoads = dolBounds.filter(({ kind }) => kind === 1);
-const namedSegments = roadSegments([...bmaRoads, ...osmRoads].filter(({ properties }) => properties.name || properties.en));
-function followsPublicRoad(line) {
-  let parallel = 0;
-  for (const [a, b] of segments(line)) {
-    const direction = subtract(b, a);
-    const span = length(direction);
-    const count = Math.ceil(span / 3);
-    for (let i = 0; i < count; i++) {
-      const point = lerp(a, b, (i + 0.5) / count);
-      if (!coveredBy(point, dolRoads, 5)) continue;
-      if (namedSegments.some(road => overlaps([...point, ...point], road.box, 12)
-        && closest(point, road.a, road.b).dist <= 12
-        && Math.abs(dot(direction, subtract(road.b, road.a))) >= span * length(subtract(road.b, road.a)) * 0.9)) {
-        parallel += span / count;
+    function cutLines(rows) {
+      if (!keepBounds) return rows;
+      return rows.flatMap(row => {
+        const lines = row.lines.flatMap(line => clipLine(line, keepBounds));
+        return lines.length ? [{ ...row, lines }] : [];
+      });
+    }
+
+    const polygonCollection = rows => collection(cutPolygons(rows).map(({ polygons, properties }) => feature('MultiPolygon', geo(polygons), properties)));
+
+    function readBmaRoads(grid, layer) {
+      return grid.query(box).flatMap(({ row, parts, partBoxes }) => {
+        const p = row.properties;
+        const lines = [];
+        for (let i = 0; i < parts.length; i++) {
+          if (!overlaps(partBoxes[i], box)) continue;
+          for (const clipped of clipLine(parts[i].map(toMetres), studyBounds)) lines.push(clipped);
+        }
+        if (!lines.length) return [];
+        return [{ lines, properties: {
+          id: `bma:${layer}:${p.OBJECTID}`, layer, name: cleanText(p.ROAD_NAME), en: '',
+          width: validWidth(p.ROAD_WIDTH), surfaceWidth: validWidth(p.SURFACE_WIDTH),
+        } }];
+      });
+    }
+
+    async function readOsmRoads() {
+      const { tiles, z } = data.pmtiles;
+      const size = 2 ** z;
+      const tileX = x => Math.floor((x + 180) / 360 * size);
+      const tileY = y => Math.floor((1 - Math.asinh(Math.tan(y * Math.PI / 180)) / Math.PI) / 2 * size);
+      const [w, s, e, n] = box;
+      const roads = [];
+      for (let x = tileX(w); x <= tileX(e); x++) for (let y = tileY(n); y <= tileY(s); y++) {
+        const tile = await tiles.getZxy(z, x, y);
+        if (!tile) continue;
+        const layer = new VectorTile(new PbfReader(tile.data)).layers.roads;
+        if (!layer) continue;
+        const [west, north] = tileCorner(x, y, size);
+        const [east, south] = tileCorner(x + 1, y + 1, size);
+        const cornerA = toMetres([Math.max(w, west), Math.max(s, south)]);
+        const cornerB = toMetres([Math.min(e, east), Math.min(n, north)]);
+        for (let i = 0; i < layer.length; i++) {
+          const row = layer.feature(i);
+          const p = row.properties;
+          const highway = String(p.kind_detail ?? '');
+          if (!/^(primary|secondary|tertiary|unclassified|residential|living_street|service)$/.test(highway) ||
+            p.is_bridge || p.is_tunnel) continue;
+          const lines = lineParts(row.toGeoJSON(x, y, z).geometry)
+            .flatMap(line => clipLine(line.map(toMetres), [...cornerA, ...cornerB]));
+          if (!lines.length) continue;
+          const name = cleanText(p['name:th']) || cleanText(p.name);
+          const en = cleanText(p['name:en']);
+          const unnamedService = highway === 'service' && !name && !en;
+          roads.push({ lines, unnamedService, service: highway === 'service', properties: {
+            id: `osm:${row.id ?? `${x}:${y}:${i}`}`, layer: null,
+            name, en,
+            width: validWidth(Number(p.width)), surfaceWidth: null,
+          } });
+        }
+      }
+      return roads;
+    }
+
+    function inferEnglish(bmaRoads, osmRoads) {
+      const osmByName = new Map();
+      for (const row of osmRoads) {
+        if (row.properties.name && row.properties.en && !osmByName.has(row.properties.name)) {
+          osmByName.set(row.properties.name, row.properties.en);
+        }
+      }
+      const candGrid = makeMetricGrid(roadSegments(osmRoads.filter(road => road.properties.en)), 50);
+      for (const { lines, properties } of bmaRoads) {
+        const exact = osmByName.get(properties.name);
+        if (exact) { properties.en = exact; continue; }
+        const votes = new Map();
+        for (const [a, b] of lines.flatMap(line => [...segments(line)])) {
+          const edge = subtract(b, a);
+          const edgeLen = length(edge);
+          const mid = lerp(a, b, 0.5);
+          const midBox = [...mid, ...mid];
+          let best = 14;
+          let name;
+          for (const candidate of candGrid.queryPoint(mid, 14)) {
+            if (!overlaps(midBox, candidate.box, best)) continue;
+            const { dist, tangent } = closest(mid, candidate.a, candidate.b);
+            if (dist >= best || Math.abs(dot(edge, tangent)) < edgeLen * 0.88) continue;
+            best = dist;
+            name = candidate.properties.en;
+          }
+          if (name) votes.set(name, (votes.get(name) ?? 0) + edgeLen);
+        }
+        properties.en = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
       }
     }
-  }
-  return parallel > lineLength(line) / 2;
-}
-const buildings = await readBuildings();
-// Use the OSM line where an unmeasured BMA road traces the same street.
-const osmCuts = cuttableOsmRoads(osmRoads, [...osmRoads, ...bmaRoads], buildings);
-const namedOsmSegments = roadSegments(osmCuts.filter(({ properties }) => properties.name || properties.en));
-const mappedOsm = (properties, point, a, b) => {
-  const direction = subtract(b, a);
-  return namedOsmSegments.some(road => sameRoad(properties, road.properties)
-    && overlaps([...point, ...point], road.box, 7) && closest(point, road.a, road.b).dist <= 7
-    && Math.abs(dot(direction, subtract(road.b, road.a))) >= length(direction) * length(subtract(road.b, road.a)) * 0.9);
-};
-const bmaCuts = bmaRoads.map(row => ({ ...row, lines: row.lines.flatMap(line =>
-  uncoveredRuns(line, (point, a, b) => {
-    // A wide BMA corridor can include a canal between its carriageways.
-    const official = (row.properties.width ?? 0) >= 45 ? dolRoads : dolBounds;
-    return coveredBy(point, official, 0.75) || (!row.properties.width && mappedOsm(row.properties, point, a, b));
-  }, 0.1)),
-}));
-const roadBuffers = rows => rows.flatMap(({ lines, properties }) =>
-  lines.flatMap(line => buffered(line, properties.width ?? 4)));
-const bmaBuffers = roadBuffers(bmaCuts);
-const bmaCoverage = bmaBuffers.map(polygon => ({ polygon, box: bounds(polygon) }));
-const osmRemainder = osmCuts.map(row => ({ ...row, lines: row.lines.flatMap(line =>
-  uncoveredRuns(line, point => coveredByDol(point) || coveredBy(point, bmaCoverage), 0.1)),
-}));
-const fallback = [...bmaCuts, ...osmRemainder].filter(row => row.lines.length);
-const turnarounds = osmCuts.filter(row => row.unnamedService)
-  .flatMap(({ lines }) => lines.filter(line => turnaround(line, buildings)).map(line => [line]));
-const cuts = [
-  ...bmaBuffers,
-  ...roadBuffers(osmRemainder),
-  ...roadSeamCuts([...bmaCuts, ...osmCuts]),
-  ...turnarounds,
-];
-// polyclip-ts can fail on near-equal edges. Points rounded to 1 cm avoid most failures.
-// A failed union or difference is tried again at 5 cm, then 20 cm.
-function robustUnion(merged, items) {
-  for (const perMetre of SNAPS) {
-    try { return union(merged, ...items.map(snapTo(perMetre))); } catch { retries++; }
-  }
-  // Last resort: add the polygons one by one and skip the ones that fail.
-  for (const item of items) {
-    try { merged = union(merged, snapTo(20)(item)); } catch { retries += 100; }
-  }
-  return merged;
-}
-function dissolve(polygons) {
-  let merged = [];
-  for (let i = 0; i < polygons.length; i += 40) merged = robustUnion(merged, polygons.slice(i, i + 40));
-  return merged;
-}
-const dissolved = dissolve([...dol, ...cuts]);
-// The plain box is tried first only without a cell box, so the Silom output stays the same.
-let land;
-for (const box of [...(KEEP ? [] : [study]), ...SNAPS.map(perMetre => snapTo(perMetre)(study))]) {
-  try { land = difference(box, dissolved); break; } catch { retries += 1000; }
-}
-if (!land) throw new Error('difference failed at every snap step');
-const polygons = land.filter(polygon => polygonArea(polygon) >= 35).map(removeThinNotches)
-  .sort((a, b) => polygonArea(b) - polygonArea(a));
-// A block that touches the window edge may continue outside it. build-cells.mjs reads the edge flag.
-const touchesEdge = ([outer]) => outer.some(([x, y]) => [x - studyBounds[0], y - studyBounds[1], studyBounds[2] - x, studyBounds[3] - y]
-  .some(gap => Math.abs(gap) < 0.02));
-await save('blocks.geojson', collection(polygons.map((polygon, i) =>
-  feature('Polygon', geo([polygon])[0], KEEP ? { id: i + 1, edge: touchesEdge(polygon) } : { id: i + 1 }))));
-if (ONLY_BLOCKS) process.exit(0);
-const outlines = rows => cutLines(rows).map(({ lines, properties }) => feature('MultiLineString', lines.map(line => line.map(ll)), properties));
-await save('roads.geojson', collection([...outlines(bmaRoads), ...outlines(osmRoads)]));
-await save('fallback-roads.geojson', collection(outlines(fallback)));
-await save('stations.geojson', stationData(stations));
-const height = clipPolygons(ordinance.features, p => ({
-  code: p.BD_CODE, type: p.BD_TYPE, name: cleanText(p.BD_SHORTNAME || p.BD_FULLNAME),
-  site: cleanText(p.BD_SITE), gazette: cleanText(p.BD_DETAIL),
-  urls: [p.BD_URL1, p.BD_URL2, p.BD_URL3].map(cleanText).filter(url => /^https?:\/\//i.test(url)),
-}));
-await save('height-control.geojson', polygonCollection(height));
 
-const stub = {
-  meta: { area: 'Silom / Sala Daeng', bbox: CLICK_BOUNDS,
-    disclaimer: 'Reference only. The fallback contains sourced ratios and has no verified use conditions.',
-    sources: [
-      { id: 'plan-2556', title: 'Bangkok Comprehensive Plan 2556', url: 'https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf', localPath: null },
-      { id: 'plan-draft', title: 'Bangkok plan revision draft', url: 'https://plan4bangkok.com/process/', localPath: null },
-    ] },
-  buildingTypes: [{ id: 'condo', label: 'Condominium' }, { id: 'office', label: 'Office' }, { id: 'hotel', label: 'Hotel' }],
-  zones: {}, buildingControl: [], overlays: { stationRadiusM: 500, heightControl: [] },
-};
-for (const [i, plan] of ['2556', '2568-draft'].entries()) {
-  const clipped = clipPolygons(zones[i].features, p => ({
-    code: p.zone, subzone: p.subzone, layerFar: p.far_layer, layerOsr: p.osr_layer,
-  }));
-  await save(`zones-${plan}.geojson`, polygonCollection(clipped));
-  for (const code of new Set(clipped.map(row => row.properties.code))) {
-    // Z4's draft table has colours only. Leave draft ratios unknown until the rules file arrives.
-    const entry = plan === '2556' ? legalTable[code] : legalTable[plan][code];
-    const source = { id: plan === '2556' ? 'plan-2556' : 'plan-draft', clause: entry?.clause ?? '', page: entry?.page ?? null };
-    stub.zones[`${plan}:${code}`] = {
-      plan, code, category: entry?.category ?? '', far: entry?.far ?? null, osr: entry?.osr ?? null,
-      source, subzones: {}, bonuses: [], notes: [],
-      uses: stub.buildingTypes.map(({ id }) => ({ buildingType: id, status: 'unknown', conditions: [], source, verified: false })),
+    if (out) await mkdir(out, { recursive: true });
+
+    const publicWays = clipPolygonsGrid(data.waysGrid,
+      p => ({ id: p.OBJECTID, kind: Number(p.PBW_TYPE), name: cleanText(p.PBW_NAME) }));
+    await save('public-ways.geojson', polygonCollection(publicWays));
+
+    const bmaRoads = [...readBmaRoads(data.road0Grid, 0), ...readBmaRoads(data.road1Grid, 1)];
+    const osmRoads = await readOsmRoads();
+    inferEnglish(bmaRoads, osmRoads);
+
+    const dol = publicWays.flatMap(row => row.polygons);
+    const dolBounds = publicWays.flatMap(({ polygons, properties }) => polygons.map(polygon =>
+      ({ polygon, box: bounds(polygon), kind: properties.kind })));
+    const dolGrid = makeMetricGrid(dolBounds, 50);
+    const dolRoadsGrid = makeMetricGrid(dolBounds.filter(({ kind }) => kind === 1), 50);
+    const coveredByGrid = (point, grid, pad = 0) => {
+      const pbox = [point[0], point[1], point[0], point[1]];
+      for (const { polygon, box: itemBox } of grid.queryPoint(point, pad)) {
+        if (overlaps(pbox, itemBox, pad) && distanceToPolygon(point, polygon) <= pad) return true;
+      }
+      return false;
     };
+    const coveredByDol = point => coveredByGrid(point, dolGrid, 0.75);
+    const sameRoad = (properties, other) => (properties.name && properties.name === other.name)
+      || (properties.en && properties.en === other.en);
+    const namedSegGrid = makeMetricGrid(
+      roadSegments([...bmaRoads, ...osmRoads].filter(({ properties }) => properties.name || properties.en)),
+      50,
+    );
+
+    function followsPublicRoad(line) {
+      let parallel = 0;
+      for (const [a, b] of segments(line)) {
+        const direction = subtract(b, a);
+        const span = length(direction);
+        const count = Math.ceil(span / 3);
+        for (let i = 0; i < count; i++) {
+          const point = lerp(a, b, (i + 0.5) / count);
+          if (!coveredByGrid(point, dolRoadsGrid, 5)) continue;
+          const pbox = [point[0], point[1], point[0], point[1]];
+          for (const road of namedSegGrid.queryPoint(point, 12)) {
+            if (!overlaps(pbox, road.box, 12)) continue;
+            if (closest(point, road.a, road.b).dist <= 12
+              && Math.abs(dot(direction, subtract(road.b, road.a))) >= span * length(subtract(road.b, road.a)) * 0.9) {
+              parallel += span / count;
+              break;
+            }
+          }
+        }
+      }
+      return parallel > lineLength(line) / 2;
+    }
+
+    const buildings = await readBuildings(box, data.pmtiles);
+    const buildingsGrid = makeMetricGrid(buildings, 50);
+
+    function turnaround(line) {
+      const a = polygonArea([line]);
+      if (!closedLoop(line) || a < 80 || a > 400) return false;
+      const lbox = bounds([line]);
+      return !buildingsGrid.queryBox(lbox).some(building => overlaps(lbox, building.box) && contains(building.point, [line]));
+    }
+
+    function crossesBuilding(line) {
+      const lbox = bounds([line]);
+      const nearby = buildingsGrid.queryBox(lbox).filter(building => building.area >= 40 && overlaps(lbox, building.box));
+      if (!nearby.length) return false;
+      const points = [...segments(line)].flatMap(([a, b]) => {
+        const count = Math.ceil(length(subtract(b, a)) / 2);
+        return Array.from({ length: count }, (_, i) => lerp(a, b, (i + 0.5) / count));
+      });
+      return nearby.some(building => building.rings.some(ring => points.filter(point =>
+        contains(point, [ring]) && distanceToLine(point, ring) > 1,
+      ).length >= 3));
+    }
+
+    function cuttableOsmRoads(osmRows, network) {
+      const driveways = new Set(osmRows.filter(row => row.unnamedService).flatMap(({ lines }) =>
+        lines.filter(line => closedLoop(line) && lineLength(line) < 60 && !turnaround(line))));
+      const links = network.flatMap(({ lines, properties }) => lines.filter(line => !driveways.has(line)).flatMap(line =>
+        [...segments(line)].map(([a, b]) => ({ a, b, line, properties, box: bounds([[a, b]]) }))));
+      const linksGrid = makeMetricGrid(links, 50);
+      return osmRows.map(row => ({ ...row, lines: row.lines.filter(line => {
+        if (driveways.has(line)) return false;
+        const ends = [line[0], line.at(-1)];
+        if (row.unnamedService && turnaround(line)) return true;
+        const connections = ends.map(point => {
+          const pbox = [point[0], point[1], point[0], point[1]];
+          return linksGrid.queryPoint(point, 1.5).filter(link => link.line !== line
+            && overlaps(pbox, link.box, 1.5) && closest(point, link.a, link.b).dist <= 1.5);
+        });
+        const attached = connections.map((conns, i) => conns.length > 0
+          || studyBounds.some((edge, j) => Math.abs(edge - ends[i][j % 2]) < 0.02));
+        const span = lineLength(line);
+        const named = row.properties.name || row.properties.en;
+        const deadEnd = attached.indexOf(false);
+        if (deadEnd >= 0 && row.service && span < 70) {
+          const tip = ends[deadEnd];
+          const tbox = [tip[0], tip[1], tip[0], tip[1]];
+          const servesBuilding = buildingsGrid.queryPoint(tip, 16).some(building => building.area >= 20
+            && overlaps(tbox, building.box, 16));
+          const sameNameBranch = named && connections[1 - deadEnd].some(link => sameRoad(row.properties, link.properties));
+          if (!servesBuilding && (sameNameBranch || !named)) return false;
+        }
+        if (row.unnamedService && (crossesBuilding(line) || followsPublicRoad(line))) return false;
+        if (named || span >= 30) return true;
+        return !closedLoop(line) && attached.every(Boolean);
+      }) }));
+    }
+
+    const osmCuts = cuttableOsmRoads(osmRoads, [...osmRoads, ...bmaRoads]);
+    const namedOsmGrid = makeMetricGrid(
+      roadSegments(osmCuts.filter(({ properties }) => properties.name || properties.en)),
+      50,
+    );
+    const mappedOsm = (properties, point, a, b) => {
+      const direction = subtract(b, a);
+      const dirLen = length(direction);
+      const pbox = [point[0], point[1], point[0], point[1]];
+      for (const road of namedOsmGrid.queryPoint(point, 7)) {
+        if (sameRoad(properties, road.properties) && overlaps(pbox, road.box, 7)
+          && closest(point, road.a, road.b).dist <= 7
+          && Math.abs(dot(direction, subtract(road.b, road.a))) >= dirLen * length(subtract(road.b, road.a)) * 0.9) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const bmaCuts = bmaRoads.map(row => ({ ...row, lines: row.lines.flatMap(line =>
+      uncoveredRuns(line, (point, a, b) => {
+        const officialGrid = (row.properties.width ?? 0) >= 45 ? dolRoadsGrid : dolGrid;
+        return coveredByGrid(point, officialGrid, 0.75) || (!row.properties.width && mappedOsm(row.properties, point, a, b));
+      }, 0.1)),
+    }));
+    const roadBuffers = rows => rows.flatMap(({ lines, properties }) =>
+      lines.flatMap(line => buffered(line, properties.width ?? 4)));
+    const bmaBuffers = roadBuffers(bmaCuts);
+    const bmaCoverageGrid = makeMetricGrid(bmaBuffers.map(polygon => ({ polygon, box: bounds(polygon) })), 50);
+    const osmRemainder = osmCuts.map(row => ({ ...row, lines: row.lines.flatMap(line =>
+      uncoveredRuns(line, point => coveredByDol(point) || coveredByGrid(point, bmaCoverageGrid), 0.1)),
+    }));
+    const fallback = [...bmaCuts, ...osmRemainder].filter(row => row.lines.length);
+    const turnarounds = osmCuts.filter(row => row.unnamedService)
+      .flatMap(({ lines }) => lines.filter(line => turnaround(line)).map(line => [line]));
+    const cuts = [
+      ...bmaBuffers,
+      ...roadBuffers(osmRemainder),
+      ...roadSeamCuts([...bmaCuts, ...osmCuts]),
+      ...turnarounds,
+    ];
+
+    // polyclip-ts can fail on near-equal edges. Points rounded to 1 cm avoid most failures.
+    // A failed union or difference is tried again at 5 cm, then 20 cm.
+    function robustUnion(merged, items) {
+      for (const perMetre of SNAPS) {
+        try { return union(merged, ...items.map(snapTo(perMetre))); } catch { retries++; }
+      }
+      for (const item of items) {
+        try { merged = union(merged, snapTo(20)(item)); } catch { retries += 100; }
+      }
+      return merged;
+    }
+
+    // Divide-and-conquer pairwise merge (O(N log N) instead of O(N^2) linear accumulation).
+    function dissolve(polygons) {
+      if (!polygons.length) return [];
+      const sorted = polygons.map(p => ({ p, x: bounds(p)[0] })).sort((a, b) => a.x - b.x);
+      let groups = [];
+      for (let i = 0; i < sorted.length; i += 24) {
+        groups.push(robustUnion([], sorted.slice(i, i + 24).map(item => item.p)));
+      }
+      while (groups.length > 1) {
+        const next = [];
+        for (let i = 0; i < groups.length; i += 2) {
+          next.push(i + 1 < groups.length ? robustUnion(groups[i], groups[i + 1]) : groups[i]);
+        }
+        groups = next;
+      }
+      return groups[0];
+    }
+
+    const dissolved = dissolve([...dol, ...cuts]);
+    let land;
+    for (const boxShape of [...(keep ? [] : [study]), ...SNAPS.map(perMetre => snapTo(perMetre)(study))]) {
+      try { land = difference(boxShape, dissolved); break; } catch { retries += 1000; }
+    }
+    if (!land) throw new Error('difference failed at every snap step');
+    const polygons = land.filter(polygon => polygonArea(polygon) >= 35).map(removeThinNotches)
+      .sort((a, b) => polygonArea(b) - polygonArea(a));
+    const touchesEdge = ([outer]) => outer.some(([x, y]) => [x - studyBounds[0], y - studyBounds[1], studyBounds[2] - x, studyBounds[3] - y]
+      .some(gap => Math.abs(gap) < 0.02));
+    const blockFeatures = polygons.map((polygon, i) =>
+      feature('Polygon', geo([polygon])[0], keep ? { id: i + 1, edge: touchesEdge(polygon) } : { id: i + 1 }));
+    await save('blocks.geojson', collection(blockFeatures));
+    if (onlyBlocks) return { blockFeatures, retries };
+
+    if (writeSites) {
+      const keepFilter = point => !keep || inBounds(point, keep);
+      const sites = buildings.filter(building => building.area >= MIN_AREA_M2)
+        .map(({ point }) => toLngLat(point).map(value => Number(value.toFixed(7)))).filter(keepFilter);
+      await save('building-sites.geojson', collection([
+        feature('MultiPoint', sites, { minAreaM2: MIN_AREA_M2, source: 'bma.pmtiles buildings layer' }),
+      ]));
+    }
+
+    const outlines = rows => cutLines(rows).map(({ lines, properties }) => feature('MultiLineString', lines.map(line => line.map(ll)), properties));
+    await save('roads.geojson', collection([...outlines(bmaRoads), ...outlines(osmRoads)]));
+    await save('fallback-roads.geojson', collection(outlines(fallback)));
+
+    function stationData(stations) {
+      const platforms = stations.features.filter(row => row.properties.kind === 'platform');
+      const mapped = new Set(platforms.flatMap(({ properties: p }) => p.lines.map(line => `${p.stationId}/${line}`)));
+      return collection(stations.features.flatMap(({ geometry, properties: p }) => {
+        const lines = p.kind === 'platform' ? p.lines : p.lines.filter(line => !mapped.has(`${p.stationId}/${line}`));
+        const point = toMetres(geometry.coordinates);
+        if (!lines.length || !overlaps([...point, ...point], studyBounds, 1500)) return [];
+        const shape = p.footprint ?? geometry;
+        return [feature(shape.type, shape.coordinates, { name: p.name, lines, kind: p.kind === 'platform' ? 'platform' : 'station point' })];
+      }));
+    }
+
+    await save('stations.geojson', stationData(data.stations));
+    const height = clipPolygonsGrid(data.ordinanceGrid, p => ({
+      code: p.BD_CODE, type: p.BD_TYPE, name: cleanText(p.BD_SHORTNAME || p.BD_FULLNAME),
+      site: cleanText(p.BD_SITE), gazette: cleanText(p.BD_DETAIL),
+      urls: [p.BD_URL1, p.BD_URL2, p.BD_URL3].map(cleanText).filter(url => /^https?:\/\//i.test(url)),
+    }));
+    await save('height-control.geojson', polygonCollection(height));
+
+    const stub = {
+      meta: { area: 'Silom / Sala Daeng', bbox: CLICK_BOUNDS,
+        disclaimer: 'Reference only. The fallback contains sourced ratios and has no verified use conditions.',
+        sources: [
+          { id: 'plan-2556', title: 'Bangkok Comprehensive Plan 2556', url: 'https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf', localPath: null },
+          { id: 'plan-draft', title: 'Bangkok plan revision draft', url: 'https://plan4bangkok.com/process/', localPath: null },
+        ] },
+      buildingTypes: [{ id: 'condo', label: 'Condominium' }, { id: 'office', label: 'Office' }, { id: 'hotel', label: 'Hotel' }],
+      zones: {}, buildingControl: [], overlays: { stationRadiusM: 500, heightControl: [] },
+    };
+    for (const [i, plan] of ['2556', '2568-draft'].entries()) {
+      const clipped = clipPolygonsGrid(data.zoneGrids[i], p => ({
+        code: p.zone, subzone: p.subzone, layerFar: p.far_layer, layerOsr: p.osr_layer,
+      }));
+      await save(`zones-${plan}.geojson`, polygonCollection(clipped));
+      for (const code of new Set(clipped.map(row => row.properties.code))) {
+        const entry = plan === '2556' ? data.legalTable[code] : data.legalTable[plan][code];
+        const source = { id: plan === '2556' ? 'plan-2556' : 'plan-draft', clause: entry?.clause ?? '', page: entry?.page ?? null };
+        stub.zones[`${plan}:${code}`] = {
+          plan, code, category: entry?.category ?? '', far: entry?.far ?? null, osr: entry?.osr ?? null,
+          source, subzones: {}, bonuses: [], notes: [],
+          uses: stub.buildingTypes.map(({ id }) => ({ buildingType: id, status: 'unknown', conditions: [], source, verified: false })),
+        };
+      }
+    }
+    await save('rules-silom.stub.json', stub);
+    const sizes = polygons.map(polygonArea).sort((a, b) => a - b);
+    const percentile = p => Math.round(sizes[Math.round(p * (sizes.length - 1))]);
+    console.log(JSON.stringify({
+      bbox: box, retries, clickBox: CLICK_BOUNDS, blocks: sizes.length, min: percentile(0), p10: percentile(0.1), p25: percentile(0.25),
+      p50: percentile(0.5), p75: percentile(0.75), p90: percentile(0.9), max: percentile(1),
+      bins: [0, 10, 100, 1000, 10000, 100000].map((lo, i, limits) => sizes.filter(size => size >= lo && size < (limits[i + 1] ?? Infinity)).length),
+      landM2: Math.round(area(polygons)), dolPolygons: dol.length, bmaRoads: bmaRoads.length,
+      osmRoads: osmRoads.length, fallbackRoads: fallback.length, unnamedServiceRoads: fallback.filter(row => row.unnamedService).length,
+    }));
+    return { blockFeatures, retries };
+  } finally {
+    if (ownedShared) await data.close();
   }
 }
-await save('rules-silom.stub.json', stub);
-const sizes = polygons.map(polygonArea).sort((a, b) => a - b);
-const percentile = p => Math.round(sizes[Math.round(p * (sizes.length - 1))]);
-console.log(JSON.stringify({
-  bbox: BOX, retries, clickBox: CLICK_BOUNDS, blocks: sizes.length, min: percentile(0), p10: percentile(0.1), p25: percentile(0.25),
-  p50: percentile(0.5), p75: percentile(0.75), p90: percentile(0.9), max: percentile(1),
-  bins: [0, 10, 100, 1000, 10000, 100000].map((lo, i, limits) => sizes.filter(size => size >= lo && size < (limits[i + 1] ?? Infinity)).length),
-  landM2: Math.round(area(polygons)), dolPolygons: dol.length, bmaRoads: bmaRoads.length,
-  osmRoads: osmRoads.length, fallbackRoads: fallback.length, unnamedServiceRoads: fallback.filter(row => row.unnamedService).length,
-}));
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await buildPlotData({
+    box: BOX,
+    keep: KEEP,
+    out: OUT,
+    onlyBlocks: Boolean(process.env.PLOT_ONLY_BLOCKS),
+    writeSites: false,
+    logGzip: true,
+  });
+}

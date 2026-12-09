@@ -1,14 +1,17 @@
 // Builds lots per 0.01 degree cell, after build-cells.mjs. Each cell builds lots only for its own blocks.
 // Output: app/build/cells/<key>/lots.json and lots-done.json (the resume marker).
-// Usage: node scripts/build-cell-lots.mjs [--jobs 8] [--force] [--only key,key]
+// Usage: node scripts/build-cell-lots.mjs [--mask boundary.geojson] [--jobs 8] [--force] [--only key,key]
+// --mask takes only the cells that overlap the boundary file, in rings outward from the inner box.
 // Then run merge-cells.mjs.
 import { spawn } from 'node:child_process';
 import { closeSync, existsSync, openSync } from 'node:fs';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { maskCells } from './cell-mask.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback;
+const MASK = flag('--mask', '');
 const JOBS = Number(flag('--jobs', 8));
 const FORCE = args.includes('--force');
 const ONLY = flag('--only', '').split(',').filter(Boolean);
@@ -51,9 +54,13 @@ async function buildCell(key) {
 }
 
 const t0 = Date.now();
-const queue = (await readdir(ROOT, { withFileTypes: true }))
+let queue = (await readdir(ROOT, { withFileTypes: true }))
   .filter(row => row.isDirectory() && existsSync(`${ROOT}${row.name}/done.json`) && (!ONLY.length || ONLY.includes(row.name)))
   .map(row => row.name).sort();
+if (MASK) {
+  const order = new Map(maskCells(MASK).map(({ key }, i) => [key, i]));
+  queue = queue.filter(key => order.has(key)).sort((a, b) => order.get(a) - order.get(b));
+}
 const total = queue.length;
 const results = [];
 await Promise.all(Array.from({ length: JOBS }, async () => {
