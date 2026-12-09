@@ -33,12 +33,13 @@ export type PlotFiles = {
   stations: FeatureCollection<Point | LineGeometry | PolygonGeometry, StationProperties>;
   sites: FeatureCollection<MultiPoint>;
   lots: { lots: [number, number[][][], 1?][] };
+  parcels: [number, number[][][]][];
 };
 
 // One cell file (scripts/pack-cells.mjs, read by decodeCell): the layers cut to the cell, without the FeatureCollection wrapper.
 type CellLayer = 'blocks' | 'roads' | 'fallback' | 'publicWays' | 'zones2556' | 'zonesDraft' | 'height' | 'stations';
 type Pieces<K extends CellLayer> = Omit<PlotFiles[K]['features'][number], 'type'>[];
-export type CellCore = { [K in CellLayer]: Pieces<K> } & { sites: XY[] };
+export type CellCore = { [K in CellLayer]: Pieces<K> } & { sites: XY[]; parcels: PlotFiles['parcels'] };
 export type CellLots = PlotFiles['lots'];
 
 const metricRing = (ring: number[][]) => ring.map(point => toMetres(point as XY));
@@ -101,6 +102,10 @@ export function makePlotData(files: PlotFiles, area: Bounds) {
       return { ring, shape, id: properties.id, box: bounds(shape) };
     }),
     lots: lotsByBlock(files.lots),
+    parcels: files.parcels.flatMap(([id, pieces]) => pieces.map(piece => {
+      const shape = piece.map(decodeRing);
+      return { id, shape, box: bounds(shape) };
+    })),
     sites: files.sites.features.flatMap(({ geometry }) => geometry.coordinates.map(point => toMetres(point as XY))),
     roads: roadLines(files.roads, englishNames),
     fallback: roadLines(files.fallback, englishNames),
@@ -151,6 +156,8 @@ export function mergeCells(cells: CellCore[], lots: CellLots[]): PlotFiles {
     stations: collection([...new Map(all('stations').map(station => [JSON.stringify(station), station])).values()]),
     sites: collection([{ type: 'Feature', geometry: { type: 'MultiPoint', coordinates: cells.flatMap(cell => cell.sites) }, properties: {} }]),
     lots: { lots: lots.flatMap(file => file.lots) },
+    // Parcel geometry is complete in every cell it touches, so keep one copy per id.
+    parcels: [...new Map(cells.flatMap(cell => cell.parcels).map(parcel => [parcel[0], parcel])).values()],
   };
 }
 
@@ -280,24 +287,32 @@ export function decodeCell(buffer: ArrayBuffer | Uint8Array, key: string): [Cell
   // Lots: block id, then 2 × pieces + parcel flag. A ring is the point count and then its steps, in the layout decodeRing reads.
   let blockId = 0;
   let [lx, ly] = [0, 0];
+  const readPieces = (count: number) => Array.from({ length: count }, () => repeat(() => {
+    const flat: number[] = [];
+    for (let i = reader.uint(); i > 0; i--) {
+      if (flat.length) flat.push(reader.int(), reader.int());
+      else {
+        const [dx, dy] = [reader.int(), reader.int()];
+        flat.push(lx + dx, ly + dy);
+        [lx, ly] = [lx + dx, ly + dy];
+      }
+    }
+    return flat;
+  }));
   const lots = repeat(() => {
     blockId += reader.int();
     const header = reader.uint();
-    const pieces = Array.from({ length: Math.floor(header / 2) }, () => repeat(() => {
-      const flat: number[] = [];
-      for (let i = reader.uint(); i > 0; i--) {
-        if (flat.length) flat.push(reader.int(), reader.int());
-        else {
-          const [dx, dy] = [reader.int(), reader.int()];
-          flat.push(lx + dx, ly + dy);
-          [lx, ly] = [lx + dx, ly + dy];
-        }
-      }
-      return flat;
-    }));
+    const pieces = readPieces(Math.floor(header / 2));
     return (header % 2 ? [blockId, pieces, 1] : [blockId, pieces]) as CellLots['lots'][number];
   });
-  return [{ blocks, roads, fallback, publicWays, zones2556, zonesDraft, height, stations, sites } as unknown as CellCore, { lots }];
+  // Older cells end after the lots layer. New cells append complete deed parcels.
+  let parcelId = 0;
+  [lx, ly] = [0, 0];
+  const parcels: PlotFiles['parcels'] = reader.at < reader.bytes.length ? repeat(() => {
+    parcelId += reader.int();
+    return [parcelId, readPieces(reader.uint())];
+  }) : [];
+  return [{ blocks, roads, fallback, publicWays, zones2556, zonesDraft, height, stations, sites, parcels } as unknown as CellCore, { lots }];
 }
 
 async function getResponse(name: string) {

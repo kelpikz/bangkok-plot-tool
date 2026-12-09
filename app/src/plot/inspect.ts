@@ -75,17 +75,18 @@ function tidy(ring: XY[]): XY[] {
 }
 
 /**
- * Estimate the plot under a click. Small blocks are returned whole. A larger block uses the
- * prebuilt lots (scripts/build-lots.mjs): BMA land-ownership outlines where they fit, and
- * lots whose lines follow the building outlines elsewhere. A block
- * with no prebuilt lots is split into Voronoi cells around its building centres.
+ * Find a deed parcel under the click, or estimate the plot from blocks and lots.
+ * Small blocks are returned whole. Larger blocks use prebuilt ownership outlines
+ * or estimated lots, and fall back to cells around building centres.
  */
 export function estimatePlot(point: XY, data: PlotData): { ring: Polygon; kind: 'block' | 'lot' | 'parcel' } | undefined {
+  const click = toMetres(point);
+  const parcel = data.parcels.find(row => inBounds(click, row.box) && contains(click, row.shape));
+  if (parcel) return { ring: parcel.shape.map(ring => ring.map(toLngLat)), kind: 'parcel' };
   const block = pickBlock(point, data);
   if (!block) return undefined;
   const whole = { ring: block.ring, kind: 'block' as const };
   if (polygonArea(block.shape) <= LOT_SPLIT_M2) return whole;
-  const click = toMetres(point);
   const lots = data.lots.get(block.id);
   if (lots?.length) {
     const hit = lots.find(lot => inBounds(click, lot.box) && contains(click, lot.shape))

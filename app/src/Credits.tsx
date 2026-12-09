@@ -19,6 +19,7 @@ export function Credits() {
         (<a href="https://www.geoboundaries.org/">geoBoundaries</a>).
       </div>
       <div>Land-ownership outlines: BMA CPUD (CITY_DATA).</div>
+      <div>Parcel data: Bangkok Metropolitan Administration (BMA).</div>
     </aside>
   );
 }
