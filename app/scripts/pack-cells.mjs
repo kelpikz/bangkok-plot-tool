@@ -16,12 +16,14 @@
 // A closed ring leaves out its last point. Lots are rings in decimetres of the metre plane (see build-lots.mjs).
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { GRID_X, GRID_Y } from '../src/plot/data.ts';
 import { toMetres } from '../src/plot/geometry.ts';
 
-const cellsDir = fileURLToPath(new URL('../build/cells/', import.meta.url));
+// PACK_CELLS_DIR=<dir> reads the cells from another folder (default: app/build/cells).
+const cellsDir = process.env.PACK_CELLS_DIR ? `${resolve(process.env.PACK_CELLS_DIR)}/` : fileURLToPath(new URL('../build/cells/', import.meta.url));
 const outDir = process.argv[2] ?? fileURLToPath(new URL('../public/plot/cells/', import.meta.url));
 const keys = (await readdir(cellsDir, { withFileTypes: true }))
   .filter(row => row.isDirectory() && existsSync(`${cellsDir}${row.name}/done.json`) && existsSync(`${cellsDir}${row.name}/lots-done.json`))
