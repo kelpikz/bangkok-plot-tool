@@ -349,6 +349,7 @@ export async function buildPlotData({
       const tileY = y => Math.floor((1 - Math.asinh(Math.tan(y * Math.PI / 180)) / Math.PI) / 2 * size);
       const [w, s, e, n] = box;
       const roads = [];
+      const highwayCorridors = [];
       for (let x = tileX(w); x <= tileX(e); x++) for (let y = tileY(n); y <= tileY(s); y++) {
         const tile = await tiles.getZxy(z, x, y);
         if (!tile) continue;
@@ -362,6 +363,17 @@ export async function buildPlotData({
           const row = layer.feature(i);
           const p = row.properties;
           const highway = String(p.kind_detail ?? '');
+          // Expressways (including elevated bridges, excluding underground tunnels) are cut out of buildable
+          // blocks, but kept out of roads.geojson because they do not provide legal road frontage.
+          if (!p.is_tunnel && (p.kind === 'highway' || /^(motorway|motorway_link|trunk|trunk_link)$/.test(highway))) {
+            const lines = lineParts(row.toGeoJSON(x, y, z).geometry)
+              .flatMap(line => clipLine(line.map(toMetres), [...cornerA, ...cornerB]));
+            if (lines.length) {
+              const width = highway.endsWith('_link') || p.is_link ? 9 : 14;
+              highwayCorridors.push({ lines, properties: { width } });
+            }
+            continue;
+          }
           if (!/^(primary|secondary|tertiary|unclassified|residential|living_street|service)$/.test(highway) ||
             p.is_bridge || p.is_tunnel) continue;
           const lines = lineParts(row.toGeoJSON(x, y, z).geometry)
@@ -377,7 +389,7 @@ export async function buildPlotData({
           } });
         }
       }
-      return roads;
+      return { roads, highwayCorridors };
     }
 
     function inferEnglish(bmaRoads, osmRoads) {
@@ -419,7 +431,7 @@ export async function buildPlotData({
     await save('public-ways.geojson', polygonCollection(publicWays));
 
     const bmaRoads = [...readBmaRoads(data.road0Grid, 0), ...readBmaRoads(data.road1Grid, 1)];
-    const osmRoads = await readOsmRoads();
+    const { roads: osmRoads, highwayCorridors } = await readOsmRoads();
     inferEnglish(bmaRoads, osmRoads);
 
     const dol = publicWays.flatMap(row => row.polygons);
@@ -560,6 +572,7 @@ export async function buildPlotData({
     const cuts = [
       ...bmaBuffers,
       ...roadBuffers(osmRemainder),
+      ...roadBuffers(highwayCorridors),
       ...roadSeamCuts([...bmaCuts, ...osmCuts]),
       ...turnarounds,
     ];

@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plot inspector | Decision-first prototype</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      color: var(--foreground, #172e26);
+      font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent, #12a082);
+      outline-offset: 2px;
+    }
+    svg { display: block; flex: none; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+      gap: 32px;
+      width: 100%;
+      max-width: 728px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    .inspector { min-width: 0; }
+    .plot-header { padding: 4px 0 16px; }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--muted-foreground, #4d6259);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .plot-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 21px; line-height: 1.2; letter-spacing: -.035em; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .tag-neutral { background: var(--muted, #f2f6f3); color: var(--muted-foreground, #4d6259); }
+    .plot-location { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: var(--muted-foreground, #4d6259); }
+    .plot-location strong { color: var(--foreground, #172e26); font-weight: 700; }
+    .utility-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .utility, .chip, .small-button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+      border: 1px solid var(--border, #d6e0d9);
+      border-radius: 7px;
+      background: var(--card, #ffffff);
+      color: var(--foreground, #172e26);
+      font-size: 11px;
+      font-weight: 650;
+      padding: 5px 9px;
+    }
+    .utility:hover, .chip:hover, .small-button:hover { background: var(--muted, #f2f6f3); }
+    .utility[aria-pressed="true"], .chip[aria-pressed="true"] {
+      border-color: var(--primary, #12624f);
+      background: var(--accent-surface, #e8f3ee);
+      color: var(--primary, #12624f);
+    }
+    .feedback {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--muted, #f2f6f3);
+      color: var(--muted-foreground, #4d6259);
+      font-size: 11px;
+    }
+    [hidden] { display: none !important; }
+    .hero {
+      overflow: hidden;
+      border: 1px solid var(--border, #d6e0d9);
+      border-radius: var(--radius, 10px);
+      background: var(--card, #ffffff);
+    }
+    .hero-top { padding: 17px 17px 0; }
+    .hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .hero h2 { font-size: 16px; line-height: 1.25; letter-spacing: -.025em; }
+    .plan-label { color: var(--muted-foreground, #4d6259); font-size: 10px; white-space: nowrap; }
+    .field-label { display: block; margin: 13px 0 6px; font-size: 11px; font-weight: 700; }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 7px;
+      height: 7px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      content: "";
+      pointer-events: none;
+      transform: rotate(45deg);
+    }
+    select, .number-field {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--border, #d6e0d9);
+      border-radius: 7px;
+      background: var(--card, #ffffff);
+      color: var(--foreground, #172e26);
+    }
+    select { appearance: none; padding: 8px 34px 8px 11px; font-weight: 650; }
+    .verdict {
+      display: flex;
+      gap: 9px;
+      margin-top: 12px;
+      padding: 10px 11px;
+      border-radius: 7px;
+      background: var(--accent-surface, #e8f3ee);
+      color: var(--success, #12624f);
+    }
+    .verdict.conditional { background: var(--warning-surface, #fff1dc); color: var(--warning, #8a5310); }
+    .verdict.prohibited { background: var(--destructive-surface, #f8ddd9); color: var(--destructive, #8f2a20); }
+    .verdict-icon {
+      display: grid;
+      flex: 0 0 19px;
+      width: 19px;
+      height: 19px;
+      place-items: center;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .verdict strong { display: block; font-size: 12px; line-height: 1.3; }
+    .verdict p { margin-top: 3px; font-size: 11px; line-height: 1.4; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 15px 0 0; padding: 0 17px 16px; }
+    .metric { min-width: 0; padding-right: 8px; }
+    .metric + .metric { border-left: 1px solid var(--border, #d6e0d9); padding-left: 10px; }
+    .metric dt { min-height: 29px; color: var(--muted-foreground, #4d6259); font-size: 10px; font-weight: 650; line-height: 1.3; }
+    .metric dd { margin: 3px 0 0; }
+    .metric .value { color: var(--foreground, #172e26); font-size: 16px; font-weight: 750; letter-spacing: -.04em; line-height: 1.2; white-space: nowrap; }
+    .metric .unit { font-size: 11px; letter-spacing: 0; }
+    .metric .sub { color: var(--muted-foreground, #4d6259); font-size: 10px; line-height: 1.35; }
+    .road-card {
+      margin-top: 10px;
+      padding: 13px 14px;
+      border: 1px solid var(--warning, #8a5310);
+      border-radius: var(--radius, 10px);
+      background: var(--warning-surface, #fff1dc);
+    }
+    .road-card.resolved { border-color: var(--success, #12624f); background: var(--accent-surface, #e8f3ee); }
+    .road-head { display: flex; align-items: center; gap: 7px; color: var(--warning, #8a5310); }
+    .resolved .road-head { color: var(--success, #12624f); }
+    .road-head strong { font-size: 12px; }
+    .road-card p { margin: 5px 0 9px; font-size: 11px; line-height: 1.45; }
+    .road-controls { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; }
+    .road-input { width: 112px; }
+    .road-input label { display: block; margin-bottom: 4px; font-size: 10px; font-weight: 750; }
+    .input-wrap { position: relative; }
+    .number-field { min-height: 32px; padding: 5px 28px 5px 9px; font-weight: 700; }
+    .input-unit { position: absolute; right: 10px; top: 7px; color: var(--muted-foreground, #4d6259); font-size: 11px; }
+    input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+    .presets { display: flex; gap: 5px; flex-wrap: wrap; }
+    .chip { min-height: 32px; padding: 5px 8px; }
+    .reset { border: 0; background: none; color: var(--primary, #12624f); font-size: 10px; font-weight: 750; text-decoration: underline; padding: 7px 2px; }
+    .road-card .input-error { margin: 6px 0 0; color: var(--destructive, #8f2a20); font-weight: 650; }
+    .sections { margin-top: 17px; border-top: 1px solid var(--border, #d6e0d9); }
+    details.section { border-bottom: 1px solid var(--border, #d6e0d9); }
+    summary { cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    .section > summary { display: flex; align-items: center; gap: 10px; padding: 14px 0; }
+    .section-index {
+      display: grid;
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--accent-surface, #e8f3ee);
+      color: var(--primary, #12624f);
+      font-family: var(--font-mono, ui-monospace, monospace);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .section-heading { flex: 1; min-width: 0; }
+    .section-heading strong { display: block; font-size: 13px; line-height: 1.25; }
+    .section-heading small { display: block; margin-top: 3px; color: var(--muted-foreground, #4d6259); font-size: 10px; }
+    .chevron { width: 8px; height: 8px; margin-right: 4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+    details[open] > summary .chevron { transform: rotate(225deg); }
+    .section-body { padding: 0 0 16px; }
+    .sim-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sim-head label { font-weight: 700; }
+    .floor-display { font-size: 12px; font-weight: 750; }
+    .floor-display strong { color: var(--primary, #12624f); font-size: 20px; letter-spacing: -.04em; }
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 5px;
+      margin: 14px 0 8px;
+      border-radius: 9px;
+      appearance: none;
+      background: linear-gradient(to right, var(--primary, #12624f) 0%, var(--primary, #12624f) var(--range-progress, 21%), var(--border, #d6e0d9) var(--range-progress, 21%), var(--border, #d6e0d9) 100%);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb { width: 16px; height: 16px; border: 3px solid var(--card, #ffffff); border-radius: 50%; appearance: none; background: var(--primary, #12624f); box-shadow: 0 0 0 1px var(--primary, #12624f); }
+    input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border: 3px solid var(--card, #ffffff); border-radius: 50%; background: var(--primary, #12624f); box-shadow: 0 0 0 1px var(--primary, #12624f); }
+    .range-ends, .bar-label { display: flex; justify-content: space-between; gap: 8px; color: var(--muted-foreground, #4d6259); font-size: 10px; }
+    .height-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 10px; font-size: 11px; }
+    .height-badge { background: var(--muted, #f2f6f3); color: var(--muted-foreground, #4d6259); }
+    .height-badge.high-rise { background: var(--warning-surface, #fff1dc); color: var(--warning, #8a5310); }
+    .bar-label { margin-top: 14px; }
+    .bar-label strong { color: var(--foreground, #172e26); font-weight: 700; }
+    .bar-track { height: 6px; margin-top: 6px; overflow: hidden; border-radius: 99px; background: var(--muted, #f2f6f3); }
+    .bar-fill { width: 0; height: 100%; border-radius: inherit; background: var(--primary, #12624f); }
+    .bar-fill.over { background: var(--destructive, #8f2a20); }
+    .sim-note { margin-top: 7px; color: var(--muted-foreground, #4d6259); font-size: 10px; }
+    .sim-note.warning-text { color: var(--destructive, #8f2a20); font-weight: 650; }
+    .setbacks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 13px; }
+    .setback { padding: 9px 10px; border-radius: 7px; background: var(--muted, #f2f6f3); }
+    .setback span { display: block; color: var(--muted-foreground, #4d6259); font-size: 10px; }
+    .setback strong { display: block; margin-top: 2px; font-size: 12px; }
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 38px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--primary, #12624f);
+      color: var(--primary-foreground, #ffffff);
+      font-weight: 700;
+    }
+    .primary-button:hover { opacity: .9; }
+    .comparison { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .comparison th, .comparison td { padding: 8px 5px; border-bottom: 1px solid var(--border, #d6e0d9); text-align: left; vertical-align: top; }
+    .comparison th:first-child, .comparison td:first-child { width: 34%; padding-left: 0; }
+    .comparison th { color: var(--muted-foreground, #4d6259); font-size: 10px; font-weight: 650; }
+    .comparison td:not(:first-child) { font-weight: 650; }
+    .comparison small { display: block; color: var(--muted-foreground, #4d6259); font-size: 10px; font-weight: 400; }
+    .station { display: flex; gap: 8px; margin: 12px 0; padding: 10px; border-radius: 7px; background: var(--muted, #f2f6f3); }
+    .station strong, .station span { display: block; }
+    .station strong { font-size: 11px; }
+    .station span { color: var(--muted-foreground, #4d6259); font-size: 10px; }
+    .nested { border-top: 1px solid var(--border, #d6e0d9); }
+    .nested > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; font-size: 11px; font-weight: 700; }
+    .nested > summary .chevron { width: 6px; height: 6px; }
+    .nested-body { padding: 0 0 11px; color: var(--muted-foreground, #4d6259); font-size: 11px; }
+    .nested-body p + p { margin-top: 6px; }
+    .nested-body ul, .nested-body ol { margin: 6px 0 0; padding-left: 17px; }
+    .nested-body li + li { margin-top: 5px; }
+    .checks { margin: 0; padding: 0; list-style: none; }
+    .checks li { display: flex; align-items: start; gap: 9px; padding: 9px 0; border-bottom: 1px solid var(--border, #d6e0d9); }
+    .check-dot { flex: 0 0 8px; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--muted-foreground, #4d6259); }
+    .check-dot.pass { background: var(--success, #12624f); }
+    .check-dot.review { background: var(--warning, #8a5310); }
+    .check-dot.fail { background: var(--destructive, #8f2a20); }
+    .check-copy { flex: 1; min-width: 0; }
+    .check-copy strong { display: block; font-size: 11px; }
+    .check-copy span { display: block; color: var(--muted-foreground, #4d6259); font-size: 10px; }
+    .check-state { font-size: 10px; font-weight: 750; text-align: right; }
+    .check-state.pass { color: var(--success, #12624f); }
+    .check-state.review { color: var(--warning, #8a5310); }
+    .check-state.fail { color: var(--destructive, #8f2a20); }
+    .measure-title { margin-top: 14px; font-size: 11px; }
+    .measurements { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 0; }
+    .measurements dt { color: var(--muted-foreground, #4d6259); font-size: 10px; }
+    .measurements dd { margin: 2px 0 0; font-size: 11px; font-weight: 700; }
+    .footnote { margin: 11px 0 0; color: var(--muted-foreground, #4d6259); font-size: 10px; line-height: 1.45; }
+    .context { margin-top: 150px; padding-left: 17px; border-left: 2px solid var(--border, #d6e0d9); }
+    .context p:not(.eyebrow) { color: var(--muted-foreground, #4d6259); font-size: 12px; line-height: 1.6; }
+    .context p + p { margin-top: 8px; }
+    @media (max-width: 639px) {
+      .layout { display: block; max-width: 440px; }
+      .context { margin-top: 22px; padding: 12px 0 0; border-top: 1px solid var(--border, #d6e0d9); border-left: 0; }
+    }
+    @media (max-width: 360px) {
+      .hero-top { padding-right: 13px; padding-left: 13px; }
+      .metrics { padding-right: 13px; padding-left: 13px; }
+      .metric + .metric { padding-left: 7px; }
+      .metric .value { font-size: 15px; }
+      .plan-label { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <article class="inspector" aria-label="Plot inspector">
+      <header class="plot-header">
+        <p class="eyebrow">Selected plot</p>
+        <div class="plot-title-row">
+          <h1>Estimated lot</h1>
+          <span class="tag tag-neutral">Not a legal parcel</span>
+        </div>
+        <p class="plot-location">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          <strong>881 m²</strong><span aria-hidden="true">·</span><span>Soi Prasat Suk</span>
+        </p>
+        <div class="utility-row" aria-label="Plot actions">
+          <button class="utility" type="button" data-action="zoom"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M10.5 7.5v6M7.5 10.5h6"/></svg>Zoom</button>
+          <button class="utility" type="button" data-action="edit" aria-pressed="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 20 4-.7L19.2 8.1l-3.3-3.3L4.7 16 4 20ZM14.5 6.2l3.3 3.3"/></svg><span>Edit corners</span></button>
+          <button class="utility" type="button" data-action="draw"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h4M4 5v4m12-4h4v4M4 15v4h4m8 0h4v-4M12 8v8m-4-4h8"/></svg>Draw new</button>
+        </div>
+        <p id="action-feedback" class="feedback" role="status" hidden></p>
+      </header>
+
+      <section class="hero" aria-labelledby="decision-title">
+        <div class="hero-top">
+          <div class="hero-head"><h2 id="decision-title">What do you want to build?</h2><span class="plan-label">2013 plan · in force</span></div>
+          <label class="field-label" for="building-type">Building type</label>
+          <div class="select-wrap">
+            <select id="building-type">
+              <option value="house">Detached house</option>
+              <option value="row-house">Residential row house</option>
+              <option value="condo">Condominium / apartment</option>
+              <option value="office" selected>Office</option>
+              <option value="hotel">Hotel</option>
+              <option value="retail">Retail</option>
+              <option value="warehouse">Warehouse</option>
+              <option value="factory">Factory</option>
+            </select>
+          </div>
+          <div id="verdict" class="verdict conditional" role="status" aria-live="polite">
+            <span class="verdict-icon" id="verdict-icon" aria-hidden="true">!</span>
+            <div><strong id="verdict-title">Allowed with conditions</strong><p id="verdict-copy">Allowed up to 10,000 m². Larger offices need a 16 m road or a station within 500 m.</p></div>
+          </div>
+        </div>
+        <dl class="metrics">
+          <div class="metric"><dt>Max buildable space</dt><dd class="value">6,165 <span class="unit">m²</span></dd><dd class="sub">7× plot area (FAR 7)</dd></div>
+          <div class="metric"><dt>Simulated building</dt><dd class="value"><span id="metric-area">3,268</span> <span class="unit">m²</span></dd><dd class="sub" id="metric-building">7 floors · 22.4 m tall</dd></div>
+          <div class="metric"><dt>Required open space</dt><dd class="value">277 <span class="unit">m²</span></dd><dd class="sub">4.5% of max floor area (OSR)</dd></div>
+        </dl>
+      </section>
+
+      <section class="road-card" id="road-card" aria-labelledby="road-heading">
+        <div class="road-head"><span id="road-icon" aria-hidden="true">●</span><strong id="road-heading">Action needed: road width</strong></div>
+        <p id="road-copy">Soi Prasat Suk's width is unknown. The estimate uses a strict 6 m fallback; enter a width for more accurate setbacks and checks.</p>
+        <div class="road-controls">
+          <div class="road-input"><label for="road-width">Road width</label><div class="input-wrap"><input class="number-field" id="road-width" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Enter width" aria-describedby="road-error"><span class="input-unit">m</span></div></div>
+          <div class="presets" aria-label="Road width presets">
+            <button class="chip" type="button" data-width="6" aria-pressed="false">6 m</button>
+            <button class="chip" type="button" data-width="10" aria-pressed="false">10 m</button>
+            <button class="chip" type="button" data-width="12" aria-pressed="false">12 m</button>
+            <button class="chip" type="button" data-width="18" aria-pressed="false">18 m</button>
+          </div>
+          <button class="reset" id="reset-width" type="button" hidden>Clear</button>
+        </div>
+        <p class="input-error" id="road-error" role="status" hidden>Enter a road width greater than zero.</p>
+      </section>
+
+      <div class="sections">
+        <details class="section" open>
+          <summary><span class="section-index">01</span><span class="section-heading"><strong>Building size simulator</strong><small>Test floors, setbacks and available space</small></span><span class="chevron" aria-hidden="true"></span></summary>
+          <div class="section-body">
+            <div class="sim-head"><label for="floors">Number of floors</label><span class="floor-display"><strong id="floor-count">7</strong> floors</span></div>
+            <input type="range" id="floors" min="1" max="30" value="7" aria-describedby="floor-help">
+            <div class="range-ends" aria-hidden="true"><span>1 floor</span><span>30 floors</span></div>
+            <div class="height-line"><strong id="building-height">22.4 m tall</strong><span class="tag height-badge" id="height-badge">Below high-rise height</span></div>
+            <div class="bar-label"><span>Use of maximum buildable space</span><strong id="usage-label">53%</strong></div>
+            <div class="bar-track" role="progressbar" id="area-progress" aria-label="Use of maximum buildable space" aria-valuemin="0" aria-valuemax="100" aria-valuenow="53"><div class="bar-fill" id="area-bar"></div></div>
+            <p class="sim-note" id="floor-help">Approximate floor area before parking, access and other limits.</p>
+            <p class="sim-note warning-text" id="size-warning" role="status" hidden></p>
+            <div class="setbacks">
+              <div class="setback"><span>Road side</span><strong id="road-setback">6–11.2 m</strong></div>
+              <div class="setback"><span>Neighbour sides &amp; rear</span><strong id="side-setback">3 m</strong></div>
+            </div>
+            <button class="primary-button" id="view-3d" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 2 8.5 4.8v10.4L12 22l-8.5-4.8V6.8L12 2ZM3.7 7l8.3 4.8L20.3 7M12 11.8V22"/></svg>View in 3D</button>
+            <p id="view-feedback" class="feedback" role="status" hidden></p>
+          </div>
+        </details>
+
+        <details class="section">
+          <summary><span class="section-index">02</span><span class="section-heading"><strong>Zoning &amp; upcoming 2568 draft</strong><small>See what changes in the proposed plan</small></span><span class="chevron" aria-hidden="true"></span></summary>
+          <div class="section-body">
+            <table class="comparison">
+              <thead><tr><th scope="col">What changes</th><th scope="col">2013 <small>In force</small></th><th scope="col">2568 draft <small>Proposed</small></th></tr></thead>
+              <tbody>
+                <tr><td>Zone</td><td>ย.9-24</td><td>ย.13-25</td></tr>
+                <tr><td>Open-space ratio</td><td>4.5%<small>277 m² at max</small></td><td>6%<small>370 m² at max</small></td></tr>
+                <tr><td>Condo / apartment</td><td>Allowed</td><td>Up to 30,000 m²</td></tr>
+                <tr id="use-difference" hidden><td id="use-difference-label"></td><td id="use-difference-current"></td><td id="use-difference-draft"></td></tr>
+              </tbody>
+            </table>
+            <div class="station"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14M8 18l-2 3m10-3 2 3M8 14h.01M16 14h.01"/></svg><div><strong>Khlong Toei station · 1,068 m</strong><span>Straight-line to station point, beyond the 500 m radius.</span></div></div>
+            <details class="nested"><summary>FAR bonuses (4, up to +20%)<span class="chevron" aria-hidden="true"></span></summary><div class="nested-body"><p>Eligibility must be checked. The combined increase is capped at 20% of base FAR.</p><ul><li>Affordable or replacement housing</li><li>Public open space</li><li>Stormwater retention</li><li>Certified energy conservation</li></ul></div></details>
+            <details class="nested"><summary>Height-control areas (1)<span class="chevron" aria-hidden="true"></span></summary><div class="nested-body"><p>Royal palace / historic corridor check. BMA ordinance overlay; check the gazette for the applicable restriction.</p></div></details>
+            <details class="nested"><summary>Plan notes (8)<span class="chevron" aria-hidden="true"></span></summary><div class="nested-body"><ol><li>The 2013 plan applies as amended.</li><li>Mapped open-space and planned-road restrictions may add plot-specific limits.</li><li>Zone feature bounds overlap the map window, but those polygons have no area inside it.</li><li>Road exceptions also depend on legal right-of-way, qualifying frontage and through access.</li><li>The 500 m rail condition is measured from the platform boundary; public-parking bonuses name specific stations.</li><li>FAR compares floor area with plot area. OSR compares uncovered open space with floor area.</li><li>Building-control open-space rules also apply; at least half of qualifying open space must be permeable for planting.</li><li>Combined plan bonuses are capped at 20% of base FAR.</li></ol></div></details>
+            <p class="footnote">2013 source: clause 7(3)(b), 16, p. 35. Both zones are high-density residential.</p>
+          </div>
+        </details>
+
+        <details class="section">
+          <summary><span class="section-index">03</span><span class="section-heading"><strong>Legal checks &amp; site measurements</strong><small>Review access, use conditions and dimensions</small></span><span class="chevron" aria-hidden="true"></span></summary>
+          <div class="section-body">
+            <ul class="checks" id="checks" aria-live="polite"></ul>
+            <h3 class="measure-title">Site measurements</h3>
+            <dl class="measurements"><div><dt>Area</dt><dd>881 m²</dd></div><div><dt>Frontage</dt><dd>25.37 m</dd></div><div><dt>Depth</dt><dd>34.7 m</dd></div><div><dt>Perimeter</dt><dd>119.4 m</dd></div><div><dt>Outline</dt><dd>4 corners</dd></div></dl>
+            <p class="footnote">An estimate for early planning. Confirm the boundary, road right-of-way and applicable rules with BMA before relying on it.</p>
+          </div>
+        </details>
+      </div>
+      <p class="footnote">Figures are estimates, not a building permit.</p>
+    </article>
+    <aside class="context" aria-label="Design rationale">
+      <p class="eyebrow">Decision-first</p>
+      <p>The building use leads the answer, with the missing road width beside it. Size, plan changes and checks unfold below as needed.</p>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const MAX_AREA = 6165;
+      const FRONTAGE = 25.37;
+      const DEPTH = 34.7;
+      const SITE_AREA = 881;
+      const FLOOR_HEIGHT = 3.2;
+      const byId = id => document.getElementById(id);
+      const widthInput = byId('road-width');
+      const floorsInput = byId('floors');
+      const buildingInput = byId('building-type');
+      const format = value => new Intl.NumberFormat('en', { maximumFractionDigits: 0 }).format(value);
+      const decimal = value => new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(value);
+
+      const uses = {
+        house: { status: 'allowed', text: 'A detached house is allowed in this zone. Building controls still apply.' },
+        'row-house': { status: 'allowed', text: 'A residential row house is allowed in this zone. Building controls still apply.' },
+        condo: { status: 'allowed', text: 'A condominium or apartment is allowed in the current plan. The draft adds a 30,000 m² cap.' },
+        office: { status: 'conditional', text: 'Allowed up to 10,000 m². Larger offices need a 16 m road or a station within 500 m.' },
+        hotel: { status: 'conditional', text: 'Allowed up to 80 rooms. Larger hotels need a 12 m road or a station within 500 m.' },
+        retail: { status: 'conditional', text: 'Allowed up to 5,000 m². Larger retail uses need a road at least 16 m wide.' },
+        warehouse: { status: 'prohibited', text: 'A warehouse is prohibited in this zone under the current plan.' },
+        factory: { status: 'prohibited', text: 'A factory is prohibited in this zone under the current plan.' }
+      };
+
+      function buildingModel(floors, roadWidth) {
+        const height = floors * FLOOR_HEIGHT;
+        const highRise = height >= 23;
+        let roadGap = roadWidth === null ? 6 : roadWidth < 10 ? Math.max(0, 6 - roadWidth / 2) : roadWidth <= 20 ? roadWidth / 10 : 2;
+        let sideGap = height <= 9 ? 2 : 3;
+        if (highRise) { roadGap = Math.max(roadGap, 6); sideGap = Math.max(sideGap, 6); }
+        let total = 0;
+        let emptyFloors = 0;
+        let topRoadGap = roadGap;
+        for (let floor = 1; floor <= floors; floor++) {
+          const floorRoadGap = Math.max(roadGap, floor * FLOOR_HEIGHT / 2 - (roadWidth ?? 0));
+          const footprint = Math.min(SITE_AREA, Math.max(0, FRONTAGE - 2 * sideGap) * Math.max(0, DEPTH - floorRoadGap - sideGap));
+          total += footprint;
+          if (footprint <= 0) emptyFloors++;
+          topRoadGap = floorRoadGap;
+        }
+        return { height, highRise, roadGap, topRoadGap, sideGap, total, emptyFloors };
+      }
+
+      function useCheck(type, total, roadWidth) {
+        if (type === 'warehouse' || type === 'factory') return { state: 'fail', label: 'Prohibited', detail: 'This use is prohibited in the current zone.' };
+        if (type === 'hotel') return { state: 'review', label: 'Check rooms', detail: 'Up to 80 rooms are allowed; the room count is not provided.' };
+        const limit = type === 'office' ? 10000 : type === 'retail' ? 5000 : null;
+        if (limit !== null && total > limit) {
+          if (roadWidth === null) return { state: 'review', label: 'Check road', detail: `Above ${format(limit)} m². A qualifying road at least 16 m wide is needed here.` };
+          if (roadWidth < 16) return { state: 'fail', label: 'Road too narrow', detail: `Above ${format(limit)} m²; the entered road width is under 16 m.` };
+          return { state: 'review', label: 'Check access', detail: 'The entered width meets 16 m; verify legal right-of-way and access.' };
+        }
+        if (limit !== null) return { state: 'pass', label: 'Within limit', detail: `The simulated area is within the ${format(limit)} m² use threshold.` };
+        return { state: 'pass', label: 'Allowed', detail: 'This use is allowed in the current zone, subject to building controls.' };
+      }
+
+      function renderCheck(title, check) {
+        return `<li><span class="check-dot ${check.state}" aria-hidden="true"></span><div class="check-copy"><strong>${title}</strong><span>${check.detail}</span></div><span class="check-state ${check.state}">${check.label}</span></li>`;
+      }
+
+      function render() {
+        const floors = Number(floorsInput.value);
+        const rawWidth = widthInput.value.trim();
+        const enteredWidth = Number(rawWidth);
+        const validWidth = rawWidth !== '' && Number.isFinite(enteredWidth) && enteredWidth > 0;
+        const roadWidth = validWidth ? enteredWidth : null;
+        const model = buildingModel(floors, roadWidth);
+        const use = uses[buildingInput.value];
+        const percent = Math.round(model.total / MAX_AREA * 100);
+
+        const verdict = byId('verdict');
+        verdict.className = `verdict ${use.status}`;
+        byId('verdict-title').textContent = use.status === 'allowed' ? 'Allowed' : use.status === 'conditional' ? 'Allowed with conditions' : 'Prohibited';
+        byId('verdict-icon').textContent = use.status === 'allowed' ? '✓' : use.status === 'conditional' ? '!' : '×';
+        byId('verdict-copy').textContent = use.text;
+        byId('metric-area').textContent = format(model.total);
+        byId('metric-building').textContent = `${floors} ${floors === 1 ? 'floor' : 'floors'} · ${decimal(model.height)} m tall`;
+        const useDifferences = {
+          office: ['Office', 'Over 10,000 m²: 16 m road or station within 500 m.', 'Over 10,000 to 30,000 m²: 16 m road or station within 650 m. Above 30,000 m²: 20 m road or station within 500 m.'],
+          hotel: ['Hotel over 80 rooms', '12 m road or station within 500 m.', '12 m road or station within 800 m.']
+        };
+        const difference = useDifferences[buildingInput.value];
+        byId('use-difference').hidden = !difference;
+        if (difference) {
+          byId('use-difference-label').textContent = difference[0];
+          byId('use-difference-current').textContent = difference[1];
+          byId('use-difference-draft').textContent = difference[2];
+        }
+
+        byId('road-card').classList.toggle('resolved', validWidth);
+        byId('road-heading').textContent = validWidth ? `Road width set to ${decimal(roadWidth)} m` : 'Action needed: road width';
+        byId('road-icon').textContent = validWidth ? '✓' : '●';
+        byId('road-copy').textContent = validWidth ? 'Using the width you entered for the setback estimate and access checks. Confirm the legal road width.' : "Soi Prasat Suk's width is unknown. The estimate uses a strict 6 m fallback; enter a width for more accurate setbacks and checks.";
+        byId('road-error').hidden = rawWidth === '' || validWidth;
+        widthInput.setAttribute('aria-invalid', String(rawWidth !== '' && !validWidth));
+        byId('reset-width').hidden = rawWidth === '';
+        document.querySelectorAll('[data-width]').forEach(chip => chip.setAttribute('aria-pressed', String(validWidth && Number(chip.dataset.width) === roadWidth)));
+
+        byId('floor-count').textContent = floors;
+        floorsInput.style.setProperty('--range-progress', `${(floors - 1) / 29 * 100}%`);
+        byId('building-height').textContent = `${decimal(model.height)} m tall`;
+        const heightBadge = byId('height-badge');
+        heightBadge.textContent = model.highRise ? 'High-rise · 6 m minimum on all sides' : 'Below high-rise height';
+        heightBadge.classList.toggle('high-rise', model.highRise);
+        byId('usage-label').textContent = `${percent}% · ${format(model.total)} of 6,165 m²`;
+        byId('area-progress').setAttribute('aria-valuenow', String(Math.min(percent, 100)));
+        byId('area-progress').setAttribute('aria-valuetext', `${percent}% of the maximum buildable space`);
+        byId('area-bar').style.width = `${Math.min(percent, 100)}%`;
+        byId('area-bar').classList.toggle('over', model.total > MAX_AREA);
+        const warnings = [];
+        if (model.total > MAX_AREA) warnings.push(`Exceeds the 6,165 m² limit by ${format(model.total - MAX_AREA)} m².`);
+        if (model.emptyFloors) warnings.push(`${model.emptyFloors} upper ${model.emptyFloors === 1 ? 'floor has' : 'floors have'} no footprint under this setback model.`);
+        byId('size-warning').textContent = warnings.join(' ');
+        byId('size-warning').hidden = warnings.length === 0;
+        byId('road-setback').textContent = model.topRoadGap > model.roadGap + 0.01 ? `${decimal(model.roadGap)}–${decimal(model.topRoadGap)} m` : `${decimal(model.roadGap)} m`;
+        byId('side-setback').textContent = `${decimal(model.sideGap)} m`;
+
+        const large = model.total > 2000 || (model.height >= 15 && model.total > 1000);
+        const largeCheck = large
+          ? { state: 'review', label: 'Applies', detail: 'Large-building requirements need review for this size.' }
+          : { state: 'pass', label: 'Not triggered', detail: 'Below the applicable area and height thresholds.' };
+        let roadCheck = { state: 'pass', label: 'Not triggered', detail: 'Required for high-rise or extra-large buildings.' };
+        const accessApplies = model.highRise || model.total >= 10000;
+        if (accessApplies && roadWidth === null) roadCheck = { state: 'review', label: 'Width needed', detail: 'A continuous public road at least 10 m wide is required.' };
+        else if (accessApplies && roadWidth < 10) roadCheck = { state: 'fail', label: 'Too narrow', detail: 'The entered road width is below the 10 m requirement.' };
+        else if (accessApplies) roadCheck = { state: 'review', label: 'Check route', detail: 'The entered width meets 10 m; verify continuous public access.' };
+        const fireCheck = accessApplies
+          ? { state: 'review', label: 'Check layout', detail: 'A 12 m clear strip from the frontage to the site is required.' }
+          : { state: 'pass', label: 'Not triggered', detail: 'Required for high-rise or extra-large buildings.' };
+        byId('checks').innerHTML = [
+          renderCheck('Large-building threshold', largeCheck),
+          renderCheck('High-rise road access ≥10 m', roadCheck),
+          renderCheck('Fire-engine access 12 m', fireCheck),
+          renderCheck('Use conditions', useCheck(buildingInput.value, model.total, roadWidth))
+        ].join('');
+      }
+
+      buildingInput.addEventListener('change', render);
+      floorsInput.addEventListener('input', render);
+      widthInput.addEventListener('input', render);
+      document.querySelectorAll('[data-width]').forEach(chip => chip.addEventListener('click', () => { widthInput.value = chip.dataset.width; render(); }));
+      byId('reset-width').addEventListener('click', () => { widthInput.value = ''; render(); widthInput.focus(); });
+      const feedback = byId('action-feedback');
+      function showFeedback(text) { feedback.textContent = text; feedback.hidden = false; }
+      document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
+        if (button.dataset.action === 'edit') {
+          const editing = button.getAttribute('aria-pressed') !== 'true';
+          button.setAttribute('aria-pressed', String(editing));
+          button.querySelector('span').textContent = editing ? 'Done editing' : 'Edit corners';
+          showFeedback(editing ? 'Corner editing would start on the map in the full product.' : 'Corner editing closed.');
+        } else {
+          showFeedback(button.dataset.action === 'zoom' ? 'The full product would zoom the map to this plot.' : 'The full product would let you draw a new plot on the map.');
+        }
+      }));
+      byId('view-3d').addEventListener('click', () => {
+        byId('view-feedback').textContent = 'The full product would open this simulated building in 3D.';
+        byId('view-feedback').hidden = false;
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

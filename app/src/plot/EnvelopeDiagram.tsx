@@ -1,0 +1,71 @@
+import { FLOOR_HEIGHT, HIGH_RISE_M, sideGap, slopeRoad } from './envelope';
+import type { Floor, Side } from './envelope';
+
+const decimal = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const fmt = (value: number) => decimal.format(value);
+
+export function EnvelopeDiagram({ floors, sides, depth, roadWidth, floorCount }: {
+  floors: Floor[];
+  sides: Side[];
+  depth: number | null;
+  roadWidth: number | null;
+  floorCount: number;
+}) {
+  const height = floorCount * FLOOR_HEIGHT;
+  const slope = slopeRoad(sides);
+  const roadSide = sides.find(side => side.road && (!slope || side.road.id === slope.id)) ?? sides.find(side => side.road);
+  const rearSide = sides.find(side => !side.road);
+  const plotDepth = Math.max(12, Math.min(80, depth ?? 30));
+  const rearGap = rearSide ? sideGap(rearSide, FLOOR_HEIGHT, height, slope) : (height >= HIGH_RISE_M ? 6 : height <= 9 ? 2 : 3);
+  const groundRoadGap = roadSide ? sideGap(roadSide, FLOOR_HEIGHT, height, slope) : rearGap;
+
+  const xBoundary = 104;
+  const plotSpanPx = Math.min(205, Math.max(145, plotDepth * 4.5));
+  const xScale = plotSpanPx / plotDepth;
+  const xRear = xBoundary + plotDepth * xScale;
+  const ground = 130;
+  const yScale = Math.min(3.2, 102 / Math.max(26, height));
+
+  const effectiveRoadW = roadWidth ?? 0;
+  const far = xBoundary - effectiveRoadW * xScale;
+  const roadDrawLeft = roadWidth === null ? 18 : Math.max(8, far);
+  const slopeMaxH = Math.min(Math.max(26, height + 3), (336 - far) * 2 / xScale);
+  const slopeX = far + (slopeMaxH * xScale) / 2;
+  const slopeY = ground - slopeMaxH * yScale;
+  const highY = ground - HIGH_RISE_M * yScale;
+
+  const plates = Array.from({ length: floorCount }, (_, i) => {
+    const floor = floors[i];
+    if (floor && floor.area <= 0) return null;
+    const top = (i + 1) * FLOOR_HEIGHT;
+    const gap = roadSide ? sideGap(roadSide, top, height, slope) : rearGap;
+    const x = xBoundary + gap * xScale;
+    const end = xRear - rearGap * xScale;
+    if (end <= x + 1) return null;
+    const y = ground - top * yScale;
+    const h = Math.max(1, FLOOR_HEIGHT * yScale - 0.6);
+    return <rect key={i} x={x} y={y} width={end - x} height={h} rx="1"
+      className={i % 2 ? 'guide-plate guide-plate-alt' : 'guide-plate'} />;
+  });
+
+  const roadLabel = roadWidth === null ? 'Width unknown' : `${fmt(roadWidth)} m wide`;
+
+  return (
+    <div className="guide-diagram">
+      <svg viewBox="0 0 380 164" preserveAspectRatio="xMidYMid meet" role="img"
+        aria-label="Cross section of the road, estimated building floors, setbacks, and 2:1 height slope">
+        <rect x={roadDrawLeft} y={22} width={Math.max(0, xBoundary - roadDrawLeft)} height={ground - 22} className="guide-road-band" />
+        <path d={`M${xBoundary} 20V${ground} M${xRear.toFixed(1)} 20V${ground}`} className="guide-boundary" />
+        <path d={`M10 ${ground}H368`} className="guide-ground" />
+        {roadSide && <path d={`M${far.toFixed(1)} ${ground} L${slopeX.toFixed(1)} ${slopeY.toFixed(1)}`} className="guide-slope" />}
+        <path d={`M${xBoundary} ${highY.toFixed(1)}H334`} className="guide-highrise" />
+        {plates}
+        <text x="14" y="16" className="guide-svg-kicker">ROAD</text>
+        <text x="14" y="28" className="guide-svg-muted">{roadLabel}</text>
+        <text x="339" y={highY + 3} className="guide-svg-danger">{HIGH_RISE_M} m</text>
+        <text x={xBoundary} y="149" className="guide-svg-muted">Road gap {fmt(groundRoadGap)} m</text>
+        <text x={xRear} y="149" textAnchor="end" className="guide-svg-muted">Rear {fmt(rearGap)} m</text>
+      </svg>
+    </div>
+  );
+}

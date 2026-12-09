@@ -2,9 +2,15 @@ import { Marker } from 'maplibre-gl';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { loadManifest } from '../plot/data.ts';
-import { boxOf, cellOutline } from '../plot/extent.ts';
+import { boxOf, cellOutline, inBounds } from '../plot/extent.ts';
 import type { Bounds, XY } from '../plot/extent.ts';
+import { bounds, contains, overlaps, toMetres } from '../plot/geometry.ts';
 import type { Polygon } from '../plot/geometry.ts';
+import { basemapRoadName, classifyBasemapRoad } from '../plot/highways.ts';
+import type { HighwayLine } from '../plot/highways.ts';
+
+// The extruded basemap buildings (MapController).
+export const BUILDINGS_3D = 'buildings-3d';
 
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
@@ -14,6 +20,9 @@ export class PlotOverlay {
   // The dashed outline of the built plot cells, and the box around them. They come from the cell manifest.
   private area: FeatureCollection = empty;
   private areaBounds?: Bounds;
+  private building: FeatureCollection = empty;
+  private buildingPlot?: Polygon;
+  private hidden = '';
   private markers: Marker[] = [];
   private drawing = false;
   private restoreDoubleClick = false;
@@ -36,12 +45,22 @@ export class PlotOverlay {
         id: 'plot-points', type: 'circle', source: 'plot-outline', filter: ['==', '$type', 'Point'],
         paint: { 'circle-color': '#fff', 'circle-stroke-color': '#006b52', 'circle-stroke-width': 2, 'circle-radius': 4 },
       });
+      // The allowed building: one slab per floor (plot/envelope.ts).
+      map.addSource('plot-building', { type: 'geojson', data: this.building });
+      map.addLayer({
+        id: 'plot-building', type: 'fill-extrusion', source: 'plot-building',
+        paint: {
+          'fill-extrusion-color': '#12a082', 'fill-extrusion-opacity': 0.8,
+          'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'],
+        },
+      });
     });
     loadManifest().then(manifest => {
       this.area = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: cellOutline(manifest) }, properties: {} }] };
       this.areaBounds = boxOf(Object.keys(manifest.cells));
       this.map.getSource<GeoJSONSource>('plot-study')?.setData(this.area);
     }, () => {});
+    map.on('idle', () => this.hideOldBuildings());
     map.on('click', event => {
       if (event.originalEvent.target instanceof Element && event.originalEvent.target.closest('.plot-corner')) return;
       this.onClick?.([event.lngLat.lng, event.lngLat.lat]);
@@ -95,6 +114,66 @@ export class PlotOverlay {
         this.markers.push(marker);
       }
     }
+  }
+
+  // `plot` is in longitude and latitude. Basemap buildings on it are hidden while the floors show.
+  setBuilding(building: FeatureCollection | undefined, plot?: Polygon) {
+    this.building = building ?? empty;
+    this.buildingPlot = building ? plot : undefined;
+    this.map.getSource<GeoJSONSource>('plot-building')?.setData(this.building);
+    this.hideOldBuildings();
+  }
+
+  // A basemap building is on the plot when the middle of its outline is inside the plot.
+  private hideOldBuildings() {
+    const layer = this.map.getLayer(BUILDINGS_3D);
+    if (!layer?.source) return;
+    const ids = new Set<string | number>();
+    const plot = this.buildingPlot;
+    if (plot) {
+      const box = bounds(plot);
+      for (const feature of this.map.querySourceFeatures(layer.source, { sourceLayer: layer.sourceLayer })) {
+        const { geometry } = feature;
+        if (feature.id == null || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) continue;
+        const ring = (geometry.type === 'Polygon' ? geometry.coordinates[0] : geometry.coordinates[0][0]).slice(0, -1);
+        const middle: XY = [ring.reduce((sum, p) => sum + p[0], 0) / ring.length, ring.reduce((sum, p) => sum + p[1], 0) / ring.length];
+        if (inBounds(middle, box) && contains(middle, plot)) ids.add(feature.id);
+      }
+    }
+    const key = [...ids].sort().join(',');
+    if (key === this.hidden) return;
+    this.hidden = key;
+    this.map.setFilter(BUILDINGS_3D, ids.size ? ['!', ['in', ['id'], ['literal', [...ids]]]] : null);
+  }
+
+  // Reads highway and major-road centrelines from the loaded basemap vector tiles (Protomaps or OpenFreeMap).
+  getHighways(area?: Bounds): HighwayLine[] {
+    const style = this.map.getStyle();
+    if (!style?.layers) return [];
+    const layer = style.layers.find(
+      item => item.type === 'line' && 'source' in item && 'source-layer' in item
+        && (item['source-layer'] === 'roads' || item['source-layer'] === 'transportation'),
+    );
+    if (!layer || !('source' in layer) || !('source-layer' in layer) || !layer['source-layer']) return [];
+    const metricArea = area ? bounds([[toMetres([area[0], area[1]]), toMetres([area[2], area[3]])]]) : undefined;
+    const result: HighwayLine[] = [];
+    for (const feature of this.map.querySourceFeatures(layer.source, { sourceLayer: layer['source-layer'] })) {
+      const tier = classifyBasemapRoad(feature.properties as Record<string, unknown> | undefined);
+      if (!tier) continue;
+      const { geometry } = feature;
+      const lines = geometry.type === 'LineString' ? [geometry.coordinates]
+        : geometry.type === 'MultiLineString' ? geometry.coordinates : [];
+      if (!lines.length) continue;
+      const name = basemapRoadName(feature.properties as Record<string, unknown> | undefined);
+      for (const raw of lines) {
+        if (raw.length < 2) continue;
+        const line = raw.map(point => toMetres(point as XY));
+        const box = bounds([line]);
+        if (metricArea && !overlaps(box, metricArea, 30)) continue;
+        result.push({ tier, name, line, box });
+      }
+    }
+    return result;
   }
 
   setDrawing(drawing: boolean) {
