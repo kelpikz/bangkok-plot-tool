@@ -672,6 +672,7 @@ h1 {
 .guide-boundary { stroke: #63796f; stroke-opacity: 0.55; stroke-dasharray: 3 3; fill: none; }
 .guide-ground { stroke: #4d6259; stroke-opacity: 0.7; fill: none; }
 .guide-slope { stroke: #b86e14; stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+.guide-envelope-box { fill: #12806614; stroke: #128066; stroke-width: 1.2; stroke-dasharray: 4 3; }
 .guide-highrise { stroke: #b2382c; stroke-opacity: 0.6; stroke-dasharray: 3 3; fill: none; }
 .guide-plate { fill: #128066; opacity: 0.92; }
 .guide-plate-alt { opacity: 0.76; }
@@ -689,6 +690,7 @@ h1 {
 }
 .guide-diagram-key span { display: inline-flex; align-items: center; gap: 5px; }
 .guide-key-plate { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: #128066; }
+.guide-key-envelope { display: inline-block; width: 11px; height: 9px; border: 1.3px dashed #128066; border-radius: 2px; background: #12806614; }
 .guide-key-slope { display: inline-block; width: 16px; border-top: 2px dashed #b86e14; }
 .guide-model-alert { margin: 6px 0 0; color: #852a20; font-size: 11px; font-weight: 650; }
 
@@ -727,6 +729,72 @@ h1 {
 .guide-metrics > div + div { padding-left: 7px; border-left: 1px solid var(--edge); }
 .guide-metrics dt { color: var(--muted); font-size: 9.5px; line-height: 1.2; }
 .guide-metrics dd { margin: 2px 0 0; font-size: 12.5px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.guide-metrics dd.guide-metric-fail { color: #a12c22; }
+.guide-open-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  padding: 7px 9px;
+  border: 1px solid #f0c2bc;
+  border-radius: 7px;
+  background: #fdf0ee;
+  color: #852a20;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.guide-open-alert button {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 2px 8px;
+  border-color: #d99b94;
+  background: #fff;
+  color: #852a20;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.guide-combine-tip { margin-top: 7px; }
+.guide-combine-status {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.guide-combine-empty { background: #f2f6f3; color: var(--muted); }
+.guide-combine-ready { background: #e8f3ee; color: #124e3d; }
+.guide-combine-warn { background: #fff4df; color: #7c4a0d; }
+.guide-combine-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.guide-combine-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.guide-combine-list li:last-child { border-bottom: 0; }
+.guide-combine-list strong { display: block; font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot-panel .guide-combine-remove {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+}
+.plot-panel .guide-combine-remove:hover { background: #eef3f0; color: var(--ink); }
 .guide-wide-btn { width: 100%; margin-top: 10px; min-height: 36px; font-weight: 700; }
 
 /* Step 3: Rules, bonuses, and live checklist */

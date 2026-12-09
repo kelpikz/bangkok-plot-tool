@@ -4,15 +4,16 @@ import type { Plan, PlotData } from './data';
 import type { XY } from './extent';
 import { bounds, toMetres } from './geometry';
 import type { Polygon } from './geometry';
-import { buildFloors, FLOOR_HEIGHT, floorsToGeoJSON, HIGH_RISE_M, plotSides, sideGap, slopeRoad } from './envelope';
+import { buildFloors, FLOOR_HEIGHT, floorsToGeoJSON, HIGH_RISE_M, plotSides, requiredLandOpenPct, sideGap, slopeRoad } from './envelope';
 import type { Floor, Side, SideRoad } from './envelope';
 import { EnvelopeDiagram } from './EnvelopeDiagram';
 import { inspectPlot } from './inspect';
 import type { Inspection } from './inspect';
 import { evaluateBuildingControl, evaluateCondition } from './rules';
 import type { Check, Rules, Scenario, Source, Use } from './rules';
+import type { SelectionKind } from './usePlot';
 
-type Selection = { polygon: Polygon; clicked?: XY; kind: 'block' | 'lot' | 'parcel' | 'edited' | 'drawn' };
+type Selection = { polygon: Polygon; clicked?: XY; kind: SelectionKind; sourceCount?: number };
 type Shares = Inspection['zoning'][number];
 type Row = Shares['rows'][number];
 type Step = 1 | 2 | 3;
@@ -21,13 +22,17 @@ type Status = 'fail' | 'pass' | 'review' | 'none';
 
 const planNames: Record<Plan, string> = { '2556': '2013 plan', '2568-draft': '2568 draft' };
 const planNotes: Record<Plan, string> = { '2556': 'In force', '2568-draft': 'Proposed' };
-const plotLabels: Record<Selection['kind'], [string, string]> = {
+const plotLabels: Record<SelectionKind, [string, string]> = {
   block: ['Estimated block', 'City block, not a legal parcel.'],
   lot: ['Estimated lot', 'Land nearest to one building. Not a legal parcel. Drag the corners to fit the real plot.'],
   parcel: ['BMA outline', 'Land-ownership outline from the BMA city data layer. Not a title deed.'],
+  combined: ['Combined plot', 'Merged from multiple adjacent plots. Drag corners to fit the survey boundary.'],
   edited: ['Edited estimate', 'Adjusted plot outline. Not a legal parcel.'],
   drawn: ['Custom outline', 'Check the boundaries against a land survey.'],
 };
+const kindTitle = (selection: Selection) => selection.kind === 'combined' && selection.sourceCount
+  ? `Combined (${selection.sourceCount} plots)`
+  : plotLabels[selection.kind][0];
 const shortTypeLabels: Record<string, string> = {
   'detached-house': 'Detached house',
   'row-house': 'Row house',
@@ -42,6 +47,8 @@ const statusText: Record<Status, string> = { fail: 'Fail', pass: 'Pass', review:
 const ROAD_PRESETS = [6, 10, 12, 16, 20];
 const DEFAULT_FLOORS = 7; // 22.4 m: just under the 23 m high-rise limit
 const MAX_FLOORS = 80;
+const MIN_COVERAGE_PCT = 20;
+const MAX_COVERAGE_PCT = 100;
 const BONUS_STEP_PCT = 5;
 const MAX_BONUS_PCT = 20;
 
@@ -99,7 +106,7 @@ function StatusBadge({ status }: { status: Status }) {
 
 function StepSite({
   selection, view, primary, defaultWidth, width, widthOverride, setWidthOverride, roadInputRef,
-  editing, onFocus, onToggleEditing, onStartDrawing, onNext, radius,
+  editing, onFocus, onToggleEditing, onStartDrawing, onStartCombining, onNext, radius,
 }: {
   selection: Selection;
   view: Inspection;
@@ -113,10 +120,12 @@ function StepSite({
   onFocus: () => void;
   onToggleEditing: () => void;
   onStartDrawing: () => void;
+  onStartCombining: () => void;
   onNext: () => void;
   radius: number;
 }) {
-  const [kind, note] = plotLabels[selection.kind];
+  const [, note] = plotLabels[selection.kind];
+  const kind = kindTitle(selection);
   const invalidOverride = widthOverride !== '' && !(Number(widthOverride) > 0);
   const tier = roadTierMessage(width, !!primary?.conflict && widthOverride === '');
   const autoLabel = defaultWidth === null ? 'Unknown' : `Measured (${fmt1(defaultWidth)} m)`;
@@ -157,8 +166,10 @@ function StepSite({
           <button type="button" className={editing ? 'plot-filled' : ''} aria-pressed={editing} onClick={onToggleEditing}>
             {editing ? 'Done editing' : 'Edit corners'}
           </button>
+          <button type="button" onClick={onStartCombining}>Combine plots</button>
           <button type="button" onClick={onStartDrawing}>Draw a plot</button>
         </div>
+        <p className="plot-note guide-combine-tip">Tip: Shift-click an adjacent plot on the map to combine plots.</p>
         <details className="plot-more">
           <summary>Side lengths</summary>
           {view.sides.map((sides, i) => <Fragment key={i}>
@@ -255,8 +266,11 @@ function StepSite({
 
 function StepBuilding({
   rules, activeShares, activePlan, buildingType, setBuildingType,
-  envelope, floorCount, setFloorCount, depth, roadWidth, roadNeedsInput, roadConflict,
-  scenarioMaxArea, bonusPct, osrPct, onView3d, onJumpRoad, onBack, onNext,
+  envelope, floorCount, setFloorCount, coveragePct, setCoveragePct,
+  plotArea, depth, roadWidth, roadNeedsInput, roadConflict,
+  scenarioMaxArea, bonusPct, osrPct, landOpenPct,
+  actualOpenGround, osrRequired, landOpenRequired, openGroundFails, fitCoveragePct,
+  onView3d, onJumpRoad, onBack, onNext,
 }: {
   rules: Rules;
   activeShares?: Shares;
@@ -266,6 +280,9 @@ function StepBuilding({
   envelope: Envelope;
   floorCount: number;
   setFloorCount: (count: number) => void;
+  coveragePct: number;
+  setCoveragePct: (pct: number) => void;
+  plotArea: number;
   depth: number | null;
   roadWidth: number | null;
   roadNeedsInput: boolean;
@@ -273,6 +290,12 @@ function StepBuilding({
   scenarioMaxArea: number | null;
   bonusPct: number;
   osrPct: number | null;
+  landOpenPct: number;
+  actualOpenGround: number;
+  osrRequired: number | null;
+  landOpenRequired: number;
+  openGroundFails: boolean;
+  fitCoveragePct: number | null;
   onView3d: () => void;
   onJumpRoad: () => void;
   onBack: () => void;
@@ -289,7 +312,11 @@ function StepBuilding({
   const emptyFloors = Math.max(0, floorCount - floorsWithSpace);
   const groundArea = envelope.floors[0]?.area ?? 0;
   const usagePct = scenarioMaxArea && scenarioMaxArea > 0 ? Math.round((total / scenarioMaxArea) * 100) : null;
-  const openSpaceForSketch = osrPct !== null ? (osrPct / 100) * total : null;
+  const actualOpenPct = plotArea > 0 ? Math.round((actualOpenGround / plotArea) * 100) : 0;
+  const requiredOpenGround = Math.max(osrRequired ?? 0, landOpenRequired);
+  const controllingOpenRule = osrRequired !== null && osrRequired > landOpenRequired
+    ? `${planNames[activePlan]} OSR ${format(osrPct!)}%`
+    : `${landOpenPct}% land rule`;
 
   const slope = slopeRoad(envelope.sides);
   const roadSides = [...new Map(envelope.sides.flatMap(side => side.road ? [[side.road.id, side] as const] : [])).values()];
@@ -372,9 +399,31 @@ function StepBuilding({
         />
         <div className="guide-range-ends" aria-hidden="true"><span>1 floor</span><span>{MAX_FLOORS} floors</span></div>
 
-        <EnvelopeDiagram floors={envelope.floors} sides={envelope.sides} depth={depth} roadWidth={roadWidth} floorCount={floorCount} />
+        <div className="guide-slider-head">
+          <label htmlFor="guide-coverage"><strong>Footprint (open ground)</strong></label>
+          <output htmlFor="guide-coverage" className="guide-floor-out">
+            {coveragePct}% <span>· {whole.format(actualOpenGround)} m² open ({actualOpenPct}%)</span>
+          </output>
+        </div>
+        <input
+          id="guide-coverage"
+          className="guide-range"
+          type="range"
+          min={MIN_COVERAGE_PCT}
+          max={MAX_COVERAGE_PCT}
+          step="1"
+          value={coveragePct}
+          onChange={event => setCoveragePct(Number(event.target.value))}
+        />
+        <div className="guide-range-ends" aria-hidden="true">
+          <span>{MIN_COVERAGE_PCT}% · more open ground</span>
+          <span>{MAX_COVERAGE_PCT}% · full buildable</span>
+        </div>
+
+        <EnvelopeDiagram floors={envelope.floors} sides={envelope.sides} depth={depth} roadWidth={roadWidth} floorCount={floorCount} coveragePct={coveragePct} />
         <div className="guide-diagram-key">
           <span><i className="guide-key-plate" />Floor plates</span>
+          {coveragePct < 100 && <span><i className="guide-key-envelope" />Buildable envelope</span>}
           <span><i className="guide-key-slope" />2:1 height slope · MR 55 cl. 44</span>
         </div>
 
@@ -408,11 +457,22 @@ function StepBuilding({
         <dl className="guide-metrics">
           <div><dt>Floors</dt><dd>{floorsWithSpace < floorCount ? `${floorsWithSpace}/${floorCount}` : floorCount}</dd></div>
           <div><dt>Height</dt><dd>{fmt1(height)} m</dd></div>
-          <div><dt>Ground</dt><dd>{whole.format(groundArea)} m²</dd></div>
-          <div><dt>Open space</dt><dd>{openSpaceForSketch !== null ? `${whole.format(openSpaceForSketch)} m²` : '—'}</dd></div>
+          <div><dt>Footprint</dt><dd>{whole.format(groundArea)} m²</dd></div>
+          <div><dt>Open ground</dt><dd className={openGroundFails ? 'guide-metric-fail' : ''}>{whole.format(actualOpenGround)} m²</dd></div>
         </dl>
-        {osrPct !== null && (
-          <p className="plot-note">Open space is {format(osrPct)}% of this building's floor area ({planNames[activePlan]} OSR).</p>
+        {openGroundFails ? (
+          <div className="guide-open-alert" role="status">
+            <span>
+              Open ground ({whole.format(actualOpenGround)} m²) is under the {whole.format(requiredOpenGround)} m² minimum ({controllingOpenRule}).
+            </span>
+            {fitCoveragePct !== null && fitCoveragePct < coveragePct && (
+              <button type="button" onClick={() => setCoveragePct(fitCoveragePct)}>Fit {fitCoveragePct}%</button>
+            )}
+          </div>
+        ) : (
+          <p className="plot-note">
+            Open ground: {whole.format(actualOpenGround)} m² ({actualOpenPct}% of plot) · meets ≥ {whole.format(requiredOpenGround)} m² ({controllingOpenRule}).
+          </p>
         )}
 
         <button type="button" className="plot-filled guide-wide-btn" onClick={onView3d}>View in 3D</button>
@@ -445,7 +505,7 @@ function StepBuilding({
 function StepRules({
   view, rules, stub, activePlan, setActivePlan, buildingType, scenario,
   selectedBonuses, toggleBonus, bonusPct, baseMaxArea, scenarioMaxArea,
-  envelope, simulatedTotal,
+  envelope, simulatedTotal, actualOpenGround, osrRequired, landOpenPct, landOpenRequired,
   overrides, setOverrides, onBack,
 }: {
   view: Inspection;
@@ -462,6 +522,10 @@ function StepRules({
   scenarioMaxArea: number | null;
   envelope: Envelope;
   simulatedTotal: number;
+  actualOpenGround: number;
+  osrRequired: number | null;
+  landOpenPct: number;
+  landOpenRequired: number;
   overrides: { floorArea: string; height: string; setback: string; oppositeBoundary: string };
   setOverrides: (next: { floorArea: string; height: string; setback: string; oppositeBoundary: string }) => void;
   onBack: () => void;
@@ -506,6 +570,8 @@ function StepRules({
 
   const emptyFloors = envelope.count - envelope.floors.filter(f => f.polygons.length > 0).length;
   const farStatus: Status = scenarioMaxArea === null ? 'review' : simulatedTotal > scenarioMaxArea ? 'fail' : 'pass';
+  const osrStatus: Status = osrRequired === null ? 'review' : actualOpenGround + 0.5 >= osrRequired ? 'pass' : 'fail';
+  const landOpenStatus: Status = actualOpenGround + 0.5 >= landOpenRequired ? 'pass' : 'fail';
   const useStatus: Status = use?.status === 'prohibited' ? 'fail' : use?.status === 'allowed' ? 'pass' : 'review';
   const envelopeStatus: Status = envelope.error || emptyFloors > 0 ? 'fail' : 'pass';
 
@@ -651,6 +717,28 @@ function StepRules({
 
         <li>
           <div>
+            <strong>Open ground · City plan (OSR)</strong>
+            <p className="plot-note">
+              {osrRequired !== null && zone?.osr != null
+                ? `${whole.format(actualOpenGround)} m² open vs ≥ ${whole.format(osrRequired)} m² (${format(zone.osr)}% of floor area).`
+                : 'No numeric OSR ratio in this plan table.'}
+            </p>
+          </div>
+          <StatusBadge status={osrStatus} />
+        </li>
+
+        <li>
+          <div>
+            <strong>Open ground · Building law ({landOpenPct}% of land)</strong>
+            <p className="plot-note">
+              {whole.format(actualOpenGround)} m² open vs ≥ {whole.format(landOpenRequired)} m² ({landOpenPct}% of plot).
+            </p>
+          </div>
+          <StatusBadge status={landOpenStatus} />
+        </li>
+
+        <li>
+          <div>
             <strong>Building envelope setbacks</strong>
             <p className="plot-note">
               {envelope.error
@@ -750,7 +838,7 @@ function StepRules({
 
 export default function PlotResults({
   selection, data, rules, stub, editing, busy, message,
-  onFocus, onStartDrawing, onToggleEditing, onClear, onBuilding, onView3d,
+  onFocus, onStartDrawing, onStartCombining, onToggleEditing, onClear, onBuilding, onView3d,
 }: {
   selection: Selection;
   data: PlotData;
@@ -761,6 +849,7 @@ export default function PlotResults({
   message: string;
   onFocus: () => void;
   onStartDrawing: () => void;
+  onStartCombining: () => void;
   onToggleEditing: () => void;
   onClear: () => void;
   onBuilding: (building?: FeatureCollection, plot?: Polygon) => void;
@@ -772,6 +861,7 @@ export default function PlotResults({
   const [buildingType, setBuildingType] = useState(rules.buildingTypes[0].id);
   const [widthOverride, setWidthOverride] = useState('');
   const [floorCount, setFloorCount] = useState(DEFAULT_FLOORS);
+  const [coveragePct, setCoveragePct] = useState(MAX_COVERAGE_PCT);
   const [selectedBonuses, setSelectedBonuses] = useState<Set<number>>(() => new Set());
   const [overrides, setOverrides] = useState({ floorArea: '', height: '', setback: '', oppositeBoundary: '' });
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -795,11 +885,11 @@ export default function PlotResults({
   const sides = useMemo(() => plotSides(plot, sideRoads), [plot, roadKey]);
   const envelope = useMemo<Envelope>(() => {
     try {
-      return { count: floorCount, sides, floors: buildFloors(plot, sides, floorCount) };
+      return { count: floorCount, sides, floors: buildFloors(plot, sides, floorCount, coveragePct) };
     } catch (error) {
       return { count: floorCount, sides, floors: [], error: error instanceof Error ? error.message : String(error) };
     }
-  }, [plot, sides, floorCount]);
+  }, [plot, sides, floorCount, coveragePct]);
   const building = useMemo(() => floorsToGeoJSON(envelope.floors), [envelope]);
 
   useEffect(() => { onBuilding(building, selection.polygon); }, [building, selection, onBuilding]);
@@ -816,6 +906,30 @@ export default function PlotResults({
 
   const simulatedTotal = totalArea(envelope.floors);
   const simulatedHeight = floorCount * FLOOR_HEIGHT;
+  const groundArea = envelope.floors[0]?.area ?? 0;
+  const actualOpenGround = Math.max(0, view.area - groundArea);
+  const osrPct = zone?.osr ?? null;
+  const osrRequired = osrPct !== null ? (osrPct / 100) * simulatedTotal : null;
+  const landOpenPct = requiredLandOpenPct(buildingType, simulatedHeight);
+  const landOpenRequired = (landOpenPct / 100) * view.area;
+  const osrFails = osrRequired !== null && actualOpenGround + 0.5 < osrRequired;
+  const landOpenFails = actualOpenGround + 0.5 < landOpenRequired;
+  const openGroundFails = osrFails || landOpenFails;
+
+  // Estimate the highest coverage % (in [20, 99]) that meets both OSR and the land open-space rule.
+  const fitCoveragePct = useMemo(() => {
+    if (!openGroundFails || groundArea <= 0) return null;
+    const fullGround = groundArea / (coveragePct / 100);
+    if (fullGround <= 0) return null;
+    const effectiveFloors = simulatedTotal / groundArea;
+    const maxForLand = view.area * (1 - landOpenPct / 100);
+    const maxForOsr = osrPct !== null ? view.area / (1 + (osrPct / 100) * effectiveFloors) : Infinity;
+    const targetGround = Math.min(maxForLand, maxForOsr);
+    const pct = Math.floor((targetGround / fullGround) * 100) - 1;
+    if (pct < MIN_COVERAGE_PCT) return null;
+    return Math.min(MAX_COVERAGE_PCT - 1, pct);
+  }, [openGroundFails, groundArea, coveragePct, simulatedTotal, view.area, landOpenPct, osrPct]);
+
   const scenario: Scenario = {
     width: width !== null && width > 0 ? width : null,
     floorArea: overrides.floorArea ? inputNumber(overrides.floorArea) : simulatedTotal,
@@ -826,7 +940,7 @@ export default function PlotResults({
     distanceToOppositeRoadBoundary: inputNumber(overrides.oppositeBoundary),
   };
 
-  // Compute live top-bar status verdict from use, FAR, setbacks, road width, and building control checks.
+  // Compute live top-bar status verdict from use, FAR, open ground, setbacks, road width, and building control checks.
   const activeUse = zone?.rule?.uses?.find(u => u.buildingType === buildingType);
   const useConditionFail = activeUse?.conditions?.some(c => statusOf(evaluateCondition(c, scenario)) === 'fail') ?? false;
   const controlFail = rules.buildingControl.some(rule => {
@@ -834,7 +948,7 @@ export default function PlotResults({
     return res && res.applies !== 'no' && statusOf(res.requirements) === 'fail';
   });
   const emptyFloors = envelope.count - envelope.floors.filter(f => f.polygons.length > 0).length;
-  const hasFail = activeUse?.status === 'prohibited' || useConditionFail || controlFail
+  const hasFail = activeUse?.status === 'prohibited' || useConditionFail || controlFail || openGroundFails
     || (scenarioMaxArea !== null && simulatedTotal > scenarioMaxArea) || !!envelope.error || emptyFloors > 0;
   const verdict = hasFail
     ? { label: 'Fails a check', tone: 'fail' as const }
@@ -864,7 +978,7 @@ export default function PlotResults({
     const [x0, y0, x1, y1] = bounds(selection.polygon);
     onView3d([(x0 + x1) / 2, (y0 + y1) / 2]);
   };
-  const [kind] = plotLabels[selection.kind];
+  const kind = kindTitle(selection);
   const zoneLabel = zone ? (zone.subzone || zone.code) : 'Unzoned';
   const radius = rules.overlays.stationRadiusM ?? 500;
 
@@ -939,6 +1053,7 @@ export default function PlotResults({
             onFocus={onFocus}
             onToggleEditing={onToggleEditing}
             onStartDrawing={onStartDrawing}
+            onStartCombining={onStartCombining}
             onNext={() => goStep(2)}
             radius={radius}
           />
@@ -953,13 +1068,22 @@ export default function PlotResults({
             envelope={envelope}
             floorCount={floorCount}
             setFloorCount={setFloorCount}
+            coveragePct={coveragePct}
+            setCoveragePct={setCoveragePct}
+            plotArea={view.area}
             depth={view.depth}
             roadWidth={width}
             roadNeedsInput={roadNeedsInput}
             roadConflict={roadConflict}
             scenarioMaxArea={scenarioMaxArea}
             bonusPct={bonusPct}
-            osrPct={zone?.osr ?? null}
+            osrPct={osrPct}
+            landOpenPct={landOpenPct}
+            actualOpenGround={actualOpenGround}
+            osrRequired={osrRequired}
+            landOpenRequired={landOpenRequired}
+            openGroundFails={openGroundFails}
+            fitCoveragePct={fitCoveragePct}
             onView3d={handleView3d}
             onJumpRoad={jumpToRoad}
             onBack={() => goStep(1)}
@@ -982,6 +1106,10 @@ export default function PlotResults({
             scenarioMaxArea={scenarioMaxArea}
             envelope={envelope}
             simulatedTotal={simulatedTotal}
+            actualOpenGround={actualOpenGround}
+            osrRequired={osrRequired}
+            landOpenPct={landOpenPct}
+            landOpenRequired={landOpenRequired}
             overrides={overrides}
             setOverrides={setOverrides}
             onBack={() => goStep(2)}

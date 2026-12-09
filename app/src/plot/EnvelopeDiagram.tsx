@@ -4,12 +4,13 @@ import type { Floor, Side } from './envelope';
 const decimal = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 const fmt = (value: number) => decimal.format(value);
 
-export function EnvelopeDiagram({ floors, sides, depth, roadWidth, floorCount }: {
+export function EnvelopeDiagram({ floors, sides, depth, roadWidth, floorCount, coveragePct = 100 }: {
   floors: Floor[];
   sides: Side[];
   depth: number | null;
   roadWidth: number | null;
   floorCount: number;
+  coveragePct?: number;
 }) {
   const height = floorCount * FLOOR_HEIGHT;
   const slope = slopeRoad(sides);
@@ -34,13 +35,22 @@ export function EnvelopeDiagram({ floors, sides, depth, roadWidth, floorCount }:
   const slopeY = ground - slopeMaxH * yScale;
   const highY = ground - HIGH_RISE_M * yScale;
 
+  // Compute full legal buildable span on the ground, then inset symmetrically for coveragePct < 100%.
+  const fullLeft = xBoundary + groundRoadGap * xScale;
+  const fullRight = xRear - rearGap * xScale;
+  const fullSpan = Math.max(0, fullRight - fullLeft);
+  const linearScale = Math.sqrt(Math.max(0.1, Math.min(1, coveragePct / 100)));
+  const extraPad = (fullSpan * (1 - linearScale)) / 2;
+  const shrunkLeft = fullLeft + extraPad;
+  const shrunkRight = fullRight - extraPad;
+
   const plates = Array.from({ length: floorCount }, (_, i) => {
     const floor = floors[i];
     if (floor && floor.area <= 0) return null;
     const top = (i + 1) * FLOOR_HEIGHT;
     const gap = roadSide ? sideGap(roadSide, top, height, slope) : rearGap;
-    const x = xBoundary + gap * xScale;
-    const end = xRear - rearGap * xScale;
+    const x = Math.max(shrunkLeft, xBoundary + gap * xScale);
+    const end = shrunkRight;
     if (end <= x + 1) return null;
     const y = ground - top * yScale;
     const h = Math.max(1, FLOOR_HEIGHT * yScale - 0.6);
@@ -57,6 +67,9 @@ export function EnvelopeDiagram({ floors, sides, depth, roadWidth, floorCount }:
         <rect x={roadDrawLeft} y={22} width={Math.max(0, xBoundary - roadDrawLeft)} height={ground - 22} className="guide-road-band" />
         <path d={`M${xBoundary} 20V${ground} M${xRear.toFixed(1)} 20V${ground}`} className="guide-boundary" />
         <path d={`M10 ${ground}H368`} className="guide-ground" />
+        {coveragePct < 99.5 && fullSpan > 4 && (
+          <rect x={fullLeft} y={ground - height * yScale} width={fullSpan} height={height * yScale} className="guide-envelope-box" />
+        )}
         {roadSide && <path d={`M${far.toFixed(1)} ${ground} L${slopeX.toFixed(1)} ${slopeY.toFixed(1)}`} className="guide-slope" />}
         <path d={`M${xBoundary} ${highY.toFixed(1)}H334`} className="guide-highrise" />
         {plates}

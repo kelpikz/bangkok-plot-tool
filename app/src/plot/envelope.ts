@@ -103,8 +103,72 @@ function footprint(subject: Paths, cut: Paths) {
   return { area, polygons };
 }
 
+function pathsArea(paths: Paths): number {
+  const tree = new C.PolyTree();
+  difference(paths, []).Execute(C.ClipType.ctUnion, tree, C.PolyFillType.pftEvenOdd, C.PolyFillType.pftNonZero);
+  return C.JS.PolyTreeToExPolygons(tree).reduce((sum, { outer, holes }) => {
+    const holeArea = holes.reduce((acc, hole) => acc + Math.abs(C.Clipper.Area(hole)), 0);
+    return sum + Math.max(0, Math.abs(C.Clipper.Area(outer)) - holeArea);
+  }, 0) / (S * S);
+}
+
+function insetPaths(paths: Paths, deltaM: number): Paths {
+  if (deltaM <= 1e-4 || !paths.length) return paths;
+  const offset = new C.ClipperOffset(2.5, 0.02 * S);
+  offset.AddPaths(paths, C.JoinType.jtMiter, C.EndType.etClosedPolygon);
+  const out: Paths = [];
+  offset.Execute(out, -deltaM * S);
+  return out;
+}
+
+// Uniformly shrinks a buildable footprint polygon inward so its area matches `fraction` of the full
+// buildable area. Inward offsetting works cleanly on concave and combined L-shaped plots without ever
+// crossing back into the legal setback strip.
+function shrinkToCoverage(subject: Paths, fraction: number): Paths {
+  if (fraction >= 0.999 || !subject.length) return subject;
+  const fullArea = pathsArea(subject);
+  if (fullArea <= 0.1) return subject;
+  const targetArea = fullArea * Math.max(0.05, Math.min(1, fraction));
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const path of subject) for (const { X, Y } of path) {
+    if (X < minX) minX = X;
+    if (Y < minY) minY = Y;
+    if (X > maxX) maxX = X;
+    if (Y > maxY) maxY = Y;
+  }
+  let lo = 0;
+  let hi = Math.max(0.5, Math.min(maxX - minX, maxY - minY) / (2 * S));
+  let best = subject;
+  let bestDiff = Math.abs(fullArea - targetArea);
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    const candidate = insetPaths(subject, mid);
+    const area = candidate.length ? pathsArea(candidate) : 0;
+    if (area > 0.05) {
+      const diff = Math.abs(area - targetArea);
+      if (diff < bestDiff) {
+        best = candidate;
+        bestDiff = diff;
+      }
+    }
+    if (area > targetArea) lo = mid;
+    else hi = mid;
+  }
+  return best;
+}
+
+// Minimum open ground required as a share of the plot area under Bangkok building control rules:
+// 30% for residential uses (BKK Ordinance cl. 52) or any high-rise ≥ 23 m (MR 33 cl. 6),
+// 10% for other non-residential uses below 23 m (MR 55 cl. 33).
+export function requiredLandOpenPct(buildingType: string, height: number): number {
+  if (height >= HIGH_RISE_M) return 30;
+  if (buildingType === 'detached-house' || buildingType === 'row-house' || buildingType === 'condo') return 30;
+  return 10;
+}
+
 // Plot and sides in metres. Returns one footprint per floor, from the ground up.
-export function buildFloors(plot: Polygon, sides: Side[], count: number): Floor[] {
+// `coveragePct` (20–100) scales the ground footprint inside the legal setbacks so users can leave more open ground.
+export function buildFloors(plot: Polygon, sides: Side[], count: number, coveragePct = 100): Floor[] {
   const height = count * FLOOR_HEIGHT;
   const slope = slopeRoad(sides);
   const sloped = sides.map(side => !!slope && side.road?.id === slope.id);
@@ -114,6 +178,19 @@ export function buildFloors(plot: Polygon, sides: Side[], count: number): Floor[
   const base: Paths = [];
   difference(plot.map(toPath), cutAreas(sides, fixed, strips))
     .Execute(C.ClipType.ctDifference, base, C.PolyFillType.pftEvenOdd, C.PolyFillType.pftNonZero);
+
+  // When footprint coverage is below 100%, shrink the ground-floor buildable area inward first so
+  // upper floors stay vertically aligned over the building footprint and never overhang open ground.
+  let floorBase = base;
+  const clampedCoverage = Math.max(10, Math.min(100, coveragePct));
+  if (clampedCoverage < 99.9 && base.length) {
+    const groundGaps = sides.map((side, j) => sloped[j] ? sideGap(side, FLOOR_HEIGHT, height, slope) : 0);
+    const groundBuildable: Paths = [];
+    difference(base, cutAreas(sides, groundGaps, strips))
+      .Execute(C.ClipType.ctDifference, groundBuildable, C.PolyFillType.pftEvenOdd, C.PolyFillType.pftNonZero);
+    floorBase = shrinkToCoverage(groundBuildable, clampedCoverage / 100);
+  }
+
   const cache = new Map<string, ReturnType<typeof footprint>>();
   return Array.from({ length: count }, (_, i) => {
     const top = (i + 1) * FLOOR_HEIGHT;
@@ -121,7 +198,7 @@ export function buildFloors(plot: Polygon, sides: Side[], count: number): Floor[
     const key = gaps.map(gap => gap.toFixed(3)).join(',');
     let shape = cache.get(key);
     if (!shape) {
-      shape = footprint(base, cutAreas(sides, gaps, strips));
+      shape = footprint(floorBase, cutAreas(sides, gaps, strips));
       cache.set(key, shape);
     }
     return { base: i * FLOOR_HEIGHT, top, ...shape };

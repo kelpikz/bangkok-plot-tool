@@ -15,8 +15,9 @@ export const BUILDINGS_3D = 'buildings-3d';
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 export class PlotOverlay {
-  onClick?: (point: XY) => void;
+  onClick?: (point: XY, modifiers?: { shift: boolean }) => void;
   private outline: FeatureCollection = empty;
+  private combine: FeatureCollection = empty;
   // The dashed outline of the built plot cells, and the box around them. They come from the cell manifest.
   private area: FeatureCollection = empty;
   private areaBounds?: Bounds;
@@ -33,6 +34,13 @@ export class PlotOverlay {
       map.addLayer({
         id: 'plot-study-outline', type: 'line', source: 'plot-study',
         paint: { 'line-color': '#167761', 'line-width': 2, 'line-dasharray': [2, 2], 'line-opacity': 0.85 },
+      });
+      map.addSource('plot-combine', { type: 'geojson', data: this.combine });
+      map.addLayer({ id: 'plot-combine-fill', type: 'fill', source: 'plot-combine', paint: { 'fill-color': '#0e8c73', 'fill-opacity': 0.16 } });
+      map.addLayer({
+        id: 'plot-combine-line', type: 'line', source: 'plot-combine',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#0c6b58', 'line-width': 2, 'line-dasharray': [3, 2] },
       });
       map.addSource('plot-outline', { type: 'geojson', data: this.outline });
       map.addLayer({ id: 'plot-fill', type: 'fill', source: 'plot-outline', paint: { 'fill-color': '#12a082', 'fill-opacity': 0.28 } });
@@ -63,7 +71,7 @@ export class PlotOverlay {
     map.on('idle', () => this.hideOldBuildings());
     map.on('click', event => {
       if (event.originalEvent.target instanceof Element && event.originalEvent.target.closest('.plot-corner')) return;
-      this.onClick?.([event.lngLat.lng, event.lngLat.lat]);
+      this.onClick?.([event.lngLat.lng, event.lngLat.lat], { shift: event.originalEvent.shiftKey });
     });
   }
 
@@ -114,6 +122,20 @@ export class PlotOverlay {
         this.markers.push(marker);
       }
     }
+  }
+
+  setCombineSources(sources: Polygon[]) {
+    this.combine = sources.length
+      ? {
+        type: 'FeatureCollection',
+        features: sources.map(coordinates => ({
+          type: 'Feature',
+          geometry: { type: 'Polygon', coordinates },
+          properties: {},
+        })),
+      }
+      : empty;
+    this.map.getSource<GeoJSONSource>('plot-combine')?.setData(this.combine);
   }
 
   // `plot` is in longitude and latitude. Basemap buildings on it are hidden while the floors show.
