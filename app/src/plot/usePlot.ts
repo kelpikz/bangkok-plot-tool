@@ -208,8 +208,8 @@ export function usePlot(controller: RefObject<MapController | null>) {
     overlay.setOutline(draft ? undefined : selection?.polygon, draft ?? [], editing ? moveCorner : undefined);
   }, [controller, selection, draft, combining, combinePreview, editing, moveCorner]);
 
-  const showBuilding = useCallback((building?: FeatureCollection, plot?: Polygon) =>
-    controller.current?.plot.setBuilding(building, plot), [controller]);
+  const showBuilding = useCallback((building?: FeatureCollection, plot?: Polygon, openGround?: FeatureCollection) =>
+    controller.current?.plot.setBuilding(building, plot, openGround), [controller]);
 
   function startDrawing() {
     revision.current++;

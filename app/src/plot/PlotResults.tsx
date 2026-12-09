@@ -7,6 +7,9 @@ import type { Polygon } from './geometry';
 import { buildFloors, FLOOR_HEIGHT, floorsToGeoJSON, HIGH_RISE_M, plotSides, requiredLandOpenPct, sideGap, slopeRoad } from './envelope';
 import type { Floor, Side, SideRoad } from './envelope';
 import { EnvelopeDiagram } from './EnvelopeDiagram';
+import { designToGeoJSON, generateDesigns, openGroundToGeoJSON } from './generative';
+import { GenerativeDesigns } from './GenerativeDesigns';
+import type { GeneratedDesign, GenerativeGoal } from './generativeTypes';
 import { inspectPlot } from './inspect';
 import type { Inspection } from './inspect';
 import { evaluateBuildingControl, evaluateCondition } from './rules';
@@ -266,6 +269,8 @@ function StepSite({
 
 function StepBuilding({
   rules, activeShares, activePlan, buildingType, setBuildingType,
+  designMode, setDesignMode, designs, activeDesign, onSelectDesign,
+  goal, setGoal, variation, onNextVariation, onApplyManual,
   envelope, floorCount, setFloorCount, coveragePct, setCoveragePct,
   plotArea, depth, roadWidth, roadNeedsInput, roadConflict,
   scenarioMaxArea, bonusPct, osrPct, landOpenPct,
@@ -277,6 +282,16 @@ function StepBuilding({
   activePlan: Plan;
   buildingType: string;
   setBuildingType: (id: string) => void;
+  designMode: 'generative' | 'manual';
+  setDesignMode: (mode: 'generative' | 'manual') => void;
+  designs: GeneratedDesign[];
+  activeDesign: GeneratedDesign | null;
+  onSelectDesign: (id: string) => void;
+  goal: GenerativeGoal;
+  setGoal: (goal: GenerativeGoal) => void;
+  variation: number;
+  onNextVariation: () => void;
+  onApplyManual: (design: GeneratedDesign) => void;
   envelope: Envelope;
   floorCount: number;
   setFloorCount: (count: number) => void;
@@ -329,7 +344,7 @@ function StepBuilding({
         <div>
           <p className="guide-eyebrow">Step 02 · Design what fits</p>
           <h3>Shape a building</h3>
-          <p className="guide-intro">Choose a use, then adjust the number of floors.</p>
+          <p className="guide-intro">Choose a use, compare generative designs, or tune manually.</p>
         </div>
         <span className="guide-counter">02 / 03</span>
       </div>
@@ -375,6 +390,53 @@ function StepBuilding({
         </button>
       )}
 
+      <div className="guide-mode-toggle" role="group" aria-label="Building design mode">
+        <button type="button" className="guide-mode-btn" aria-pressed={designMode === 'generative'}
+          onClick={() => setDesignMode('generative')}>
+          Generative designs ({designs.length})
+        </button>
+        <button type="button" className="guide-mode-btn" aria-pressed={designMode === 'manual'}
+          onClick={() => setDesignMode('manual')}>
+          Manual envelope
+        </button>
+      </div>
+
+      {designMode === 'generative' ? (
+        <>
+          <GenerativeDesigns
+            designs={designs}
+            selectedId={activeDesign?.id ?? null}
+            onSelect={onSelectDesign}
+            goal={goal}
+            onGoalChange={setGoal}
+            variation={variation}
+            onNextVariation={onNextVariation}
+            onView3d={onView3d}
+            onApplyManual={onApplyManual}
+          />
+          {activeDesign && (
+            <article className="guide-card guide-designer">
+              <div className="guide-section-row">
+                <h4>{activeDesign.name} · Section</h4>
+                <span className="plot-note">{activeDesign.metrics.floors}F · {fmt1(activeDesign.metrics.heightM)} m</span>
+              </div>
+              <EnvelopeDiagram
+                floors={envelope.floors}
+                sides={envelope.sides}
+                depth={depth}
+                roadWidth={roadWidth}
+                floorCount={activeDesign.metrics.floors}
+                sectionBars={activeDesign.sectionBars}
+                totalHeightM={activeDesign.metrics.heightM}
+              />
+              <div className="guide-diagram-key">
+                <span><i className="guide-key-envelope" />Buildable envelope</span>
+                <span><i className="guide-key-slope" />2:1 height slope · MR 55 cl. 44</span>
+              </div>
+            </article>
+          )}
+        </>
+      ) : (
       <article className="guide-card guide-designer">
         <div className="guide-section-row">
           <h4>Building envelope</h4>
@@ -493,6 +555,7 @@ function StepBuilding({
           </ul>
         </details>
       </article>
+      )}
 
       <div className="guide-nav">
         <button type="button" onClick={onBack}>← Site &amp; road</button>
@@ -569,7 +632,7 @@ function StepRules({
   activeControls.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
 
   const emptyFloors = envelope.count - envelope.floors.filter(f => f.polygons.length > 0).length;
-  const farStatus: Status = scenarioMaxArea === null ? 'review' : simulatedTotal > scenarioMaxArea ? 'fail' : 'pass';
+  const farStatus: Status = scenarioMaxArea === null ? 'review' : simulatedTotal > scenarioMaxArea + 1 ? 'fail' : 'pass';
   const osrStatus: Status = osrRequired === null ? 'review' : actualOpenGround + 0.5 >= osrRequired ? 'pass' : 'fail';
   const landOpenStatus: Status = actualOpenGround + 0.5 >= landOpenRequired ? 'pass' : 'fail';
   const useStatus: Status = use?.status === 'prohibited' ? 'fail' : use?.status === 'allowed' ? 'pass' : 'review';
@@ -852,14 +915,23 @@ export default function PlotResults({
   onStartCombining: () => void;
   onToggleEditing: () => void;
   onClear: () => void;
-  onBuilding: (building?: FeatureCollection, plot?: Polygon) => void;
+  onBuilding: (building?: FeatureCollection, plot?: Polygon, openGround?: FeatureCollection) => void;
   onView3d: (center: [number, number]) => void;
 }) {
   const view = useMemo(() => inspectPlot(selection.polygon, selection.clicked, data, rules), [selection, data, rules]);
   const [step, setStep] = useState<Step>(2);
   const [activePlan, setActivePlan] = useState<Plan>(view.zoning[0]?.plan ?? '2556');
-  const [buildingType, setBuildingType] = useState(rules.buildingTypes[0].id);
+  const [buildingType, setBuildingType] = useState(() => {
+    if ((selection.kind === 'combined' || view.area >= 1200) && rules.buildingTypes.some(t => t.id === 'condo')) {
+      return 'condo';
+    }
+    return rules.buildingTypes[0].id;
+  });
   const [widthOverride, setWidthOverride] = useState('');
+  const [designMode, setDesignMode] = useState<'generative' | 'manual'>('generative');
+  const [goal, setGoal] = useState<GenerativeGoal>('balanced');
+  const [variation, setVariation] = useState(0);
+  const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null);
   const [floorCount, setFloorCount] = useState(DEFAULT_FLOORS);
   const [coveragePct, setCoveragePct] = useState(MAX_COVERAGE_PCT);
   const [selectedBonuses, setSelectedBonuses] = useState<Set<number>>(() => new Set());
@@ -883,17 +955,6 @@ export default function PlotResults({
   }));
   const roadKey = JSON.stringify(sideRoads);
   const sides = useMemo(() => plotSides(plot, sideRoads), [plot, roadKey]);
-  const envelope = useMemo<Envelope>(() => {
-    try {
-      return { count: floorCount, sides, floors: buildFloors(plot, sides, floorCount, coveragePct) };
-    } catch (error) {
-      return { count: floorCount, sides, floors: [], error: error instanceof Error ? error.message : String(error) };
-    }
-  }, [plot, sides, floorCount, coveragePct]);
-  const building = useMemo(() => floorsToGeoJSON(envelope.floors), [envelope]);
-
-  useEffect(() => { onBuilding(building, selection.polygon); }, [building, selection, onBuilding]);
-  useEffect(() => () => onBuilding(undefined), [onBuilding]);
 
   const activeShares = view.zoning.find(s => s.plan === activePlan) ?? view.zoning[0];
   const zone = mainRow(activeShares);
@@ -904,10 +965,58 @@ export default function PlotResults({
   const bonusPct = Math.min(MAX_BONUS_PCT, activeBonusCount * BONUS_STEP_PCT);
   const scenarioMaxArea = baseMaxArea !== null ? baseMaxArea * (1 + bonusPct / 100) : null;
 
-  const simulatedTotal = totalArea(envelope.floors);
-  const simulatedHeight = floorCount * FLOOR_HEIGHT;
-  const groundArea = envelope.floors[0]?.area ?? 0;
-  const actualOpenGround = Math.max(0, view.area - groundArea);
+  const designs = useMemo<GeneratedDesign[]>(() => {
+    try {
+      return generateDesigns({
+        plot,
+        sides,
+        inspection: view,
+        rules,
+        activePlan,
+        buildingType,
+        roadWidth: width,
+        farBonusPct: bonusPct,
+        goal,
+        variation,
+      });
+    } catch (error) {
+      console.error('Generative design engine failed', error);
+      return [];
+    }
+  }, [plot, sides, view, rules, activePlan, buildingType, width, bonusPct, goal, variation]);
+
+  const activeDesign = designMode === 'generative'
+    ? (designs.find(design => design.id === selectedDesignId) ?? designs[0] ?? null)
+    : null;
+
+  const envelope = useMemo<Envelope>(() => {
+    try {
+      return { count: floorCount, sides, floors: buildFloors(plot, sides, floorCount, coveragePct) };
+    } catch (error) {
+      return { count: floorCount, sides, floors: [], error: error instanceof Error ? error.message : String(error) };
+    }
+  }, [plot, sides, floorCount, coveragePct]);
+
+  const building = useMemo(
+    () => (activeDesign ? designToGeoJSON(activeDesign) : floorsToGeoJSON(envelope.floors)),
+    [activeDesign, envelope],
+  );
+  const openGroundGeo = useMemo(
+    () => (activeDesign ? openGroundToGeoJSON(activeDesign) : undefined),
+    [activeDesign],
+  );
+
+  useEffect(() => { onBuilding(building, selection.polygon, openGroundGeo); }, [building, selection, openGroundGeo, onBuilding]);
+  useEffect(() => () => onBuilding(undefined), [onBuilding]);
+
+  const manualTotal = totalArea(envelope.floors);
+  const manualHeight = floorCount * FLOOR_HEIGHT;
+  const manualGround = envelope.floors[0]?.area ?? 0;
+
+  const simulatedTotal = activeDesign ? activeDesign.metrics.gfaM2 : manualTotal;
+  const simulatedHeight = activeDesign ? activeDesign.metrics.heightM : manualHeight;
+  const groundArea = activeDesign ? activeDesign.metrics.footprintM2 : manualGround;
+  const actualOpenGround = activeDesign ? activeDesign.metrics.openGroundM2 : Math.max(0, view.area - manualGround);
   const osrPct = zone?.osr ?? null;
   const osrRequired = osrPct !== null ? (osrPct / 100) * simulatedTotal : null;
   const landOpenPct = requiredLandOpenPct(buildingType, simulatedHeight);
@@ -916,22 +1025,45 @@ export default function PlotResults({
   const landOpenFails = actualOpenGround + 0.5 < landOpenRequired;
   const openGroundFails = osrFails || landOpenFails;
 
-  // Estimate the highest coverage % (in [20, 99]) that meets both OSR and the land open-space rule.
+  // Estimate the highest coverage % (in [20, 99]) that meets both OSR and the land open-space rule (for manual mode).
   const fitCoveragePct = useMemo(() => {
-    if (!openGroundFails || groundArea <= 0) return null;
-    const fullGround = groundArea / (coveragePct / 100);
+    if (!openGroundFails || manualGround <= 0) return null;
+    const fullGround = manualGround / (coveragePct / 100);
     if (fullGround <= 0) return null;
-    const effectiveFloors = simulatedTotal / groundArea;
+    const effectiveFloors = manualTotal / manualGround;
     const maxForLand = view.area * (1 - landOpenPct / 100);
     const maxForOsr = osrPct !== null ? view.area / (1 + (osrPct / 100) * effectiveFloors) : Infinity;
     const targetGround = Math.min(maxForLand, maxForOsr);
     const pct = Math.floor((targetGround / fullGround) * 100) - 1;
     if (pct < MIN_COVERAGE_PCT) return null;
     return Math.min(MAX_COVERAGE_PCT - 1, pct);
-  }, [openGroundFails, groundArea, coveragePct, simulatedTotal, view.area, landOpenPct, osrPct]);
+  }, [openGroundFails, manualGround, coveragePct, manualTotal, view.area, landOpenPct, osrPct]);
 
+  const handleApplyManual = (design: GeneratedDesign) => {
+    const targetFloors = Math.min(MAX_FLOORS, Math.max(1, design.metrics.floors));
+    setFloorCount(targetFloors);
+    try {
+      const fullFloors = buildFloors(plot, sides, targetFloors, 100);
+      const fullGround = fullFloors[0]?.area ?? 0;
+      if (fullGround > 0) {
+        const approxPct = Math.round((design.metrics.footprintM2 / fullGround) * 100);
+        setCoveragePct(Math.max(MIN_COVERAGE_PCT, Math.min(MAX_COVERAGE_PCT, approxPct)));
+      }
+    } catch {
+      setCoveragePct(MAX_COVERAGE_PCT);
+    }
+    setDesignMode('manual');
+  };
+
+  const widestRoadWidth = useMemo(() => {
+    const widths = sideRoads.map(r => r.width).filter((w): w is number => w !== null && w > 0);
+    return widths.length ? Math.max(...widths) : null;
+  }, [roadKey]);
+  const scenarioWidth = widthOverride
+    ? (width !== null && width > 0 ? width : null)
+    : widestRoadWidth;
   const scenario: Scenario = {
-    width: width !== null && width > 0 ? width : null,
+    width: scenarioWidth,
     floorArea: overrides.floorArea ? inputNumber(overrides.floorArea) : simulatedTotal,
     height: overrides.height ? inputNumber(overrides.height) : simulatedHeight,
     stationDistance: view.station?.distance ?? null,
@@ -947,16 +1079,31 @@ export default function PlotResults({
     const res = evaluateBuildingControl(rule, scenario, buildingType);
     return res && res.applies !== 'no' && statusOf(res.requirements) === 'fail';
   });
-  const emptyFloors = envelope.count - envelope.floors.filter(f => f.polygons.length > 0).length;
+  const emptyFloors = activeDesign
+    ? 0
+    : envelope.count - envelope.floors.filter(f => f.polygons.length > 0).length;
   const hasFail = activeUse?.status === 'prohibited' || useConditionFail || controlFail || openGroundFails
-    || (scenarioMaxArea !== null && simulatedTotal > scenarioMaxArea) || !!envelope.error || emptyFloors > 0;
+    || (scenarioMaxArea !== null && simulatedTotal > scenarioMaxArea + 1)
+    || (!activeDesign && (!!envelope.error || emptyFloors > 0))
+    || (activeDesign?.compliance.status === 'fail');
   const verdict = hasFail
     ? { label: 'Fails a check', tone: 'fail' as const }
     : roadConflict
       ? { label: 'Width conflict', tone: 'unknown' as const }
       : width === null
         ? { label: 'Needs road width', tone: 'unknown' as const }
-        : { label: 'Review checks', tone: 'unknown' as const };
+        : activeDesign?.compliance.status === 'pass'
+          ? { label: 'Compliant', tone: 'pass' as const }
+          : { label: 'Review checks', tone: 'unknown' as const };
+
+  const handleSelectBuildingType = (nextType: string) => {
+    setBuildingType(nextType);
+    setSelectedDesignId(null);
+  };
+  const handleSelectGoal = (nextGoal: GenerativeGoal) => {
+    setGoal(nextGoal);
+    setSelectedDesignId(null);
+  };
 
   const goStep = (next: Step) => {
     setStep(next);
@@ -1064,7 +1211,17 @@ export default function PlotResults({
             activeShares={activeShares}
             activePlan={activePlan}
             buildingType={buildingType}
-            setBuildingType={setBuildingType}
+            setBuildingType={handleSelectBuildingType}
+            designMode={designMode}
+            setDesignMode={setDesignMode}
+            designs={designs}
+            activeDesign={activeDesign}
+            onSelectDesign={setSelectedDesignId}
+            goal={goal}
+            setGoal={handleSelectGoal}
+            variation={variation}
+            onNextVariation={() => setVariation(v => v + 1)}
+            onApplyManual={handleApplyManual}
             envelope={envelope}
             floorCount={floorCount}
             setFloorCount={setFloorCount}
@@ -1104,7 +1261,13 @@ export default function PlotResults({
             bonusPct={bonusPct}
             baseMaxArea={baseMaxArea}
             scenarioMaxArea={scenarioMaxArea}
-            envelope={envelope}
+            envelope={activeDesign
+              ? {
+                count: activeDesign.metrics.floors,
+                sides,
+                floors: activeDesign.floors.map(f => ({ base: f.base, top: f.top, area: f.area, polygons: f.polygons })),
+              }
+              : envelope}
             simulatedTotal={simulatedTotal}
             actualOpenGround={actualOpenGround}
             osrRequired={osrRequired}

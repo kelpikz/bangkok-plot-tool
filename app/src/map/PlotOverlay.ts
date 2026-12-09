@@ -22,6 +22,7 @@ export class PlotOverlay {
   private area: FeatureCollection = empty;
   private areaBounds?: Bounds;
   private building: FeatureCollection = empty;
+  private openGround: FeatureCollection = empty;
   private buildingPlot?: Polygon;
   private hidden = '';
   private markers: Marker[] = [];
@@ -44,6 +45,9 @@ export class PlotOverlay {
       });
       map.addSource('plot-outline', { type: 'geojson', data: this.outline });
       map.addLayer({ id: 'plot-fill', type: 'fill', source: 'plot-outline', paint: { 'fill-color': '#12a082', 'fill-opacity': 0.28 } });
+      // Landscaped open ground / courtyards shown beneath generative designs.
+      map.addSource('plot-landscape', { type: 'geojson', data: this.openGround });
+      map.addLayer({ id: 'plot-landscape', type: 'fill', source: 'plot-landscape', paint: { 'fill-color': '#4da66d', 'fill-opacity': 0.36 } });
       map.addLayer({
         id: 'plot-line', type: 'line', source: 'plot-outline',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -53,13 +57,16 @@ export class PlotOverlay {
         id: 'plot-points', type: 'circle', source: 'plot-outline', filter: ['==', '$type', 'Point'],
         paint: { 'circle-color': '#fff', 'circle-stroke-color': '#006b52', 'circle-stroke-width': 2, 'circle-radius': 4 },
       });
-      // The allowed building: one slab per floor (plot/envelope.ts).
+      // The allowed building or generative massing: one slab per floor.
       map.addSource('plot-building', { type: 'geojson', data: this.building });
       map.addLayer({
         id: 'plot-building', type: 'fill-extrusion', source: 'plot-building',
         paint: {
-          'fill-extrusion-color': '#12a082', 'fill-extrusion-opacity': 0.8,
-          'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'],
+          'fill-extrusion-color': ['coalesce', ['get', 'color'], '#12a082'],
+          'fill-extrusion-opacity': 0.88,
+          'fill-extrusion-vertical-gradient': true,
+          'fill-extrusion-base': ['get', 'base'],
+          'fill-extrusion-height': ['get', 'top'],
         },
       });
     });
@@ -139,10 +146,12 @@ export class PlotOverlay {
   }
 
   // `plot` is in longitude and latitude. Basemap buildings on it are hidden while the floors show.
-  setBuilding(building: FeatureCollection | undefined, plot?: Polygon) {
+  setBuilding(building: FeatureCollection | undefined, plot?: Polygon, openGround?: FeatureCollection) {
     this.building = building ?? empty;
+    this.openGround = building ? (openGround ?? empty) : empty;
     this.buildingPlot = building ? plot : undefined;
     this.map.getSource<GeoJSONSource>('plot-building')?.setData(this.building);
+    this.map.getSource<GeoJSONSource>('plot-landscape')?.setData(this.openGround);
     this.hideOldBuildings();
   }
 
