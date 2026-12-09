@@ -1,22 +1,24 @@
 // Packs the complete cells of app/build/cells/ for the browser (the app loads one cell at a time).
-// Writes app/public/plot/cells/: {key}.bin (core layers and lots) and index.json (the manifest).
-// A cell is complete when it has done.json and lots-done.json. Run build-cells.mjs and build-cell-lots.mjs first.
-// Usage: node scripts/pack-cells.mjs [outDir]
+// Writes app/public/plot/cells/: {key}.bin (core layers, lots and parcels) and index.json (the manifest).
+// A cell needs done.json and either lots-done.json or a parcel file.
+// Usage: node scripts/pack-cells.mjs [outDir] [--merge]
+// --merge updates these cells without removing other already packed cells.
 //
 // File format (read by decodeCell in src/plot/data.ts). All numbers are LEB128 varints. A signed number is zigzag coded.
 //   strings: the count, then for each string its byte length and its UTF-8 bytes. Properties point into this table.
-//   layers, in this order: blocks, roads, fallback, publicWays, zones2556, zonesDraft, height, stations, sites, lots.
-//   Each layer: a grid (0 or 1, see GRIDS), the feature count, then the features.
+//   layers, in this order: blocks, roads, fallback, publicWays, zones2556, zonesDraft, height, stations, sites, lots, parcels.
+//   Geographic layers: a grid (0 or 1, see GRIDS), the feature count, then the features.
 // Coordinates are whole steps on a fixed grid of longitude and latitude, counted from the SW corner of the cell.
 // Grid 0 has GRID_X steps in 0.01° of longitude and GRID_Y steps in 0.01° of latitude (about 10 cm each).
 // Grid 1 has 100000 steps in 0.01° (1e-7°, about 1 cm): the same rounding as the first cell files.
 // Cell edges lie exactly on both grids, so data cut at a cell edge stays on that edge.
 // A ring is: the point count, then the step from each point to the next. The first step is from the first point
 // of the last ring written in the layer (from the cell corner for the first ring).
-// A closed ring leaves out its last point. Lots are rings in decimetres of the metre plane (see build-lots.mjs).
+// A closed ring leaves out its last point. Lots and parcels are rings in decimetres of the metre plane.
+// The parcel layer is optional so files written before parcels were added remain readable.
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { GRID_X, GRID_Y } from '../src/plot/data.ts';
@@ -24,9 +26,12 @@ import { toMetres } from '../src/plot/geometry.ts';
 
 // PACK_CELLS_DIR=<dir> reads the cells from another folder (default: app/build/cells).
 const cellsDir = process.env.PACK_CELLS_DIR ? `${resolve(process.env.PACK_CELLS_DIR)}/` : fileURLToPath(new URL('../build/cells/', import.meta.url));
-const outDir = process.argv[2] ?? fileURLToPath(new URL('../public/plot/cells/', import.meta.url));
+const parcelsDir = fileURLToPath(new URL('../build/parcels/', import.meta.url));
+const outDir = process.argv.slice(2).find(arg => arg !== '--merge') ?? fileURLToPath(new URL('../public/plot/cells/', import.meta.url));
+const merge = process.argv.includes('--merge');
 const keys = (await readdir(cellsDir, { withFileTypes: true }))
-  .filter(row => row.isDirectory() && existsSync(`${cellsDir}${row.name}/done.json`) && existsSync(`${cellsDir}${row.name}/lots-done.json`))
+  .filter(row => row.isDirectory() && existsSync(`${cellsDir}${row.name}/done.json`)
+    && (existsSync(`${cellsDir}${row.name}/lots-done.json`) || existsSync(join(parcelsDir, `${row.name}.json`))))
   .map(row => row.name).sort();
 const readCell = async (key, name) => JSON.parse(await readFile(`${cellsDir}${key}/${name}`, 'utf8'));
 
@@ -84,6 +89,36 @@ function quantise(coordinates, closed, cx, cy, grid) {
   }
   if (closed) while (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
   return out.length >= (closed ? 3 : 2) ? out : undefined;
+}
+
+// Parcel rings use the same decimetre steps as prebuilt lots.
+function parcelRing(coordinates) {
+  const points = [];
+  for (const point of coordinates) {
+    const xy = toMetres(point).map(value => Math.round(value * 10));
+    const last = points.at(-1);
+    if (!last || last[0] !== xy[0] || last[1] !== xy[1]) points.push(xy);
+  }
+  while (points.length > 1 && points[0][0] === points.at(-1)[0] && points[0][1] === points.at(-1)[1]) points.pop();
+  if (points.length < 3) return undefined;
+  let x = 0, y = 0;
+  return points.flatMap(point => { const step = [point[0] - x, point[1] - y]; [x, y] = point; return step; });
+}
+
+function writePieces(bytes, pieces, cursor) {
+  for (const piece of pieces) {
+    bytes.uint(piece.length);
+    for (const flat of piece) {
+      bytes.uint(flat.length / 2);
+      let [x, y] = [0, 0];
+      for (let i = 0; i < flat.length; i += 2) {
+        x += flat[i]; y += flat[i + 1];
+        if (i === 0) { bytes.int(x - cursor[0]); bytes.int(y - cursor[1]); cursor = [x, y]; }
+        else { bytes.int(flat[i]); bytes.int(flat[i + 1]); }
+      }
+    }
+  }
+  return cursor;
 }
 
 const dropped = {};
@@ -265,20 +300,34 @@ function encodeCell(key, source) {
         bytes.int(block - lastId);
         lastId = block;
         bytes.uint(pieces.length * 2 + (parcel === 1 ? 1 : 0));
-        for (const piece of pieces) {
-          bytes.uint(piece.length);
-          for (const flat of piece) {
-            bytes.uint(flat.length / 2);
-            let [x, y] = [0, 0];
-            for (let i = 0; i < flat.length; i += 2) {
-              x += flat[i]; y += flat[i + 1];
-              if (i === 0) { bytes.int(x - cursor[0]); bytes.int(y - cursor[1]); cursor = [x, y]; } else { bytes.int(flat[i]); bytes.int(flat[i + 1]); }
-            }
-          }
-        }
+        cursor = writePieces(bytes, pieces, cursor);
       }
       layers.append(bytes);
       sizes.lots = bytes.data.length;
+    }
+
+    // Parcels: id and complete polygon pieces, with the same ring encoding as lots.
+    {
+      const { parcels } = await source('parcels.json');
+      const encoded = parcels.map(([id, polygons]) => [id, polygons.map(polygon => {
+        const rings = polygon.map(parcelRing);
+        return rings[0] ? rings.filter(Boolean) : undefined;
+      }).filter(Boolean)]).filter(([, pieces]) => pieces.length);
+      if (encoded.length) {
+        const bytes = new Bytes();
+        let lastId = 0;
+        let cursor = [0, 0];
+        bytes.uint(encoded.length);
+        for (const [id, pieces] of encoded) {
+          bytes.int(id - lastId);
+          lastId = id;
+          bytes.uint(pieces.length);
+          cursor = writePieces(bytes, pieces, cursor);
+        }
+        layers.append(bytes);
+        sizes.parcels = bytes.data.length;
+      }
+      if (encoded.length !== parcels.length) dropped.parcels = (dropped.parcels ?? 0) + parcels.length - encoded.length;
     }
 
     out.uint(table.length);
@@ -291,25 +340,36 @@ function encodeCell(key, source) {
 
 const kb = bytes => `${(bytes / 1024).toFixed(0)} KB`;
 const rows = [];
-const cells = {};
+const indexFile = join(outDir, 'index.json');
+const cells = merge && existsSync(indexFile) ? JSON.parse(await readFile(indexFile, 'utf8')).cells : {};
 const layerTotals = {};
-await rm(outDir, { recursive: true, force: true });
+if (!merge) await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
 
 for (const key of keys) {
-  const source = async name => readCell(key, name);
+  const source = async name => {
+    if (name === 'parcels.json') {
+      const file = join(parcelsDir, `${key}.json`);
+      return existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : { parcels: [] };
+    }
+    if (name === 'lots.json' && !existsSync(`${cellsDir}${key}/lots-done.json`)) return { lots: [] };
+    return readCell(key, name);
+  };
   const { bytes, sizes } = await encodeCell(key, source);
-  cells[key] = outward(extent((await readCell(key, 'blocks.geojson')).features));
-  await writeFile(`${outDir}${key}.bin`, bytes);
-  rows.push({ key, bytes: bytes.length, gzip: gzipSync(bytes).length });
+  const blocks = (await readCell(key, 'blocks.geojson')).features;
+  const [x, y] = key.split('_').map(Number);
+  cells[key] = blocks.length ? outward(extent(blocks)) : [x / 100, y / 100, (x + 1) / 100, (y + 1) / 100];
+  await writeFile(join(outDir, `${key}.bin`), bytes);
+  rows.push({ key, bytes: bytes.length, gzip: gzipSync(bytes).length, parcels: sizes.parcels ?? 0 });
   for (const [name, size] of Object.entries(sizes)) layerTotals[name] = (layerTotals[name] ?? 0) + size;
 }
 const index = JSON.stringify({ cells });
-await writeFile(`${outDir}index.json`, index);
+await writeFile(indexFile, index);
 const sum = pick => rows.reduce((total, row) => total + pick(row), 0);
 rows.sort((a, b) => b.bytes - a.bytes);
 console.log('largest cells:');
 for (const row of rows.slice(0, 5)) console.log(`${row.key}  ${kb(row.bytes).padStart(8)} raw / ${kb(row.gzip).padStart(7)} gzip`);
+for (const row of rows.filter(row => row.parcels)) console.log(`${row.key}  parcel layer ${row.parcels} bytes raw`);
 console.log('bytes per layer, all cells:', Object.entries(layerTotals).map(([name, size]) => `${name} ${kb(size)}`).join(', '));
 if (Object.keys(dropped).length) console.log('features dropped:', dropped);
 const raw = sum(row => row.bytes) + index.length;

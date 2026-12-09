@@ -3,7 +3,6 @@
 // It reports crashes, plot sizes, invalid outlines and plots with no attached road.
 // It also runs each plot on the data of all cells, and counts plots that differ in area or road.
 import { readFile } from 'node:fs/promises';
-import { boxOf } from '../src/plot/extent.ts';
 import { toMetres, validPlot } from '../src/plot/geometry.ts';
 import { inspectPlot } from '../src/plot/inspect.ts';
 import { openCells, rulesFile } from './plot-cells.mjs';
@@ -12,14 +11,17 @@ const cells = await openCells();
 const everything = await cells.all();
 const rules = JSON.parse(await readFile(rulesFile, 'utf8'));
 
-const N = 20;
-const [w, s, e, n] = boxOf(Object.keys(cells.manifest.cells));
+// A 3 × 3 grid of clicks in each built cell. Cells can have gaps between them.
+const N = 3;
+const points = Object.keys(cells.manifest.cells).flatMap(key => {
+  const [x, y] = key.split('_').map(Number);
+  return Array.from({ length: N * N }, (_, k) => [(x + (Math.floor(k / N) + 0.5) / N) / 100, (y + (k % N + 0.5) / N) / 100]);
+});
 const areas = [];
 const counts = { clicks: 0, noPlot: 0, block: 0, lot: 0, parcel: 0, failed: 0, invalid: 0, noRoad: 0, differs: 0 };
 let slowest = 0;
 let slowestAt = '';
-for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-  const point = [w + (e - w) * (i + 0.5) / N, s + (n - s) * (j + 0.5) / N];
+for (const point of points) {
   counts.clicks++;
   const { data, estimate } = await cells.plotAt(point);
   if (!estimate) { counts.noPlot++; continue; }

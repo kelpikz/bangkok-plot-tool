@@ -3,6 +3,8 @@
 // and their road frontage. The app uses these lots when a click falls in a block larger than LOT_SPLIT_M2.
 // Blocks that fail a check are left out; the app then uses its building-centre split.
 import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { Delaunay } from 'd3-delaunay';
 import { difference as rawDifference, intersection as rawIntersection, setPrecision, union as rawUnion } from 'polyclip-ts';
@@ -12,10 +14,9 @@ import {
 } from '../src/plot/geometry.ts';
 import { LOT_SPLIT_M2 } from '../src/plot/inspect.ts';
 import { BOX, OUT } from './plot-env.mjs';
-import { MIN_AREA_M2, readBuildings } from './plot-buildings.mjs';
+import { MIN_AREA_M2, openBuildingsArchive, readBuildings } from './plot-buildings.mjs';
 
 const root = new URL('../../', import.meta.url);
-const output = new URL('lots.json', OUT);
 const parcelsFile = new URL('pocs/poc-parcels/data/bma_city_data_silom_ownership.geojson', root);
 const PARCEL_FIT = 0.9; // A BMA outline must lie this much inside one block to be used.
 const PARCEL_OVERLAP = 0.1; // Of two overlapping outlines, the smaller is skipped above this share.
@@ -32,7 +33,6 @@ const SIMPLIFY_M = 0.35;
 const MIN_PIECE_M2 = 5; // A piece of a building inside the block smaller than this is left where it is.
 const PART_SHARE = 0.3; // A building counts for a block when its centre is inside, or this share of it (or MIN_AREA_M2) is.
 const lumphiniPark = toMetres([100.54114, 13.72935]);
-const studyEdges = [...toMetres(BOX.slice(0, 2)), ...toMetres(BOX.slice(2))];
 
 setPrecision(0.000001);
 
@@ -58,6 +58,120 @@ const retrying = operation => (...shapes) => {
 const difference = retrying(rawDifference);
 const intersection = retrying(rawIntersection);
 const union = retrying(rawUnion);
+
+const snap = ring => ring.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
+const closed = ring => [...ring, ring[0]];
+const key = ([x, y]) => `${x.toFixed(5)},${y.toFixed(5)}`;
+const shapeArea = shape => shape.reduce((total, polygon) => total + polygonArea(polygon), 0);
+
+// Fast 2D uniform spatial grid for segment/polygon bounding boxes.
+function makeEdgeGrid(edges, cellSize = 25) {
+  const cells = new Map();
+  for (const edge of edges) {
+    const [w, s, e, n] = edge.box;
+    const x0 = Math.floor(w / cellSize), x1 = Math.floor(e / cellSize);
+    const y0 = Math.floor(s / cellSize), y1 = Math.floor(n / cellSize);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const k = (x + 100000) * 200000 + (y + 100000);
+      let list = cells.get(k);
+      if (!list) { list = []; cells.set(k, list); }
+      list.push(edge);
+    }
+  }
+  return {
+    hasOverlap(box, pad = 0) {
+      const x0 = Math.floor((box[0] - pad) / cellSize), x1 = Math.floor((box[2] + pad) / cellSize);
+      const y0 = Math.floor((box[1] - pad) / cellSize), y1 = Math.floor((box[3] + pad) / cellSize);
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+        const list = cells.get((x + 100000) * 200000 + (y + 100000));
+        if (!list) continue;
+        for (const edge of list) {
+          if (overlaps(box, edge.box, pad)) return true;
+        }
+      }
+      return false;
+    },
+    nearPoint(point, pad) {
+      const x0 = Math.floor((point[0] - pad) / cellSize), x1 = Math.floor((point[0] + pad) / cellSize);
+      const y0 = Math.floor((point[1] - pad) / cellSize), y1 = Math.floor((point[1] + pad) / cellSize);
+      if (x0 === x1 && y0 === y1) return cells.get((x0 + 100000) * 200000 + (y0 + 100000)) ?? [];
+      const seen = new Set();
+      const out = [];
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+        const list = cells.get((x + 100000) * 200000 + (y + 100000));
+        if (!list) continue;
+        for (const edge of list) {
+          if (seen.has(edge)) continue;
+          seen.add(edge);
+          out.push(edge);
+        }
+      }
+      return out;
+    },
+  };
+}
+
+function ringEdges(polygon) {
+  return polygon.flatMap(ring => [...segments(ring)].map(([a, b]) => ({ a, b, box: bounds([[a, b]]) })));
+}
+
+// Fast O(V) Sutherland-Hodgman rectangle clipper.
+// Reduces a 400-vertex city block to ~6 vertices around a small lot/building before calling polyclip-ts.
+function clipRingToRect(ring, [x0, y0, x1, y1]) {
+  let pts = ring.slice(0, -1);
+  if (pts.length < 3) return null;
+  const clip = (inside, intersect) => {
+    const out = [];
+    let prev = pts[pts.length - 1];
+    let prevIn = inside(prev);
+    for (let i = 0; i < pts.length; i++) {
+      const curr = pts[i];
+      const currIn = inside(curr);
+      if (currIn) {
+        if (!prevIn) out.push(intersect(prev, curr));
+        out.push(curr);
+      } else if (prevIn) {
+        out.push(intersect(prev, curr));
+      }
+      prev = curr;
+      prevIn = currIn;
+    }
+    pts = out;
+  };
+  clip(p => p[0] >= x0, (a, b) => [x0, a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0])]);
+  if (pts.length < 3) return null;
+  clip(p => p[0] <= x1, (a, b) => [x1, a[1] + (b[1] - a[1]) * (x1 - a[0]) / (b[0] - a[0])]);
+  if (pts.length < 3) return null;
+  clip(p => p[1] >= y0, (a, b) => [a[0] + (b[0] - a[0]) * (y0 - a[1]) / (b[1] - a[1]), y0]);
+  if (pts.length < 3) return null;
+  clip(p => p[1] <= y1, (a, b) => [a[0] + (b[0] - a[0]) * (y1 - a[1]) / (b[1] - a[1]), y1]);
+  if (pts.length < 3) return null;
+  return [...pts, pts[0]];
+}
+
+function clipPolyToRect(polygon, box, pad = 1) {
+  const rect = [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad];
+  const outer = clipRingToRect(polygon[0], rect);
+  if (!outer) return null;
+  const out = [outer];
+  for (let i = 1; i < polygon.length; i++) {
+    const hole = clipRingToRect(polygon[i], rect);
+    if (hole) out.push(hole);
+  }
+  return out;
+}
+
+// Fast exact check: is a polygon completely inside `container` without touching its boundary?
+function strictlyInside(polygon, polyBox, container, containerGrid) {
+  if (containerGrid.hasOverlap(polyBox, 0.02)) return false;
+  return contains(polygon[0][0], container);
+}
+
+// Fast exact check: is a polygon completely disjoint from `container`?
+function strictlyOutside(polygon, polyBox, container, containerGrid) {
+  if (containerGrid.hasOverlap(polyBox, 0.02)) return false;
+  return !contains(polygon[0][0], container);
+}
 
 function outlineSamples(building, block, neighbours) {
   const points = [];
@@ -96,7 +210,6 @@ function* frontageSamples(points, building, boundary, obstacles, interior) {
       distance = hit.dist;
       nearest = { ...hit, a, b, studyEdge, inside: cross(subtract(b, a), subtract(point, a)) * interior > 0 };
     }
-    // A corner has no single perpendicular. The study boundary is not a road.
     if (!nearest?.inside || nearest.studyEdge || nearest.fraction === 0 || nearest.fraction === 1 || distance < STEP_M) continue;
     if (dot(subtract(seed, point), subtract(nearest.hit, point)) >= 0) continue;
     const ray = [point, nearest.hit];
@@ -105,15 +218,9 @@ function* frontageSamples(points, building, boundary, obstacles, interior) {
       && crossings(...ray, a, b).some(t => t > 0.001 && t < 0.999))) continue;
     if (nearby.some(obstacle => overlaps(obstacle.box, box, BUILDING_CLEARANCE_M)
       && lineDistanceToPolygon(ray, obstacle.polygon) <= BUILDING_CLEARANCE_M)) continue;
-    // Count from the road so samples on nearby projections line up.
     for (let step = 0; step < distance; step += STEP_M) yield lerp(nearest.hit, point, step / distance);
   }
 }
-
-const snap = ring => ring.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
-const closed = ring => [...ring, ring[0]];
-
-const key = ([x, y]) => `${x.toFixed(5)},${y.toFixed(5)}`;
 
 // Join the Voronoi cells of one building: edges shared by two of its cells cancel out,
 // and the edges that are left form the outline of its lot.
@@ -149,20 +256,28 @@ function joinCells(cells) {
       if (ring.length >= 3) rings.push(closed(ring));
     }
   }
-  // Outer rings turn the same way as the cells; holes turn the other way.
-  // Small cells can have zero area, so use the sum of all cells for the direction.
   const turn = Math.sign(cells.reduce((sum, cell) => sum + signedArea(cell), 0));
   const outers = rings.filter(ring => Math.sign(signedArea(ring)) === turn);
   const holes = rings.filter(ring => Math.sign(signedArea(ring)) !== turn);
   return { outers: outers.map(ring => [ring]), holes: holes.map(ring => [ring]) };
 }
 
-// `whole` is the full block when `block` is only the rest after the BMA outlines are cut out.
-function splitBlock(block, buildings, nearbyBuildings, whole, debug = false) {
+function dissolve(polygons) {
+  if (!polygons.length) return [];
+  if (polygons.length === 1) return polygons;
+  try {
+    return union(...polygons);
+  } catch {
+    let shape = [];
+    for (let i = 0; i < polygons.length; i += 32) shape = union(shape, ...polygons.slice(i, i + 32));
+    return shape;
+  }
+}
+
+function splitBlock(block, buildings, nearbyBuildings, whole, studyEdges, debug = false) {
   const [x0, y0, x1, y1] = bounds(block);
   const owners = [];
   const points = [];
-  // Near-duplicate seeds produce unstable cells. Keep one per 5 cm.
   const seen = new Set();
   const add = (samples, index) => {
     for (const point of samples) {
@@ -174,11 +289,12 @@ function splitBlock(block, buildings, nearbyBuildings, whole, debug = false) {
     }
   };
   const [outer] = block;
+  const wholeGrid = makeEdgeGrid(ringEdges(whole), 25);
+  const nearWholeEdge = point => wholeGrid.nearPoint(point, 0.06).some(({ a, b }) => closest(point, a, b).dist < 0.05);
   const boundary = block.flatMap(ring => [...segments(ring)]).map(([a, b]) => ({
     a, b, box: bounds([[a, b]]),
-    // Study edges and the sides next to a BMA outline are not roads.
     studyEdge: studyEdges.some((edge, i) => Math.abs(a[i % 2] - edge) < 0.02 && Math.abs(b[i % 2] - edge) < 0.02)
-      || !whole.some(ring => distanceToLine(lerp(a, b, 0.5), ring) < 0.05),
+      || !nearWholeEdge(lerp(a, b, 0.5)),
   }));
   const obstacles = nearbyBuildings.flatMap(building => building.rings.map(ring =>
     ({ building, polygon: [ring], box: bounds([ring]), clearance: BUILDING_CLEARANCE_M })));
@@ -197,12 +313,21 @@ function splitBlock(block, buildings, nearbyBuildings, whole, debug = false) {
     if (cell) cells[owners[i]].push(cell);
   });
   const outline = block.map(snap);
+  const outlineGrid = makeEdgeGrid(ringEdges(outline), 25);
   return cells.map(list => {
     if (!list.length) return [];
-    // Holes are removed in a separate step, so a hole that touches its outer line is not lost.
     try {
       const { outers, holes } = joinCells(list);
-      const lot = intersection(outline, outers.map(polygon => polygon.map(snap)));
+      const snappedOuters = outers.map(polygon => polygon.map(snap));
+      const oBox = bounds(snappedOuters.flat());
+      let lot;
+      // Fast path: if all outer rings lie strictly inside the block boundary, skip polyclip intersection.
+      if (snappedOuters.length === 1 && strictlyInside(snappedOuters[0], oBox, outline, outlineGrid)) {
+        lot = snappedOuters;
+      } else {
+        const localOutline = outline[0].length > 24 ? clipPolyToRect(outline, oBox, 1) : outline;
+        lot = localOutline ? intersection(localOutline, snappedOuters) : [];
+      }
       const result = holes.length ? difference(lot, ...holes.map(polygon => polygon.map(snap))) : lot;
       const cellArea = shapeArea(list.map(cell => [cell]));
       if (shapeArea(result) <= cellArea + 1 && (result.length || !outers.length)) return result;
@@ -214,9 +339,6 @@ function splitBlock(block, buildings, nearbyBuildings, whole, debug = false) {
   });
 }
 
-const shapeArea = shape => shape.reduce((total, polygon) => total + polygonArea(polygon), 0);
-
-// A point inside the polygon: the middle of the longest stretch of the line through the middle of its box.
 function pointInside(polygon) {
   const [x0, y0, x1, y1] = bounds(polygon);
   const y = (y0 + y1) / 2;
@@ -230,13 +352,15 @@ function pointInside(polygon) {
   return best;
 }
 
-// The building for one block: as it is when its centre is inside. When only a real part is inside
-// (the centre can fall in an alley cut out of the block), the part inside, with a point on it.
-function partInBlock(building, outline) {
+function partInBlock(building, outline, outlineBox, outlineSnap, outlineGrid) {
   if (contains(building.point, outline)) return building;
-  if (!overlaps(building.box, bounds(outline))) return null;
+  if (!overlaps(building.box, outlineBox)) return null;
+  // If no edge of outline touches building.box and no ring start of building is inside outline, they are disjoint.
+  if (!outlineGrid.hasOverlap(building.box, 0.05) && !building.rings.some(ring => contains(ring[0], outline))) return null;
   try {
-    const part = intersection(outline.map(snap), building.shape.map(polygon => polygon.map(snap)));
+    const localOutline = outlineSnap[0].length > 24 ? clipPolyToRect(outlineSnap, building.box, 1) : outlineSnap;
+    if (!localOutline) return null;
+    const part = intersection(localOutline, building.shape.map(polygon => polygon.map(snap)));
     const area = shapeArea(part);
     if (area < MIN_AREA_M2 && area < building.area * PART_SHARE) return null;
     const rings = part.map(([ring]) => ring);
@@ -245,12 +369,6 @@ function partInBlock(building, outline) {
   } catch {
     return null;
   }
-}
-
-function dissolve(polygons) {
-  let shape = [];
-  for (let i = 0; i < polygons.length; i += 32) shape = union(shape, ...polygons.slice(i, i + 32));
-  return shape;
 }
 
 function edgesOf(rings) {
@@ -278,7 +396,6 @@ function mergeFragments(pieces, stats) {
   const lots = pieces.map(({ polygon, building }) => {
     const area = polygonArea(polygon);
     const box = bounds(polygon);
-    // A piece with its own building is a lot, however small. Only empty pieces merge.
     let keep = false;
     if (building && overlaps(box, building.box)) {
       try {
@@ -288,16 +405,23 @@ function mergeFragments(pieces, stats) {
         keep = contains(building.point, polygon);
       }
     }
-    return { edges: edgesOf(polygon), box, area, keep, pieces: [polygon], neighbours: new Map() };
+    return { edges: null, box, area, keep, pieces: [polygon], neighbours: new Map() };
   });
-  for (const [i, lot] of lots.entries()) for (let j = i + 1; j < lots.length; j++) {
-    const other = lots[j];
-    if (lot.keep && other.keep) continue;
-    if (!overlaps(lot.box, other.box, 0.02)) continue;
-    const shared = sharedLength(lot.edges, other.edges);
-    if (shared < 0.1) continue;
-    lot.neighbours.set(other, shared);
-    other.neighbours.set(lot, shared);
+  const getEdges = lot => (lot.edges ??= edgesOf(lot.pieces[0]));
+  // Sort by box[0] for sweep-line early exit on x-overlap.
+  const ordered = [...lots].sort((a, b) => a.box[0] - b.box[0]);
+  for (let i = 0; i < ordered.length; i++) {
+    const lot = ordered[i];
+    const maxX = lot.box[2] + 0.02;
+    for (let j = i + 1; j < ordered.length && ordered[j].box[0] <= maxX; j++) {
+      const other = ordered[j];
+      if (lot.keep && other.keep) continue;
+      if (!overlaps(lot.box, other.box, 0.02)) continue;
+      const shared = sharedLength(getEdges(lot), getEdges(other));
+      if (shared < 0.1) continue;
+      lot.neighbours.set(other, shared);
+      other.neighbours.set(lot, shared);
+    }
   }
   lots.sort((a, b) => a.area - b.area);
   for (const lot of lots) {
@@ -319,10 +443,6 @@ function mergeFragments(pieces, stats) {
   return lots.flatMap(({ pieces }) => pieces.length > 1 ? dissolve(pieces) : pieces);
 }
 
-const started = Date.now();
-// A ring is stored as one flat list in whole decimetres of the app's local metre plane
-// (see toMetres): the first point, then the step from each point to the next.
-// decodeRing in src/plot/data.ts reads it back.
 function quantize(ring) {
   const out = [];
   for (const [x, y] of ring.slice(0, -1)) {
@@ -339,7 +459,6 @@ function roundLot(polygon) {
   if (!outer.length) return [];
   const rings = [outer, ...holes.filter(ring => ring.length)];
   if (validPlot(rings)) return [rings];
-  // Rounding can pinch a ring in two or collapse a thin hole.
   const repaired = union([rings]).map(part => part.map(quantize).filter(ring => ring.length));
   return repaired.flatMap(part => {
     if (!part.length || polygonArea(part) < 1) return [];
@@ -348,9 +467,6 @@ function roundLot(polygon) {
   });
 }
 
-// Opens each pinch point (where the outline crosses or touches itself) with a small square cut.
-// A hole that touches the outer line (a courtyard against the block edge) is a pinch too.
-// A wider cut is tried when a narrow one leaves an invalid outline.
 function openPinches(polygon) {
   const points = new Map();
   for (const [i, ring] of polygon.entries()) {
@@ -408,7 +524,6 @@ function simplifySharedEdges(lots) {
     links.get(ka).set(kb, count);
     links.get(kb).set(ka, count);
   }
-  // Leave the block boundary and junctions in place. Simplify each shared line once.
   const canRemove = point => {
     const neighbours = links.get(key(point));
     return neighbours.size === 2 && [...neighbours.values()].every(count => count === 2);
@@ -463,7 +578,6 @@ function prepareLots(block, lots, buildings, stats, debug) {
   pieces.push(...gaps.map(polygon => ({ polygon })));
   const mergeStats = { mergedFragments: 0 };
   const merged = mergeFragments(pieces, mergeStats);
-  // Keep the shared vertices from the same Voronoi edges on both sides of a lot line.
   const rounded = merged.map(roundLot);
   const good = rounded.flat();
   const covered = shapeArea(good);
@@ -487,71 +601,53 @@ function encodeRing(ring) {
   return out;
 }
 
-function cutsBuilding(shape, outline, box) {
-  for (const building of buildings) {
-    if (building.area < MIN_AREA_M2 || !overlaps(building.box, box)) continue;
-    const inBlock = shapeArea(intersection(outline, building.shape));
-    if (inBlock < MIN_AREA_M2) continue;
-    const inside = shapeArea(intersection(shape, building.shape));
-    const outside = inBlock - inside;
-    if ((inside > inBlock * CROSS_SHARE && inside < inBlock * (1 - CROSS_SHARE))
-      || (inside > CROSS_AREA_M2 && outside > CROSS_AREA_M2)) return true;
-  }
-  return false;
-}
-
-// BMA outlines (as polygons in metres) that lie at least PARCEL_FIT inside this block, clipped to it.
-// Where two overlap, the larger one wins.
-function blockParcels(outline, box) {
-  const found = [];
-  for (const polygon of parcelPolygons) {
-    if (!overlaps(polygon.box, box)) continue;
-    const clipped = intersection(outline, polygon.shape);
-    const area = shapeArea(clipped);
-    if (area < polygon.area * PARCEL_FIT || polygon.area < MIN_LOT_M2) continue;
-    // The BMA layer is not aligned with the buildings. An outline that cuts one is not used.
-    if (cutsBuilding(clipped, outline, box)) { cutParcels.add(polygon.id); continue; }
-    found.push(...clipped.map(shape => ({ shape, area: polygonArea(shape), id: polygon.id })));
-  }
-  const kept = [];
-  for (const parcel of found.sort((a, b) => b.area - a.area)) {
-    const others = kept.map(({ shape }) => shape);
-    const overlap = others.reduce((sum, shape) => sum + shapeArea(intersection(parcel.shape, shape)), 0);
-    if (overlap > parcel.area * PARCEL_OVERLAP) continue;
-    // A small overlap is cut away so no two lots overlap.
-    const trimmed = overlap > 0 ? difference(parcel.shape, ...others) : [parcel.shape];
-    kept.push(...trimmed.map(shape => ({ shape, id: parcel.id })));
-  }
-  for (const { id } of kept) usedParcels.add(id);
-  return kept.flatMap(({ shape }) => roundLot(shape));
-}
-
 const perimeter = polygon => polygon.reduce((sum, ring) =>
   sum + [...segments(ring)].reduce((total, [a, b]) => total + length(subtract(b, a)), 0), 0);
 
-// Length of the lot's outline that lies on a road side of the block (not the study edge).
-function roadFrontage(polygon, whole) {
+function roadFrontage(polygon, wholeGrid, studyEdges) {
   let total = 0;
   for (const ring of polygon) for (const [a, b] of segments(ring)) {
+    const segBox = bounds([[a, b]]);
+    if (!wholeGrid.hasOverlap(segBox, 0.35)) continue;
     const span = length(subtract(b, a));
     const count = Math.max(1, Math.ceil(span / 0.5));
     for (let k = 0; k < count; k++) {
       const point = lerp(a, b, (k + 0.5) / count);
       if (studyEdges.some((edge, i) => Math.abs(point[i % 2] - edge) < 0.3)) continue;
-      if (whole.some(ring => distanceToLine(point, ring) < 0.3)) total += span / count;
+      if (wholeGrid.nearPoint(point, 0.35).some(({ a: ea, b: eb }) => closest(point, ea, eb).dist < 0.3)) total += span / count;
     }
   }
   return total;
 }
 
-// The buildings with a real part (or their centre) inside the lot.
-function heldBuildings(polygon, buildings, skip) {
-  const box = bounds(polygon);
-  return buildings.filter(building => building !== skip && overlaps(building.box, box)
-    && (contains(building.point, polygon) || shapeArea(intersection(polygon, building.shape)) >= MIN_AREA_M2));
+// Fast exact check: is `inner` strictly inside `outer` (no edge of `outer` overlaps `innerBox`, and a vertex of `inner` is inside `outer`)?
+function polyStrictlyContains(outer, inner, innerBox) {
+  for (const ring of outer) {
+    for (let i = 1; i < ring.length; i++) {
+      const a = ring[i - 1], b = ring[i];
+      const minX = a[0] < b[0] ? a[0] : b[0], maxX = a[0] > b[0] ? a[0] : b[0];
+      if (maxX < innerBox[0] - 0.02 || minX > innerBox[2] + 0.02) continue;
+      const minY = a[1] < b[1] ? a[1] : b[1], maxY = a[1] > b[1] ? a[1] : b[1];
+      if (maxY < innerBox[1] - 0.02 || minY > innerBox[3] + 0.02) continue;
+      return false;
+    }
+  }
+  return contains(inner[0][0], outer);
 }
 
-// Joins `part` to `target`. Returns the new target outline, or null when the result is not one valid lot.
+function hasHeldBuilding(polygon, polyBox, buildings, skip) {
+  const overlapping = [];
+  for (const building of buildings) {
+    if (building === skip || !overlaps(building.box, polyBox)) continue;
+    if (contains(building.point, polygon)) return true;
+    overlapping.push(building);
+  }
+  for (const building of overlapping) {
+    if (shapeArea(intersection(polygon, building.shape)) >= MIN_AREA_M2) return true;
+  }
+  return false;
+}
+
 function joinLots(target, ...parts) {
   try {
     const joined = union(target, ...parts);
@@ -562,27 +658,28 @@ function joinLots(target, ...parts) {
   }
 }
 
-// A lot with no building of its own, that is thin or has no road frontage, joins the neighbour
-// it shares the longest edge with.
-function mergeEmpty(lots, buildings, whole, stats) {
+function mergeEmpty(lots, buildings, wholeGrid, studyEdges, stats) {
   for (const lot of lots) {
-    lot.empty = !lot.parcel && !heldBuildings(lot.polygon, buildings).length;
+    lot.box ??= bounds(lot.polygon);
+    lot.edges = null;
+    lot.empty = !lot.parcel && !hasHeldBuilding(lot.polygon, lot.box, buildings);
     lot.area = polygonArea(lot.polygon);
     lot.frontage = null;
   }
+  const getEdges = lot => (lot.edges ??= edgesOf(lot.polygon));
   const poor = lot => {
-    lot.frontage ??= roadFrontage(lot.polygon, whole);
+    lot.frontage ??= roadFrontage(lot.polygon, wholeGrid, studyEdges);
     return lot.area < MIN_LOT_M2 || 2 * lot.area / perimeter(lot.polygon) < MIN_LOT_WIDTH_M || lot.frontage < MIN_FRONTAGE_M;
   };
   for (const lot of [...lots].sort((a, b) => a.area - b.area)) {
     if (lot.gone || !lot.empty || !poor(lot)) continue;
-    const box = bounds(lot.polygon);
-    const edges = edgesOf(lot.polygon);
+    const box = lot.box;
+    const edges = getEdges(lot);
     let target = null;
     let longest = 0.1;
     for (const other of lots) {
-      if (other === lot || other.gone || !overlaps(box, bounds(other.polygon), 0.02)) continue;
-      const shared = sharedLength(edges, edgesOf(other.polygon));
+      if (other === lot || other.gone || !overlaps(box, other.box, 0.02)) continue;
+      const shared = sharedLength(edges, getEdges(other));
       if (shared <= longest) continue;
       target = other;
       longest = shared;
@@ -590,6 +687,8 @@ function mergeEmpty(lots, buildings, whole, stats) {
     const polygon = target && joinLots(target.polygon, lot.polygon);
     if (!polygon) continue;
     target.polygon = polygon;
+    target.box = bounds(polygon);
+    target.edges = null;
     target.area = polygonArea(polygon);
     target.frontage = null;
     lot.gone = true;
@@ -598,55 +697,98 @@ function mergeEmpty(lots, buildings, whole, stats) {
   return lots.filter(lot => !lot.gone);
 }
 
-// Hands the pieces of a lot that no longer hold a building to the neighbour they share the longest edge with.
-// A neighbour that has road frontage is preferred. A piece that cannot join stays a lot of its own.
-function giveToNeighbours(orphans, lots, whole, stats) {
+function giveToNeighbours(orphans, lots, wholeGrid, studyEdges, stats) {
   for (const orphan of orphans.sort((a, b) => polygonArea(a) - polygonArea(b))) {
     const box = bounds(orphan);
     const edges = edgesOf(orphan);
     const options = [];
     for (const other of lots) {
-      if (other.gone || other.parcel || !overlaps(box, bounds(other.polygon), 0.02)) continue;
+      if (other.gone || other.parcel || !overlaps(box, other.box, 0.02)) continue;
       const shared = sharedLength(edges, edgesOf(other.polygon));
-      if (shared > 0.1) options.push({ other, shared, road: roadFrontage(other.polygon, whole) >= MIN_FRONTAGE_M });
+      if (shared > 0.1) options.push({ other, shared, road: roadFrontage(other.polygon, wholeGrid, studyEdges) >= MIN_FRONTAGE_M });
     }
     options.sort((a, b) => Number(b.road) - Number(a.road) || b.shared - a.shared);
     const joined = options.map(({ other }) => [other, joinLots(other.polygon, orphan)]).find(([, polygon]) => polygon);
-    if (joined) { joined[0].polygon = joined[1]; stats.orphanPieces++; } else lots.push({ polygon: orphan });
+    if (joined) {
+      joined[0].polygon = joined[1];
+      joined[0].box = bounds(joined[1]);
+      joined[0].edges = null;
+      stats.orphanPieces++;
+    } else {
+      lots.push({ polygon: orphan, box, edges: null });
+    }
   }
 }
 
-// A building split by lot lines goes whole to the lot that holds most of it. The cut is taken from the other lots.
-// Pieces of those lots that hold no building of their own, or are cut off from it, go to a neighbour.
-function claimSplitBuildings(lots, buildings, whole, stats) {
-  const big = buildings.filter(building => building.area >= MIN_AREA_M2 && overlaps(building.box, bounds(whole)));
-  // Each connected piece of a building inside the block is treated alone: an alley can cut a building in two.
-  const pieces = big.sort((a, b) => b.area - a.area).flatMap(building => building.shape
-    .flatMap(footprint => intersection(whole, footprint)).map(footprint => ({ building, footprint })));
-  for (const { building, footprint } of pieces) {
-    if (polygonArea(footprint) < MIN_PIECE_M2) continue;
-    const box = bounds(footprint);
-    const parts = lots.filter(lot => !lot.gone && overlaps(bounds(lot.polygon), box))
-      .map(lot => ({ lot, area: shapeArea(intersection(lot.polygon, footprint)) }))
-      .filter(({ area }) => area > 0.5)
-      .sort((a, b) => b.area - a.area);
-    if (parts.length < 2 || parts[0].lot.parcel) continue;
+function claimSplitBuildings(lots, buildings, whole, wholeBox, wholeGrid, studyEdges, stats) {
+  for (const lot of lots) lot.box ??= bounds(lot.polygon);
+  const big = buildings.filter(building => building.area >= MIN_AREA_M2 && overlaps(building.box, wholeBox));
+  const pieces = [];
+  for (const building of big.sort((a, b) => b.area - a.area)) {
+    for (const footprint of building.shape) {
+      const fbox = building.shape.length === 1 ? building.box : bounds(footprint);
+      if (!overlaps(fbox, wholeBox)) continue;
+      // Fast path: skip polyclip intersection when footprint does not touch whole's boundary.
+      if (strictlyInside(footprint, fbox, whole, wholeGrid)) {
+        pieces.push({ building, footprint, box: fbox, area: building.shape.length === 1 ? building.area : polygonArea(footprint) });
+      } else if (!strictlyOutside(footprint, fbox, whole, wholeGrid)) {
+        const localWhole = whole[0].length > 24 ? clipPolyToRect(whole, fbox, 1) : whole;
+        if (!localWhole) continue;
+        for (const clipped of intersection(localWhole, footprint)) {
+          const area = polygonArea(clipped);
+          if (area >= MIN_PIECE_M2) pieces.push({ building, footprint: clipped, box: bounds(clipped), area });
+        }
+      }
+    }
+  }
+  for (const { building, footprint, box, area: fpArea } of pieces) {
+    if (fpArea < MIN_PIECE_M2) continue;
+    const candidates = [];
+    let centreIdx = -1;
+    for (const lot of lots) {
+      if (lot.gone || !overlaps(lot.box, box)) continue;
+      if (centreIdx < 0 && contains(building.point, lot.polygon)) centreIdx = candidates.length;
+      candidates.push(lot);
+    }
+    if (candidates.length < 2) continue;
+    // Check the lot containing the building centre first; if it strictly contains footprint (or holds >= fpArea - 0.1), building is not split!
+    if (centreIdx > 0) {
+      const tmp = candidates[0];
+      candidates[0] = candidates[centreIdx];
+      candidates[centreIdx] = tmp;
+    }
+    if (polyStrictlyContains(candidates[0].polygon, footprint, box)) continue;
+    const firstArea = shapeArea(intersection(candidates[0].polygon, footprint));
+    if (firstArea >= fpArea - 0.1) continue;
+    const parts = firstArea > 0.5 ? [{ lot: candidates[0], area: firstArea }] : [];
+    let accounted = firstArea;
+    for (let i = 1; i < candidates.length; i++) {
+      if (fpArea - accounted <= 0.1) break;
+      const a = shapeArea(intersection(candidates[i].polygon, footprint));
+      if (a > 0.5) { parts.push({ lot: candidates[i], area: a }); accounted += a; }
+    }
+    if (parts.length < 2) continue;
+    parts.sort((a, b) => b.area - a.area);
+    if (parts[0].lot.parcel) continue;
     const main = parts[0].lot;
     const orphans = [];
     let waiting = parts.slice(1).map(({ lot }) => lot).filter(lot => !lot.parcel);
-    // A lot whose part reaches the main lot only through a third lot waits for the third.
     for (let pass = 0; pass < 2 && waiting.length; pass++) {
       const next = [];
       for (const lot of waiting) {
         const joined = joinLots(main.polygon, ...intersection(lot.polygon, footprint));
         if (!joined) { next.push(lot); continue; }
         main.polygon = joined;
+        main.box = bounds(joined);
+        main.edges = null;
         stats.movedBuildingParts++;
         const rest = difference(lot.polygon, footprint).flatMap(polygon => roundLot(polygon));
-        const keeps = rest.filter(polygon => heldBuildings(polygon, big, building).length);
+        const keeps = rest.filter(polygon => hasHeldBuilding(polygon, bounds(polygon), big, building));
         if (keeps.length) {
           lot.polygon = keeps[0];
-          lots.push(...keeps.slice(1).map(polygon => ({ polygon })));
+          lot.box = bounds(keeps[0]);
+          lot.edges = null;
+          lots.push(...keeps.slice(1).map(polygon => ({ polygon, box: bounds(polygon), edges: null })));
         } else {
           lot.gone = true;
         }
@@ -654,107 +796,183 @@ function claimSplitBuildings(lots, buildings, whole, stats) {
       }
       waiting = next;
     }
-    giveToNeighbours(orphans, lots, whole, stats);
+    giveToNeighbours(orphans, lots, wholeGrid, studyEdges, stats);
   }
   return lots.filter(lot => !lot.gone);
 }
 
-const blocksFile = JSON.parse(await readFile(new URL('blocks.geojson', OUT), 'utf8'));
-const buildings = await readBuildings();
-const usedParcels = new Set();
-const cutParcels = new Set();
-// This file covers only part of the city. Outlines outside BOX are never needed.
-const boxMetres = [...toMetres(BOX.slice(0, 2)), ...toMetres(BOX.slice(2))];
-const parcelPolygons = JSON.parse(await readFile(parcelsFile, 'utf8')).features.flatMap(({ geometry, properties }) =>
-  (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).map(coordinates => {
-    const shape = coordinates.map(ring => snap(ring.map(toMetres)));
-    return { shape, box: bounds(shape), area: polygonArea(shape), id: properties.OBJECTID };
-  })).filter(parcel => overlaps(parcel.box, boxMetres));
-const features = [];
-const stats = { blocks: 0, split: 0, whole: 0, failed: 0, lots: 0, dropped: 0, filledGaps: 0, mergedFragments: 0, centreFallback: 0, wholeFallback: 0, parcels: 0, slivers: 0, mergedEmpty: 0, movedBuildingParts: 0, orphanPieces: 0 };
-const only = process.env.BLOCK ? Number(process.env.BLOCK) : null;
-for (const { geometry, properties } of blocksFile.features) {
-  if (only !== null && properties.id !== only) continue;
-  stats.blocks++;
-  const block = geometry.coordinates.map(ring => ring.map(toMetres));
-  const area = polygonArea(block);
-  const box = bounds(block);
-  if (overlaps(box, [...lumphiniPark, ...lumphiniPark]) && contains(lumphiniPark, block)) {
-    // The park buildings belong to one site.
-    const park = roundLot(block);
-    if (park.length === 1) {
-      const simplified = park[0].map(simplifyLine);
-      const outline = validPlot(simplified) && Math.abs(polygonArea(simplified) - area) < area * 0.001
-        ? simplified : park[0];
-      features.push([properties.id, [outline.map(encodeRing)]]);
-      stats.whole++;
-      stats.lots++;
-      continue;
-    }
-  }
-  if (area <= LOT_SPLIT_M2) { stats.whole++; continue; }
+export async function loadLotsShared() {
+  const [pmtiles, rawParcels] = await Promise.all([
+    openBuildingsArchive(),
+    readFile(parcelsFile, 'utf8').then(JSON.parse),
+  ]);
+  const allParcels = rawParcels.features.flatMap(({ geometry, properties }) =>
+    (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).map(coordinates => {
+      const shape = coordinates.map(ring => snap(ring.map(toMetres)));
+      return { shape, box: bounds(shape), area: polygonArea(shape), id: properties.OBJECTID };
+    }));
+  return { pmtiles, allParcels, close: () => pmtiles.close() };
+}
+
+export async function buildLots({
+  box = BOX,
+  out = OUT,
+  only = process.env.BLOCK ? Number(process.env.BLOCK) : null,
+  shared = null,
+  logGzip = false,
+} = {}) {
+  const started = Date.now();
+  const ownedShared = !shared;
+  const data = shared ?? await loadLotsShared();
   try {
-    const whole = block.map(snap);
-    const debug = only !== null;
-    const parcels = blockParcels(whole, box);
-    const nearby = buildings.filter(building => overlaps(building.box, box));
-    // The rest of the block, without the BMA outlines.
-    const rest = parcels.length ? difference(whole, ...parcels) : [block];
-    const lots = [];
-    for (const outline of rest) {
-      const parts = new Map();
-      for (const building of nearby) {
-        const part = building.area >= MIN_AREA_M2 && partInBlock(building, outline);
-        if (part) parts.set(building, part);
+    const studyEdges = [...toMetres(box.slice(0, 2)), ...toMetres(box.slice(2))];
+    const boxMetres = studyEdges;
+    const output = new URL('lots.json', out);
+    const blocksFile = JSON.parse(await readFile(new URL('blocks.geojson', out), 'utf8'));
+    const PROF = Boolean(process.env.PLOT_PROFILE);
+    const T = { readBuildings: 0, partInBlock: 0, splitBlock: 0, prepareLots: 0, claimSplit: 0, mergeEmpty: 0 };
+    const timed = (k, fn) => { if (!PROF) return fn(); const s = performance.now(); const r = fn(); T[k] += performance.now() - s; return r; };
+    const _tb = performance.now();
+    const buildings = await readBuildings(box, data.pmtiles);
+    T.readBuildings += performance.now() - _tb;
+    const usedParcels = new Set();
+    const cutParcels = new Set();
+    const parcelPolygons = data.allParcels.filter(parcel => overlaps(parcel.box, boxMetres));
+
+    function cutsBuilding(shape, outline, bBox) {
+      for (const building of buildings) {
+        if (building.area < MIN_AREA_M2 || !overlaps(building.box, bBox)) continue;
+        const inBlock = shapeArea(intersection(outline, building.shape));
+        if (inBlock < MIN_AREA_M2) continue;
+        const inside = shapeArea(intersection(shape, building.shape));
+        const outside = inBlock - inside;
+        if ((inside > inBlock * CROSS_SHARE && inside < inBlock * (1 - CROSS_SHARE))
+          || (inside > CROSS_AREA_M2 && outside > CROSS_AREA_M2)) return true;
       }
-      const inside = [...parts.values()];
-      // The parts stand in for their buildings, so that no building is its own obstacle.
-      const around = nearby.map(building => parts.get(building) ?? building);
-      if (inside.length >= 2) {
-        try {
-          lots.push(...prepareLots(outline.map(snap), splitBlock(outline, inside, around, whole, debug), inside, stats, debug));
-        } catch (error) {
-          if (debug) console.warn(error.stack);
-          console.warn(`block ${properties.id}: using building centres (${error.message.slice(0, 75)})`);
-          try {
-            lots.push(...prepareLots(outline.map(snap), centreLots(outline.map(snap), inside), inside, stats, debug));
-            stats.centreFallback++;
-          } catch (centreError) {
-            // Last resort: the whole piece of the block is one lot.
-            const single = roundLot(outline.map(snap));
-            if (single.length !== 1) throw centreError;
-            console.warn(`block ${properties.id}: one lot for the block (${centreError.message.slice(0, 75)})`);
-            lots.push(...single);
-            stats.wholeFallback++;
+      return false;
+    }
+
+    function blockParcels(outline, bBox) {
+      if (!parcelPolygons.length) return [];
+      const found = [];
+      for (const polygon of parcelPolygons) {
+        if (!overlaps(polygon.box, bBox)) continue;
+        const clipped = intersection(outline, polygon.shape);
+        const area = shapeArea(clipped);
+        if (area < polygon.area * PARCEL_FIT || polygon.area < MIN_LOT_M2) continue;
+        if (cutsBuilding(clipped, outline, bBox)) { cutParcels.add(polygon.id); continue; }
+        found.push(...clipped.map(shape => ({ shape, area: polygonArea(shape), id: polygon.id })));
+      }
+      const kept = [];
+      for (const parcel of found.sort((a, b) => b.area - a.area)) {
+        const others = kept.map(({ shape }) => shape);
+        const overlap = others.reduce((sum, shape) => sum + shapeArea(intersection(parcel.shape, shape)), 0);
+        if (overlap > parcel.area * PARCEL_OVERLAP) continue;
+        const trimmed = overlap > 0 ? difference(parcel.shape, ...others) : [parcel.shape];
+        kept.push(...trimmed.map(shape => ({ shape, id: parcel.id })));
+      }
+      for (const { id } of kept) usedParcels.add(id);
+      return kept.flatMap(({ shape }) => roundLot(shape));
+    }
+
+    const features = [];
+    const stats = { blocks: 0, split: 0, whole: 0, failed: 0, lots: 0, dropped: 0, filledGaps: 0, mergedFragments: 0, centreFallback: 0, wholeFallback: 0, parcels: 0, slivers: 0, mergedEmpty: 0, movedBuildingParts: 0, orphanPieces: 0 };
+    for (const { geometry, properties } of blocksFile.features) {
+      if (only !== null && properties.id !== only) continue;
+      stats.blocks++;
+      const block = geometry.coordinates.map(ring => ring.map(toMetres));
+      const area = polygonArea(block);
+      const bBox = bounds(block);
+      if (overlaps(bBox, [...lumphiniPark, ...lumphiniPark]) && contains(lumphiniPark, block)) {
+        const park = roundLot(block);
+        if (park.length === 1) {
+          const simplified = park[0].map(simplifyLine);
+          const outline = validPlot(simplified) && Math.abs(polygonArea(simplified) - area) < area * 0.001
+            ? simplified : park[0];
+          features.push([properties.id, [outline.map(encodeRing)]]);
+          stats.whole++;
+          stats.lots++;
+          continue;
+        }
+      }
+      if (area <= LOT_SPLIT_M2) { stats.whole++; continue; }
+      try {
+        const whole = block.map(snap);
+        const wholeBox = bounds(whole);
+        const wholeGrid = makeEdgeGrid(ringEdges(whole), 25);
+        const debug = only !== null;
+        const parcels = blockParcels(whole, bBox);
+        const nearby = buildings.filter(building => overlaps(building.box, bBox));
+        const rest = parcels.length ? difference(whole, ...parcels) : [block];
+        const lots = [];
+        for (const outline of rest) {
+          const outlineBox = rest.length === 1 && !parcels.length ? bBox : bounds(outline);
+          const outlineSnap = rest.length === 1 && !parcels.length ? whole : outline.map(snap);
+          const outlineGrid = rest.length === 1 && !parcels.length ? wholeGrid : makeEdgeGrid(ringEdges(outlineSnap), 25);
+          const parts = new Map();
+          for (const building of nearby) {
+            const part = building.area >= MIN_AREA_M2 && timed('partInBlock', () => partInBlock(building, outline, outlineBox, outlineSnap, outlineGrid));
+            if (part) parts.set(building, part);
+          }
+          const inside = [...parts.values()];
+          const around = nearby.map(building => parts.get(building) ?? building);
+          if (inside.length >= 2) {
+            try {
+              const _sp = timed('splitBlock', () => splitBlock(outline, inside, around, whole, studyEdges, debug));
+              lots.push(...timed('prepareLots', () => prepareLots(outlineSnap, _sp, inside, stats, debug)));
+            } catch (error) {
+              if (debug) console.warn(error.stack);
+              console.warn(`block ${properties.id}: using building centres (${error.message.slice(0, 75)})`);
+              try {
+                lots.push(...prepareLots(outlineSnap, centreLots(outlineSnap, inside), inside, stats, debug));
+                stats.centreFallback++;
+              } catch (centreError) {
+                const single = roundLot(outlineSnap);
+                if (single.length !== 1) throw centreError;
+                console.warn(`block ${properties.id}: one lot for the block (${centreError.message.slice(0, 75)})`);
+                lots.push(...single);
+                stats.wholeFallback++;
+              }
+            }
+          } else if (parcels.length && polygonArea(outline) >= MIN_LOT_M2) {
+            lots.push(...roundLot(outline));
+          } else if (parcels.length) {
+            stats.slivers++;
           }
         }
-      } else if (parcels.length && polygonArea(outline) >= MIN_LOT_M2) {
-        // Too few buildings to split: the rest piece is one lot.
-        lots.push(...roundLot(outline));
-      } else if (parcels.length) {
-        stats.slivers++;
+        if (!parcels.length && lots.length === 0) { stats.whole++; continue; }
+        const _cs = timed('claimSplit', () => claimSplitBuildings([
+          ...parcels.map(polygon => ({ polygon, parcel: true })),
+          ...lots.map(polygon => ({ polygon })),
+        ], nearby, whole, wholeBox, wholeGrid, studyEdges, stats));
+        const finished = timed('mergeEmpty', () => mergeEmpty(_cs, nearby, wholeGrid, studyEdges, stats));
+        for (const { polygon, parcel } of finished) {
+          features.push(parcel ? [properties.id, [polygon.map(encodeRing)], 1] : [properties.id, [polygon.map(encodeRing)]]);
+        }
+        stats.split++;
+        stats.parcels += parcels.length;
+        stats.lots += finished.length;
+      } catch (error) {
+        stats.failed++;
+        console.warn(`block ${properties.id}: ${error.message.slice(0, 120)}`);
       }
     }
-    if (!parcels.length && lots.length === 0) { stats.whole++; continue; }
-    const finished = mergeEmpty(claimSplitBuildings([
-      ...parcels.map(polygon => ({ polygon, parcel: true })),
-      ...lots.map(polygon => ({ polygon })),
-    ], nearby, whole, stats), nearby, whole, stats);
-    for (const { polygon, parcel } of finished) {
-      features.push(parcel ? [properties.id, [polygon.map(encodeRing)], 1] : [properties.id, [polygon.map(encodeRing)]]);
-    }
-    stats.split++;
-    stats.parcels += parcels.length;
-    stats.lots += finished.length;
-  } catch (error) {
-    stats.failed++;
-    console.warn(`block ${properties.id}: ${error.message.slice(0, 120)}`);
+    const json = JSON.stringify({ format: '[block id, pieces[rings[flat decimetre steps]], 1 when the lot is a BMA outline]', lots: features });
+    if (only === null) await writeFile(output, json);
+    if (logGzip) console.log('lots.json', Buffer.byteLength(json), 'bytes;', gzipSync(json).length, 'gzip');
+    console.log('BMA outlines used', usedParcels.size, [...usedParcels].sort((a, b) => a - b).join(' '));
+    console.log('BMA outlines rejected (cut a building)', cutParcels.size);
+    const seconds = Math.round((Date.now() - started) / 1000);
+    console.log({ buildings: buildings.length, ...stats, seconds });
+    const fullStats = { buildings: buildings.length, ...stats };
+    if (PROF) console.log('TIMINGS_MS', JSON.stringify(Object.fromEntries(Object.entries(T).map(([k, v]) => [k, Math.round(v)]))));
+    console.log('STATS', JSON.stringify(fullStats));
+    return fullStats;
+  } finally {
+    if (ownedShared) await data.close();
   }
 }
-const json = JSON.stringify({ format: '[block id, pieces[rings[flat decimetre steps]], 1 when the lot is a BMA outline]', lots: features });
-if (only === null) await writeFile(output, json);
-console.log('lots.json', Buffer.byteLength(json), 'bytes;', gzipSync(json).length, 'gzip');
-console.log('BMA outlines used', usedParcels.size, [...usedParcels].sort((a, b) => a - b).join(' '));
-console.log('BMA outlines rejected (cut a building)', cutParcels.size);
-console.log({ buildings: buildings.length, ...stats, seconds: Math.round((Date.now() - started) / 1000) });
-console.log('STATS', JSON.stringify({ buildings: buildings.length, ...stats }));
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await buildLots({ box: BOX, out: OUT, logGzip: true });
+}
