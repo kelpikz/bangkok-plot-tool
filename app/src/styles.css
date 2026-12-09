@@ -239,7 +239,7 @@ h1 {
 
 /* Tabs */
 .plot-tabs {
-  position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(5, 1fr);
   gap: 2px; margin: 0 -15px; padding: 6px 15px; background: #fff; border-bottom: 1px solid var(--edge);
 }
 .plot-panel .plot-tabs button { min-height: 30px; border: 0; border-radius: 6px; color: var(--muted); font-weight: 600; }
@@ -266,6 +266,8 @@ h1 {
 .plot-field { display: flex; flex-direction: column; gap: 3px; margin-top: 9px; font-weight: 600; }
 .plot-inline { font-size: 11px; color: var(--muted); }
 .plot-field input, .plot-field select { width: 100%; padding: 3px 7px; font-weight: 400; color: var(--ink); }
+.plot-field input[type="range"] { min-height: 24px; padding: 0; border: 0; accent-color: var(--accent); }
+.plot-panel .plot-building-actions { padding: 6px 0 0; }
 .plot-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; align-items: end; }
 
 /* Zoning */

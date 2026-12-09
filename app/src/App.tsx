@@ -12,9 +12,9 @@ export function App({ search }: { search: SearchClient }) {
   const { container, controller, error } = useMap(language);
   const plot = usePlot(controller);
   const [view3d, setView3d] = useState(false);
-  const setView = (on: boolean) => {
+  const setView = (on: boolean, center?: [number, number]) => {
     setView3d(on);
-    controller.current?.setView3d(on);
+    controller.current?.setView3d(on, center);
   };
 
   return (
@@ -35,7 +35,7 @@ export function App({ search }: { search: SearchClient }) {
         </header>
         <SearchBox client={search} onSelect={result => controller.current?.showResult(result)} />
       </section>
-      <PlotInspector plot={plot} />
+      <PlotInspector plot={plot} onView3d={center => setView(true, center)} />
       <Credits />
     </main>
   );

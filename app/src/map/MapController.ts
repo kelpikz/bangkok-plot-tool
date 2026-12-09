@@ -4,11 +4,9 @@ import { perfAttachMap, perfMark } from '../perf';
 import type { SearchResult } from '../search/client';
 import { labelText, loadBasemap, prepareLabels } from './basemaps';
 import type { LabelLanguage } from './basemaps';
-import { PlotOverlay } from './PlotOverlay';
+import { BUILDINGS_3D, PlotOverlay } from './PlotOverlay';
 
 setWorkerUrl(workerUrl);
-
-const BUILDINGS_3D = 'buildings-3d';
 
 export class MapController {
   readonly plot: PlotOverlay;
@@ -60,14 +58,18 @@ export class MapController {
     }
   }
 
-  setView3d(on: boolean) {
+  // With a center, turn to look at that point from close by (the selected plot).
+  setView3d(on: boolean, center?: [number, number]) {
     this.view3d = on;
     if (this.map.getLayer(BUILDINGS_3D)) {
       this.map.setLayoutProperty(BUILDINGS_3D, 'visibility', on ? 'visible' : 'none');
     }
     if (on) {
       this.setInteraction3d(true);
-      this.map.easeTo({ pitch: 60, zoom: Math.max(this.map.getZoom(), 15.5), duration: 700 });
+      const narrow = this.map.getContainer().clientWidth < 800;
+      this.map.easeTo(center
+        ? { center, pitch: 60, zoom: 17.6, duration: 700, offset: narrow ? [0, 0] : [-180, 0] } // keep it clear of the plot panel
+        : { pitch: 60, zoom: Math.max(this.map.getZoom(), 15.5), duration: 700 });
     } else {
       this.map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
       this.map.once('moveend', () => { if (!this.view3d) this.setInteraction3d(false); });

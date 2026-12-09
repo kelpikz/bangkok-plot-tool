@@ -19,7 +19,7 @@ class PlotErrorBoundary extends Component<{ children: ReactNode; resetKey: unkno
   }
 }
 
-export function PlotInspector({ plot }: { plot: ReturnType<typeof usePlot> }) {
+export function PlotInspector({ plot, onView3d }: { plot: ReturnType<typeof usePlot>; onView3d: (center: [number, number]) => void }) {
   const active = plot.draft ? undefined : plot.selection;
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -54,7 +54,7 @@ export function PlotInspector({ plot }: { plot: ReturnType<typeof usePlot> }) {
         {plot.editing && <p className="plot-hint">Drag a corner or focus it and use the arrow keys.</p>}
         {active && plot.loaded && <PlotErrorBoundary resetKey={active}>
           <Suspense fallback={<p className="plot-hint">Calculating plot…</p>}>
-            <PlotResults key={active.id} selection={active} {...plot.loaded} />
+            <PlotResults key={active.id} selection={active} {...plot.loaded} onBuilding={plot.showBuilding} onView3d={onView3d} />
           </Suspense>
         </PlotErrorBoundary>}
       </div>

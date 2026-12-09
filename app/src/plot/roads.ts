@@ -127,7 +127,7 @@ export function measureRoadWidth(point: XY, road: RoadLine, ways: PlotData['publ
   return widths.length ? (widths[Math.floor((widths.length - 1) / 2)] + widths[Math.floor(widths.length / 2)]) / 2 : null;
 }
 
-type FrontagePart = { span: number; point: XY; direction: XY; match: RoadMatch | null; dol: boolean; name: string };
+type FrontagePart = { span: number; point: XY; direction: XY; match: RoadMatch | null; dol: boolean; name: string; edge: string; edgeLength: number };
 export type AttachedRoad = {
   id: string;
   name: string;
@@ -139,6 +139,8 @@ export type AttachedRoad = {
   conflict: boolean;
   duplicateWidths: (number | null)[];
   direction: XY;
+  // Plot sides along this road, as "ring:side". A side counts when the road covers half of it or more.
+  edges: string[];
 };
 
 export function attachedRoads(plot: Polygon, data: PlotData): AttachedRoad[] {
@@ -153,7 +155,7 @@ export function attachedRoads(plot: Polygon, data: PlotData): AttachedRoad[] {
   const frontages = new Map<string, FrontagePart[]>();
   for (const [ringIndex, ring] of plot.entries()) {
     const interiorLeft = (signedArea(ring) > 0) === (ringIndex === 0);
-    for (const [a, b] of segments(ring)) {
+    for (const [edgeIndex, [a, b]] of [...segments(ring)].entries()) {
       if (study.some((edge, index) => Math.abs(a[index % 2] - edge) < 0.02 && Math.abs(b[index % 2] - edge) < 0.02)) continue;
       const delta = subtract(b, a);
       const edgeLength = length(delta);
@@ -172,7 +174,10 @@ export function attachedRoads(plot: Polygon, data: PlotData): AttachedRoad[] {
         const namedWay = dol && roadNames.get(normalizedName(dol.properties.name));
         const key = match ? roadKey(match.road) : namedWay || `dol:${dol?.properties.id}`;
         const parts = frontages.get(key) ?? [];
-        parts.push({ span: edgeLength / count, point, direction, match, dol: !!dol, name: dol?.properties.name ?? '' });
+        parts.push({
+          span: edgeLength / count, point, direction, match, dol: !!dol, name: dol?.properties.name ?? '',
+          edge: `${ringIndex}:${edgeIndex}`, edgeLength,
+        });
         frontages.set(key, parts);
       }
     }
@@ -188,6 +193,12 @@ export function attachedRoads(plot: Polygon, data: PlotData): AttachedRoad[] {
     const props = match?.road.properties;
     const bmaWidth = props?.layer != null ? props.width : null;
     const dolWidth = match && dolParts.length ? measureRoadWidth(representative.point, match.road, data.publicWays, data.area) : null;
+    const covered = new Map<string, { span: number; length: number }>();
+    for (const part of parts) {
+      const row = covered.get(part.edge) ?? { span: 0, length: part.edgeLength };
+      row.span += part.span;
+      covered.set(part.edge, row);
+    }
     return [{
       id, name: props?.name || representative.name, english: props?.en ?? '', frontage,
       estimatedFrontage: parts.reduce((sum, part) => part.dol ? sum : sum + part.span, 0),
@@ -195,6 +206,7 @@ export function attachedRoads(plot: Polygon, data: PlotData): AttachedRoad[] {
       conflict: bmaWidth !== null && dolWidth !== null && widthClass(bmaWidth) !== widthClass(dolWidth),
       duplicateWidths: match?.duplicateWidths ?? [],
       direction: match?.tangent ?? representative.direction,
+      edges: [...covered].filter(([, row]) => row.span >= row.length / 2 - 1e-9).map(([edge]) => edge),
     }];
   }).sort((a, b) => b.frontage - a.frontage);
 }

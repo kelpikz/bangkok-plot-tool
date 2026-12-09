@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
+import type { FeatureCollection } from 'geojson';
 import type { MapController } from '../map/MapController';
 import { loadManifest, loadPlotData } from './data.ts';
 import { inBuiltCell } from './extent.ts';
@@ -81,6 +82,9 @@ export function usePlot(controller: RefObject<MapController | null>) {
     overlay?.setOutline(draft ? undefined : selection?.polygon, draft ?? [], editing ? moveCorner : undefined);
   }, [controller, selection, draft, editing, moveCorner]);
 
+  const showBuilding = useCallback((building?: FeatureCollection, plot?: Polygon) =>
+    controller.current?.plot.setBuilding(building, plot), [controller]);
+
   function startDrawing() {
     revision.current++;
     setBusy(false);
@@ -133,5 +137,5 @@ export function usePlot(controller: RefObject<MapController | null>) {
     setMessage('');
   }
 
-  return { loaded, selection, draft, editing, message, busy, startDrawing, cancelDrawing, finishDrawing, focus, toggleEditing, clear };
+  return { loaded, selection, draft, editing, message, busy, showBuilding, startDrawing, cancelDrawing, finishDrawing, focus, toggleEditing, clear };
 }

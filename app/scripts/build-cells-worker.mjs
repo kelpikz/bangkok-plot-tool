@@ -40,8 +40,9 @@ function edgePoints(ring, window) {
   return sides.sort((a, b) => b.size - a.size).slice(0, 4).map(side => side.point);
 }
 
-async function wholeBlock(shared, log, piece, points) {
+async function wholeBlock(shared, log, piece, points, cellWest) {
   let box = boxOf(outer(piece));
+  if (box[0] < cellWest - 1e-6) return null;
   let last;
   for (let round = 0; round < 6; round++) {
     let blocks;
@@ -60,9 +61,10 @@ async function wholeBlock(shared, log, piece, points) {
     }
     const hit = blocks && points.map(point => blocks.find(feature => contains(feature.geometry.coordinates, point))).find(Boolean);
     if (!hit) return last;
+    box = boxOf(outer(hit));
+    if (box[0] < cellWest - 1e-6) return null;
     if (!hit.properties.edge) return hit;
     last = hit;
-    box = boxOf(outer(hit));
   }
   return last;
 }
@@ -98,10 +100,14 @@ async function buildCell(shared, root, cell) {
       if (inCell(anchor(ring), cell.box)) kept.push(feature.geometry);
       continue;
     }
-    if (!reaches(boxOf(ring), cell.box)) continue;
+    const ringBox = boxOf(ring);
+    if (!reaches(ringBox, cell.box)) continue;
+    // A block belongs to the cell holding its west-most vertex. If it already extends west of this cell, it can never belong here.
+    if (ringBox[0] < cell.box[0] - 1e-6) continue;
     const points = edgePoints(ring, window);
     if (!points.length || whole.some(({ geometry }) => points.some(point => contains(geometry.coordinates, point)))) continue;
-    const full = await wholeBlock(shared, log, feature, points) ?? feature;
+    const full = await wholeBlock(shared, log, feature, points, cell.box[0]);
+    if (!full) continue;
     whole.push(full);
     if (full.properties.edge) dropped.push(boxOf(outer(full)).map(r6));
     else if (inCell(anchor(outer(full)), cell.box)) kept.push(full.geometry);
