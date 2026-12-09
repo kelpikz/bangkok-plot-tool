@@ -31,6 +31,7 @@ const CROSS_AREA_M2 = 3; // Or this much on both sides.
 const SIMPLIFY_M = 0.35;
 const MIN_PIECE_M2 = 5; // A piece of a building inside the block smaller than this is left where it is.
 const PART_SHARE = 0.3; // A building counts for a block when its centre is inside, or this share of it (or MIN_AREA_M2) is.
+const BOUNDARY_PAD_M = 0.02; // Covers the centimetre snap used for clipping.
 const lumphiniPark = toMetres([100.54114, 13.72935]);
 const studyEdges = [...toMetres(BOX.slice(0, 2)), ...toMetres(BOX.slice(2))];
 
@@ -216,6 +217,30 @@ function splitBlock(block, buildings, nearbyBuildings, whole, debug = false) {
 
 const shapeArea = shape => shape.reduce((total, polygon) => total + polygonArea(polygon), 0);
 
+// A box that misses every boundary edge lies wholly inside or outside the polygon.
+const boundaryEdges = polygon => polygon.flatMap(ring => [...segments(ring)].map(([a, b]) =>
+  ({ a, b, box: bounds([[a, b]]) })));
+function touchesBoundary(box, edges) {
+  return edges.some(({ a, b, box: edgeBox }) => {
+    if (!overlaps(box, edgeBox, BOUNDARY_PAD_M)) return false;
+    // Clip the segment to the padded box, rejecting a long diagonal that only overlaps its bounds.
+    let start = 0, end = 1;
+    for (let axis = 0; axis < 2; axis++) {
+      const delta = b[axis] - a[axis];
+      const min = box[axis] - BOUNDARY_PAD_M, max = box[axis + 2] + BOUNDARY_PAD_M;
+      if (!delta) {
+        if (a[axis] < min || a[axis] > max) return false;
+        continue;
+      }
+      const first = (min - a[axis]) / delta, last = (max - a[axis]) / delta;
+      start = Math.max(start, Math.min(first, last));
+      end = Math.min(end, Math.max(first, last));
+      if (start > end) return false;
+    }
+    return true;
+  });
+}
+
 // A point inside the polygon: the middle of the longest stretch of the line through the middle of its box.
 function pointInside(polygon) {
   const [x0, y0, x1, y1] = bounds(polygon);
@@ -232,11 +257,12 @@ function pointInside(polygon) {
 
 // The building for one block: as it is when its centre is inside. When only a real part is inside
 // (the centre can fall in an alley cut out of the block), the part inside, with a point on it.
-function partInBlock(building, outline) {
+function partInBlock(building, outline, outlineBox, outlineSnap, edges) {
   if (contains(building.point, outline)) return building;
-  if (!overlaps(building.box, bounds(outline))) return null;
+  if (!overlaps(building.box, outlineBox)) return null;
+  if (!touchesBoundary(building.box, edges)) return null;
   try {
-    const part = intersection(outline.map(snap), building.shape.map(polygon => polygon.map(snap)));
+    const part = intersection(outlineSnap, building.shape.map(polygon => polygon.map(snap)));
     const area = shapeArea(part);
     if (area < MIN_AREA_M2 && area < building.area * PART_SHARE) return null;
     const rings = part.map(([ring]) => ring);
@@ -619,27 +645,38 @@ function giveToNeighbours(orphans, lots, whole, stats) {
 // A building split by lot lines goes whole to the lot that holds most of it. The cut is taken from the other lots.
 // Pieces of those lots that hold no building of their own, or are cut off from it, go to a neighbour.
 function claimSplitBuildings(lots, buildings, whole, stats) {
-  const big = buildings.filter(building => building.area >= MIN_AREA_M2 && overlaps(building.box, bounds(whole)));
+  const wholeBox = bounds(whole);
+  const big = buildings.filter(building => building.area >= MIN_AREA_M2 && overlaps(building.box, wholeBox));
+  const edges = boundaryEdges(whole);
+  // Building footprints have already been normalized by union in readBuildings.
+  const blockPieces = footprint => {
+    if (touchesBoundary(bounds(footprint), edges)) return intersection(whole, footprint);
+    return contains(footprint[0][0], whole) ? [footprint] : [];
+  };
   // Each connected piece of a building inside the block is treated alone: an alley can cut a building in two.
   const pieces = big.sort((a, b) => b.area - a.area).flatMap(building => building.shape
-    .flatMap(footprint => intersection(whole, footprint)).map(footprint => ({ building, footprint })));
+    .flatMap(blockPieces).map(footprint => ({ building, footprint })));
   for (const { building, footprint } of pieces) {
     if (polygonArea(footprint) < MIN_PIECE_M2) continue;
     const box = bounds(footprint);
     const parts = lots.filter(lot => !lot.gone && overlaps(bounds(lot.polygon), box))
-      .map(lot => ({ lot, area: shapeArea(intersection(lot.polygon, footprint)) }))
+      .map(lot => {
+        const overlap = intersection(lot.polygon, footprint);
+        return { lot, overlap, area: shapeArea(overlap) };
+      })
       .filter(({ area }) => area > 0.5)
       .sort((a, b) => b.area - a.area);
     if (parts.length < 2 || parts[0].lot.parcel) continue;
     const main = parts[0].lot;
     const orphans = [];
-    let waiting = parts.slice(1).map(({ lot }) => lot).filter(lot => !lot.parcel);
+    let waiting = parts.slice(1).filter(({ lot }) => !lot.parcel);
     // A lot whose part reaches the main lot only through a third lot waits for the third.
     for (let pass = 0; pass < 2 && waiting.length; pass++) {
       const next = [];
-      for (const lot of waiting) {
-        const joined = joinLots(main.polygon, ...intersection(lot.polygon, footprint));
-        if (!joined) { next.push(lot); continue; }
+      for (const part of waiting) {
+        const { lot, overlap } = part;
+        const joined = joinLots(main.polygon, ...overlap);
+        if (!joined) { next.push(part); continue; }
         main.polygon = joined;
         stats.movedBuildingParts++;
         const rest = difference(lot.polygon, footprint).flatMap(polygon => roundLot(polygon));
@@ -703,8 +740,11 @@ for (const { geometry, properties } of blocksFile.features) {
     const lots = [];
     for (const outline of rest) {
       const parts = new Map();
+      const outlineBox = bounds(outline);
+      const outlineSnap = outline.map(snap);
+      const edges = boundaryEdges(outline);
       for (const building of nearby) {
-        const part = building.area >= MIN_AREA_M2 && partInBlock(building, outline);
+        const part = building.area >= MIN_AREA_M2 && partInBlock(building, outline, outlineBox, outlineSnap, edges);
         if (part) parts.set(building, part);
       }
       const inside = [...parts.values()];
